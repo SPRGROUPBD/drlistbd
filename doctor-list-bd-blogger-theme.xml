@@ -4,8 +4,8 @@
 <head>
   <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>
   <meta content='width=device-width, initial-scale=1.0, viewport-fit=cover' name='viewport'/>
-  <title>Doctor List BD &#8211; বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়</title>
-  <meta content='সহজেই খুঁজে নিন বাংলাদেশের ৬৪ জেলার সকল বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের সঠিক তথ্য — Doctor List BD.' name='description'/>
+  <title>Doctor List BD &#8211; Bangladesh Healthcare Directory</title>
+  <meta content='বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের তথ্য ডিরেক্টরি — Doctor List BD.' name='description'/>
   <meta content='Doctor List BD, বাংলাদেশের ডাক্তার তালিকা, বিশেষজ্ঞ ডাক্তার, ডাক্তার চেম্বার, হাসপাতাল তালিকা, ডায়াগনস্টিক সেন্টার, Bangladesh doctor directory, specialist doctor BD, hospital list Bangladesh' name='keywords'/>
   <meta content='Doctor List BD' name='author'/>
   <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' name='robots'/>
@@ -20,15 +20,15 @@
   <meta content='en_US' property='og:locale:alternate'/>
   <meta content='Doctor List BD' property='og:site_name'/>
   <meta content='website' id='ogType' property='og:type'/>
-  <meta content='Doctor List BD – বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়' id='ogTitle' property='og:title'/>
-  <meta content='সহজেই খুঁজে নিন বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টার।' id='ogDescription' property='og:description'/>
+  <meta content='Doctor List BD – Bangladesh Healthcare Directory' id='ogTitle' property='og:title'/>
+  <meta content='বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টার ডিরেক্টরি।' id='ogDescription' property='og:description'/>
   <meta expr:content='data:blog.canonicalUrl' id='ogUrl' property='og:url'/>
   <meta content='' id='ogImage' property='og:image'/>
 
   <!-- Twitter Card SEO -->
   <meta content='summary_large_image' name='twitter:card'/>
-  <meta content='Doctor List BD – বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়' id='twTitle' name='twitter:title'/>
-  <meta content='সহজেই খুঁজে নিন বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী ও হাসপাতাল।' id='twDesc' name='twitter:description'/>
+  <meta content='Doctor List BD – Bangladesh Healthcare Directory' id='twTitle' name='twitter:title'/>
+  <meta content='বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী ও হাসপাতাল ডিরেক্টরি।' id='twDesc' name='twitter:description'/>
   <meta content='' id='twImage' name='twitter:image'/>
 
   <!-- Preconnect for Faster Fonts & AdSense Performance -->
@@ -175,31 +175,16 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       display: inline-flex; align-items: center; justify-content: center;
     }
 
-    .header-search-strip { border-top: 1px solid var(--slate-100); background: var(--white); padding: 10px 0; }
-    .unified-search-box {
-      position: relative; display: flex; align-items: center; background: var(--slate-50);
-      border: 1.5px solid #d5e2f4; border-radius: 14px; padding: 4px 6px 4px 14px;
-      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
-    }
-    .unified-search-box:focus-within { background: var(--white); border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(19, 112, 235, 0.14); }
-    .search-icon { color: var(--blue-700); flex-shrink: 0; }
-    .unified-search-input { flex: 1; min-width: 0; border: none; background: transparent; padding: 9px 10px; font-size: 14px; color: var(--slate-900); outline: none; }
-    .search-clear-btn { border: none; background: transparent; color: var(--slate-500); font-size: 20px; padding: 0 8px; cursor: pointer; }
-    .search-go-btn {
-      border: none; background: linear-gradient(135deg, var(--blue-700), var(--blue-600)); color: var(--white);
-      font-size: 13.5px; font-weight: 700; padding: 9px 18px; border-radius: 10px; cursor: pointer; flex-shrink: 0;
-    }
-    .search-go-btn:hover { filter: brightness(1.06); }
-
+    .filter-suggest-wrap { position: relative; width: 100%; min-width: 0; }
     .autocomplete-dropdown {
-      position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--white);
-      border: 1px solid #d5e2f4; border-radius: 16px; box-shadow: var(--shadow-lg);
-      max-height: 380px; overflow-y: auto; z-index: 60;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--white);
+      border: 1px solid #d5e2f4; border-radius: 14px; box-shadow: var(--shadow-lg);
+      max-height: 360px; overflow-y: auto; z-index: 65; text-align: left;
     }
-    .auto-group-title { padding: 8px 14px; background: var(--blue-50); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--blue-900); }
+    .auto-group-title { padding: 7px 14px; background: var(--blue-50); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--blue-900); }
     .auto-item {
       width: 100%; border: none; border-bottom: 1px solid var(--slate-100); background: var(--white);
-      padding: 11px 14px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .auto-item:hover { background: var(--blue-50); }
     .auto-item-title { font-size: 13.5px; font-weight: 700; color: var(--slate-900); }
@@ -236,9 +221,87 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     .notif-card-time { font-size: 11.5px; color: var(--slate-500); }
     .notif-card-img { width: 100%; max-height: 130px; object-fit: cover; border-radius: 10px; margin-top: 4px; }
 
+    /* DESKTOP 3-COLUMN SHELL WITH LEFT & RIGHT ASIDE ADS */
+    .page-shell { width: 100%; flex: 1; display: block; }
+    .page-aside { display: none; }
+    .page-center-col { min-width: 0; width: 100%; max-width: 100%; display: flex; flex-direction: column; }
+    .aside-sticky { position: sticky; top: 78px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .aside-ad-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
+
+    .web-ad-banner-wrap { width: 100%; max-width: 1220px; margin: 12px auto 0; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .web-ad-infeed-wrap { width: 100%; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .mobile-aside-ads-wrap { width: 100%; max-width: 1220px; margin: 14px auto 0; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .web-ad-card {
+      position: relative; width: 100%; max-width: 100%; background: var(--white);
+      border: 1px solid #dbe7f7; border-radius: 12px; padding: 6px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .web-ad-tag {
+      align-self: flex-start; font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--slate-500); background: var(--slate-100);
+      padding: 1px 6px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .web-ad-img-link { display: block; width: 100%; text-decoration: none; text-align: center; }
+    .web-ad-img { width: 100%; height: auto; max-width: 100%; border-radius: 8px; object-fit: contain; margin: 0 auto; }
+    .web-ad-iframe { border: none; max-width: 100%; display: block; margin: 0 auto; background: transparent; overflow: hidden; border-radius: 8px; }
+    .aside-empty-slot {
+      width: 100%; min-height: 280px; border-radius: 14px; border: 1.5px dashed #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 14px 10px; text-align: center; color: var(--slate-500);
+    }
+    .aside-empty-slot strong { font-size: 12px; color: var(--blue-900); }
+    .aside-empty-slot span { font-size: 10.5px; line-height: 1.35; }
+
+    /* XML HERO SLIDER */
+    .xml-slider {
+      position: relative; width: 100%; border-radius: var(--radius-xl); overflow: hidden;
+      background: #06214f; box-shadow: 0 18px 42px rgba(4, 24, 61, 0.28); margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .xml-slider-viewport { width: 100%; overflow: hidden; }
+    .xml-slider-track { display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .xml-slide {
+      flex: 0 0 100%; width: 100%; min-width: 100%; position: relative;
+      height: clamp(175px, 34vw, 320px); display: block; text-decoration: none; color: var(--white);
+      overflow: hidden; background: linear-gradient(135deg, #072761 0%, #0b5ed7 60%, #059669 100%);
+    }
+    .xml-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .xml-slide-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(6, 33, 79, 0.08) 25%, rgba(6, 33, 79, 0.78) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 18px 54px 36px 20px;
+    }
+    .xml-slide-badge {
+      align-self: flex-start; background: rgba(16, 185, 129, 0.9); color: #ffffff;
+      font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .xml-slide-title { font-size: clamp(16px, 2.3vw, 24px); font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32); }
+    .xml-slide-desc { font-size: clamp(12px, 1.4vw, 14px); color: rgba(255, 255, 255, 0.92); margin-top: 4px; max-width: 680px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .xml-slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(6, 33, 79, 0.52); color: #ffffff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      backdrop-filter: blur(4px); transition: background 0.16s;
+    }
+    .xml-slider-arrow:hover { background: rgba(11, 94, 215, 0.85); }
+    .xml-slider-arrow.prev { left: 10px; }
+    .xml-slider-arrow.next { right: 10px; }
+    .xml-slider-dots {
+      position: absolute; left: 0; right: 0; bottom: 10px; z-index: 4;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .xml-slider-dot {
+      width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
+      background: rgba(255, 255, 255, 0.48); transition: width 0.2s, background 0.2s;
+    }
+    .xml-slider-dot.active { width: 22px; background: #ffffff; }
+
     /* MAIN & SECTIONS */
-    .app-main { flex: 1; }
-    .section { padding: 36px 0; }
+    .app-main { flex: 1; min-width: 0; }
+    .section { padding: 32px 0; }
     .section-alt { background: var(--white); border-top: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); }
     .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .section-title { font-size: 22px; font-weight: 800; color: var(--blue-900); letter-spacing: -0.01em; }
@@ -247,18 +310,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     /* HERO */
     .hero {
       background: linear-gradient(135deg, #072761 0%, #0b5ed7 58%, #059669 100%);
-      color: var(--white); padding: 40px 0 48px; position: relative; overflow: hidden;
+      color: var(--white); padding: 20px 0 42px; position: relative; overflow: visible;
     }
-    .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.16), transparent 42%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.14), transparent 42%); pointer-events: none; }
     .hero-inner { position: relative; z-index: 2; }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28); padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px;
-    }
-    .hero h1 { font-size: clamp(26px, 4.2vw, 42px); font-weight: 800; line-height: 1.22; max-width: 780px; margin-bottom: 10px; }
-    .hero-sub { font-size: clamp(14.5px, 2vw, 17px); color: rgba(255, 255, 255, 0.9); max-width: 680px; margin-bottom: 24px; }
-    .hero-search-card { background: var(--white); color: var(--slate-900); border-radius: var(--radius-xl); padding: 18px; box-shadow: 0 20px 50px rgba(4, 24, 61, 0.25); }
-    .hero-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .hero-search-card { background: var(--white); color: var(--slate-900); border-radius: var(--radius-xl); padding: 16px; box-shadow: 0 20px 50px rgba(4, 24, 61, 0.25); }
+    .hero-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .hero-tab { border: 1px solid var(--slate-200); background: var(--slate-50); color: var(--slate-700); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .hero-tab.active { background: var(--blue-700); border-color: var(--blue-700); color: var(--white); }
     .hero-form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -465,11 +522,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       .brand-text small { font-size: 10px; }
       .icon-btn { width: 38px; height: 38px; border-radius: 10px; }
       .lang-opt { padding: 5px 8px; font-size: 11.5px; }
-      .unified-search-box { padding: 3px 5px 3px 11px; }
-      .unified-search-input, .input, .select { font-size: 16px; }
-      .search-go-btn { padding: 8px 13px; font-size: 13px; }
-      .hero { padding: 26px 0 40px; }
-      .hero-search-card { padding: 14px; border-radius: 16px; }
+      .input, .select { font-size: 16px; }
+      .hero { padding: 14px 0 34px; }
+      .xml-slide { height: clamp(165px, 46vw, 225px); }
+      .xml-slide-overlay { padding: 12px 42px 30px 14px; }
+      .xml-slider-arrow { width: 30px; height: 30px; font-size: 15px; }
+      .hero-search-card { padding: 13px; border-radius: 16px; }
       .hero-tabs { gap: 6px; }
       .hero-tab { padding: 6px 11px; font-size: 12px; }
       .stats-strip { margin-top: -20px; }
@@ -497,7 +555,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       .stats-grid, .spec-grid { grid-template-columns: 1fr; }
     }
     @media (min-width: 640px) {
-      .container { padding: 0 22px; }
+      .container { padding: 0 20px; }
       .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .spec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .hero-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -511,12 +569,37 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .hero-form-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr auto; }
-      .filter-grid { grid-template-columns: 1.5fr repeat(4, 1fr) auto; }
+      .hero-form-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr auto; }
+      .filter-grid { grid-template-columns: 1.45fr repeat(4, 1fr) auto; }
       .detail-grid { grid-template-columns: 2fr 1fr; align-items: start; }
       .footer-grid { grid-template-columns: 1.35fr 0.85fr 0.9fr 1.4fr; }
     }
-    @media (min-width: 1140px) {
+    /* DESKTOP SCREEN-FIT 3-COLUMN LAYOUT (LEFT ASIDE + MAIN + RIGHT ASIDE) */
+    @media (min-width: 1100px) {
+      .page-shell {
+        display: grid;
+        grid-template-columns: 168px minmax(0, 1fr) 168px;
+        gap: 14px;
+        width: 100%;
+        max-width: 1580px;
+        margin: 0 auto;
+        padding: 12px 12px 0;
+        align-items: start;
+      }
+      .page-aside { display: block; width: 100%; min-width: 0; }
+      .page-center-col .container { max-width: 100%; padding: 0 14px; }
+      .page-center-col .hero { border-radius: 18px; }
+      .mobile-aside-ads-wrap { display: none !important; }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1360px) {
+      .page-shell {
+        grid-template-columns: 184px minmax(0, 1fr) 184px;
+        gap: 18px;
+        padding: 14px 16px 0;
+      }
+      .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .spec-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
 
@@ -580,22 +663,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         </button>
       </div>
     </div>
-
-    <div class="header-search-strip">
-      <div class="container">
-        <div class="unified-search-box" id="headerSearchWrap">
-          <svg class="search-icon" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
-          </svg>
-          <input type="search" id="globalSearchInput" class="unified-search-input" autocomplete="off"
-            aria-label="Search doctors, specialties, hospitals, districts or upazilas"
-            placeholder="ডাক্তার, বিশেষজ্ঞতা, হাসপাতাল, জেলা বা উপজেলা খুঁজুন..." />
-          <button type="button" id="globalSearchClear" class="search-clear-btn hidden" aria-label="Clear search">&#215;</button>
-          <button type="button" id="globalSearchSubmit" class="search-go-btn" data-i18n="btn_search">খুঁজুন</button>
-          <div id="globalSearchDropdown" class="autocomplete-dropdown hidden" role="listbox"></div>
-        </div>
-      </div>
-    </div>
   </header>
 
   <!-- MOBILE NAVIGATION DRAWER -->
@@ -641,38 +708,62 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     <div id="notifListContainer" class="notif-list"></div>
   </aside>
 
-  <!-- TOP ADSENSE / BLOGGER LAYOUT AD SLOT -->
-  <div aria-label='Advertisement' class='ad-slot-wrap'>
-    <b:section class='ad-slot-section' id='ads-top' name='Top AdSense Banner' showaddelement='yes'/>
-  </div>
+  <!-- DESKTOP 3-COLUMN SHELL: LEFT ASIDE AD | MAIN CONTENT | RIGHT ASIDE AD -->
+  <div class="page-shell" id="pageShell">
+    <aside id="leftAsideCol" class="page-aside page-aside-left" aria-label="Left Advertisement Sidebar">
+      <div class="aside-sticky">
+        <div id="leftAsideAds" class="aside-ad-stack"></div>
+        <b:section class='ad-slot-section aside-blogger-section' id='ads-left-aside' name='Left Sidebar Ad' showaddelement='yes'/>
+      </div>
+    </aside>
 
-  <!-- MAIN PAGE CONTENT -->
-  <main id="appMain" class="app-main" tabindex="-1">
-    <div class="container loading-screen">
-      <div class="spinner-lg"></div>
-      <p data-i18n="loading_directory">ডাক্তার ও হাসপাতালের তথ্য লোড হচ্ছে...</p>
-    </div>
-    <noscript>
-      <section class="seo-noscript-card">
-        <h1>Doctor List BD &#8211; বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়</h1>
-        <p>বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের নির্ভরযোগ্য তথ্য ডিরেক্টরি। সম্পূর্ণ ডিরেক্টরি দেখতে অনুগ্রহ করে ব্রাউজারে JavaScript চালু করুন।</p>
-        <p>Doctor List BD is Bangladesh&#39;s nationwide specialist doctor, chamber schedule, hospital, and diagnostic center directory.</p>
-        <div class="seo-noscript-links">
-          <a href="#/doctors">Find Doctors</a>
-          <a href="#/hospitals">Hospitals</a>
-          <a href="#/specialties">Specialties</a>
-          <a href="#/about">About Us</a>
-          <a href="#/contact">Contact Us</a>
-          <a href="#/privacy-policy">Privacy Policy</a>
-          <a href="#/terms">Terms of Service</a>
+    <div class="page-center-col">
+      <!-- TOP THIRD-PARTY & BLOGGER AD SLOT -->
+      <div id="topThirdPartyAds" class="web-ad-banner-wrap hidden" aria-label="Top Advertisement"></div>
+      <div aria-label='Advertisement' class='ad-slot-wrap'>
+        <b:section class='ad-slot-section' id='ads-top' name='Top AdSense Banner' showaddelement='yes'/>
+      </div>
+
+      <!-- MAIN PAGE CONTENT -->
+      <main id="appMain" class="app-main" tabindex="-1">
+        <div class="container loading-screen">
+          <div class="spinner-lg"></div>
+          <p data-i18n="loading_directory">ডাক্তার ও হাসপাতালের তথ্য লোড হচ্ছে...</p>
         </div>
-      </section>
-    </noscript>
-  </main>
+        <noscript>
+          <section class="seo-noscript-card">
+            <h1>Doctor List BD</h1>
+            <p>বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের তথ্য ডিরেক্টরি। সম্পূর্ণ ডিরেক্টরি দেখতে অনুগ্রহ করে ব্রাউজারে JavaScript চালু করুন।</p>
+            <p>Doctor List BD is Bangladesh&#39;s nationwide specialist doctor, chamber schedule, hospital, and diagnostic center directory.</p>
+            <div class="seo-noscript-links">
+              <a href="#/doctors">Find Doctors</a>
+              <a href="#/hospitals">Hospitals</a>
+              <a href="#/specialties">Specialties</a>
+              <a href="#/about">About Us</a>
+              <a href="#/contact">Contact Us</a>
+              <a href="#/privacy-policy">Privacy Policy</a>
+              <a href="#/terms">Terms of Service</a>
+            </div>
+          </section>
+        </noscript>
+      </main>
 
-  <!-- BOTTOM ADSENSE / BLOGGER LAYOUT AD SLOT -->
-  <div aria-label='Advertisement' class='ad-slot-wrap'>
-    <b:section class='ad-slot-section' id='ads-bottom' name='Bottom AdSense Banner' showaddelement='yes'/>
+      <!-- MOBILE-ONLY RESPONSIVE ASIDE ADS FALLBACK -->
+      <div id="mobileAsideAdsWrap" class="mobile-aside-ads-wrap hidden" aria-label="Sponsored"></div>
+
+      <!-- BOTTOM THIRD-PARTY & BLOGGER AD SLOT -->
+      <div id="bottomThirdPartyAds" class="web-ad-banner-wrap hidden" aria-label="Bottom Advertisement"></div>
+      <div aria-label='Advertisement' class='ad-slot-wrap'>
+        <b:section class='ad-slot-section' id='ads-bottom' name='Bottom AdSense Banner' showaddelement='yes'/>
+      </div>
+    </div>
+
+    <aside id="rightAsideCol" class="page-aside page-aside-right" aria-label="Right Advertisement Sidebar">
+      <div class="aside-sticky">
+        <div id="rightAsideAds" class="aside-ad-stack"></div>
+        <b:section class='ad-slot-section aside-blogger-section' id='ads-right-aside' name='Right Sidebar Ad' showaddelement='yes'/>
+      </div>
+    </aside>
   </div>
 
   <!-- SITE FOOTER -->
@@ -826,9 +917,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         btn_directions: "গুগল ম্যাপ",
         btn_share: "শেয়ার করুন",
         btn_visit_website: "ওয়েবসাইট ভিজিট",
-        hero_badge: "বাংলাদেশের বিশ্বস্ত হেলথকেয়ার ডিরেক্টরি",
-        hero_heading: "বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়",
-        hero_subtitle: "সহজেই খুঁজে নিন আপনার প্রয়োজনীয় বিশেষজ্ঞ ডাক্তার ও হাসপাতাল।",
         hero_tab_doctor: "ডাক্তার খুঁজুন",
         hero_tab_hospital: "হাসপাতাল খুঁজুন",
         hero_tab_specialty: "বিশেষজ্ঞতা",
@@ -1176,6 +1264,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         const parsed = new URL(raw);
         return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "";
       } catch { return ""; }
+    }
+
+    function safeMediaUrl(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/i.test(raw)) return raw;
+      return safeHttpUrl(raw);
     }
 
     function cleanPhoneDigits(phone) {
@@ -1699,11 +1794,152 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       };
     }
 
+    function normalizeSliders(rawCustom, rawAdvertisers, rawCampaigns, rawSettings, doctors, hospitals) {
+      const now = Date.now();
+      const settingsObj = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+      const sliderSettings = {
+        enabled: settingsObj.enabled !== false,
+        customSliderPosition: String(settingsObj.customSliderPosition || "BEFORE").toUpperCase() === "AFTER" ? "AFTER" : "BEFORE",
+        autoSlideIntervalMs: Math.max(2500, Math.min(15000, Number(settingsObj.autoSlideIntervalMs) || 4500))
+      };
+
+      const isWithinSchedule = (item) => {
+        const start = Number(item.startDate || 0);
+        const end = Number(item.expiryDate || item.endDate || 0);
+        if (start > 0 && now < start) return false;
+        if (end > 0 && now > end) return false;
+        return true;
+      };
+
+      const customSlides = [];
+      for (const [id, s] of toEntries(rawCustom)) {
+        if (!s || typeof s !== "object") continue;
+        if (String(s.status || "ACTIVE").toUpperCase() !== "ACTIVE") continue;
+        if (!isWithinSchedule(s)) continue;
+        const imageUrl = safeMediaUrl(s.imageUrl);
+        if (!imageUrl) continue;
+        customSlides.push({
+          id: String(s.id || id),
+          title: String(s.title || "").trim(),
+          description: String(s.description || "").trim(),
+          imageUrl,
+          destinationUrl: safeHttpUrl(s.destinationUrl || s.targetUrl),
+          internalPath: "",
+          badge: "",
+          order: Number(s.order) || 1,
+          createdAt: parseTimestamp(s.createdAt)
+        });
+      }
+      customSlides.sort((a, b) => (a.order - b.order) || (b.createdAt - a.createdAt));
+
+      const advSlides = [];
+      const resolveInternalPath = (recordType, recordId) => {
+        const rt = String(recordType || "").toLowerCase();
+        const rid = String(recordId || "").trim();
+        if (!rid) return "";
+        if (rt === "doctor") {
+          const doc = doctors.find((d) => d.id === rid);
+          return doc ? `/doctor/${encodeURIComponent(doc.slug)}` : "";
+        }
+        if (rt === "hospital" || rt === "diagnostic") {
+          const hosp = hospitals.find((h) => h.id === rid);
+          return hosp ? `/hospital/${encodeURIComponent(hosp.slug)}` : "";
+        }
+        return "";
+      };
+
+      for (const [id, c] of toEntries(rawAdvertisers)) {
+        if (!c || typeof c !== "object") continue;
+        if (String(c.campaignStatus || "").toUpperCase() !== "ACTIVE") continue;
+        if (c.approvalStatus && String(c.approvalStatus).toUpperCase() !== "APPROVED") continue;
+        if (!isWithinSchedule(c)) continue;
+        const imageUrl = safeMediaUrl(c.imageUrl || c.bannerUrl);
+        if (!imageUrl) continue;
+        advSlides.push({
+          id: String(c.campaignId || c.id || id),
+          title: String(c.title || c.targetRecordName || "").trim(),
+          description: String(c.description || "").trim(),
+          imageUrl,
+          destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
+          internalPath: resolveInternalPath(c.targetRecordType, c.targetRecordId),
+          badge: "Sponsored",
+          order: Number(c.order) || 100,
+          createdAt: parseTimestamp(c.activatedAt || c.createdAt)
+        });
+      }
+
+      for (const [id, c] of toEntries(rawCampaigns)) {
+        if (!c || typeof c !== "object") continue;
+        if (String(c.adType || "").toUpperCase() !== "HOME_SLIDER") continue;
+        if (String(c.campaignStatus || "").toUpperCase() !== "ACTIVE") continue;
+        if (String(c.approvalStatus || "").toUpperCase() !== "APPROVED") continue;
+        if (!isWithinSchedule(c)) continue;
+        const imageUrl = safeMediaUrl(c.imageUrl || c.bannerUrl);
+        if (!imageUrl) continue;
+        const cid = String(c.id || id);
+        if (advSlides.some((x) => x.id === cid)) continue;
+        advSlides.push({
+          id: cid,
+          title: String(c.title || c.headline || "").trim(),
+          description: String(c.description || "").trim(),
+          imageUrl,
+          destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
+          internalPath: resolveInternalPath(c.targetRecordType, c.targetRecordId),
+          badge: "Sponsored",
+          order: Number(c.order) || 100,
+          createdAt: parseTimestamp(c.activatedAt || c.createdAt)
+        });
+      }
+
+      const sliders = sliderSettings.customSliderPosition === "AFTER"
+        ? [...advSlides, ...customSlides]
+        : [...customSlides, ...advSlides];
+
+      return { sliders, sliderSettings };
+    }
+
+    function normalizeWebThirdPartyAds(rawAds) {
+      const list = [];
+      for (const [id, a] of toEntries(rawAds)) {
+        if (!a || typeof a !== "object") continue;
+        if (String(a.status || "ACTIVE").toUpperCase() !== "ACTIVE") continue;
+        const placement = String(a.placement || "LEFT_ASIDE").toUpperCase();
+        const adFormat = String(a.adFormat || "IMAGE_BANNER").toUpperCase();
+        const imageUrl = adFormat === "IMAGE_BANNER" ? safeMediaUrl(a.imageUrl) : "";
+        const targetUrl = adFormat === "IMAGE_BANNER" ? safeHttpUrl(a.targetUrl) : "";
+        const iframeUrl = adFormat === "IFRAME_URL" ? safeHttpUrl(a.iframeUrl) : "";
+        const adCode = adFormat === "HTML_SCRIPT" ? String(a.adCode || "").trim() : "";
+        if (adFormat === "IMAGE_BANNER" && !imageUrl) continue;
+        if (adFormat === "IFRAME_URL" && !iframeUrl) continue;
+        if (adFormat === "HTML_SCRIPT" && !adCode) continue;
+        list.push({
+          id: String(a.id || id),
+          title: String(a.title || "Advertisement").trim(),
+          networkName: String(a.networkName || "").trim(),
+          placement,
+          adFormat,
+          imageUrl,
+          targetUrl,
+          iframeUrl,
+          adCode,
+          width: Math.max(100, Math.min(1200, Number(a.width) || 160)),
+          height: Math.max(50, Math.min(900, Number(a.height) || 600)),
+          order: Number(a.order) || 1,
+          deviceVisibility: String(a.deviceVisibility || "ALL").toUpperCase(),
+          createdAt: parseTimestamp(a.createdAt || a.updatedAt)
+        });
+      }
+      list.sort((a, b) => (a.order - b.order) || (b.createdAt - a.createdAt));
+      return list;
+    }
+
     class DirectoryStore {
       constructor() {
         this.raw = {};
         this.state = {
           loading: true, error: null, doctors: [], hospitals: [], specialties: [], notifications: [], settings: {},
+          sliders: [], sliderSettings: { enabled: true, customSliderPosition: "BEFORE", autoSlideIntervalMs: 4500 },
+          webThirdPartyAds: [],
           locations: { divisions: [], districts: [], districtsByDivision: {}, upazilasByDistrict: {} },
           stats: { totalDoctors: 0, totalHospitals: 0, totalSpecialties: 0, totalDistricts: 0 }
         };
@@ -1743,9 +1979,19 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         const hospitals = normalizeHospitals(rawHospitals, this.raw.diagnostics, doctors);
         const notifications = normalizeNotifications(this.raw.topNotifications, this.raw.dirNotifications, doctors);
         const locations = buildLocationIndex(rawLocations, doctors, hospitals);
+        const { sliders, sliderSettings } = normalizeSliders(
+          this.raw.homeSliderCustom,
+          this.raw.homeSliderAdvertisers,
+          this.raw.advertisingCampaigns,
+          this.raw.homeSliderSettings,
+          doctors,
+          hospitals
+        );
+        const webThirdPartyAds = normalizeWebThirdPartyAds(this.raw.webThirdPartyAds);
 
         this.state = {
           loading: false, error: null, doctors, hospitals, specialties, notifications, settings, locations,
+          sliders, sliderSettings, webThirdPartyAds,
           stats: { totalDoctors: doctors.length, totalHospitals: hospitals.length, totalSpecialties: specialties.length, totalDistricts: locations.districts.length }
         };
         this.emit();
@@ -1763,6 +2009,11 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           ["dirSpecialties", "directory/specialties", true],
           ["dirLocations", "directory/locations", false],
           ["dirSettings", "directory/settings", false],
+          ["webThirdPartyAds", "directory/web_third_party_ads", false],
+          ["homeSliderCustom", "homeSlider/adminCustomSliders", false],
+          ["homeSliderAdvertisers", "homeSlider/advertiserCampaigns", false],
+          ["homeSliderSettings", "homeSlider/settings", false],
+          ["advertisingCampaigns", "advertising/campaigns", false],
           ["topNotifications", "notifications", true],
           ["dirNotifications", "directory/notifications", false],
           ["topDoctors", "doctors", false],
@@ -1810,21 +2061,44 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         const key = decodeURIComponent(String(slugOrId || "")).trim().toLowerCase();
         return key ? (this.state.hospitals.find((h) => h.slug.toLowerCase() === key || h.id.toLowerCase() === key) || null) : null;
       }
-      searchUnified(query) {
+      searchUnified(query, mode = "all") {
         const q = String(query || "").trim().toLowerCase();
-        if (!q) return { doctors: [], specialties: [], hospitals: [], locations: [] };
-        const doctors = this.state.doctors.filter((d) => [d.nameEn, d.nameBn, d.degrees, d.specialtyEn, d.specialtyBn, d.subSpecialty, d.currentHospital, ...d.districts, ...d.upazilas].join(" ").toLowerCase().includes(q)).slice(0, 5);
-        const specialties = this.state.specialties.filter((s) => `${s.nameEn} ${s.nameBn}`.toLowerCase().includes(q)).slice(0, 4);
-        const hospitals = this.state.hospitals.filter((h) => `${h.nameEn} ${h.nameBn} ${h.district} ${h.upazila} ${h.type}`.toLowerCase().includes(q)).slice(0, 4);
-        const locations = [];
+        if (q.length < 2) return { doctors: [], specialties: [], hospitals: [], locations: [] };
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const matchesTokens = (text) => {
+          const hay = String(text || "").toLowerCase();
+          return tokens.every((tok) => hay.includes(tok));
+        };
+        const m = String(mode || "all").toLowerCase();
+        const allDoctors = this.state.doctors.filter((d) => matchesTokens([
+          d.nameEn, d.nameBn, d.degrees, d.specialtyEn, d.specialtyBn, d.subSpecialty,
+          d.currentHospital, ...d.hospitals, ...d.districts, ...d.upazilas
+        ].join(" "))).slice(0, 6);
+        const allSpecialties = this.state.specialties.filter((s) => matchesTokens(`${s.nameEn} ${s.nameBn}`)).slice(0, 5);
+        const allHospitals = this.state.hospitals.filter((h) => matchesTokens(`${h.nameEn} ${h.nameBn} ${h.address} ${h.district} ${h.upazila} ${h.type}`)).slice(0, 5);
+        const allLocations = [];
         for (const dist of this.state.locations.districts) {
-          if (dist.toLowerCase().includes(q)) locations.push({ type: "district", district: dist, upazila: "" });
+          if (matchesTokens(dist)) allLocations.push({ type: "district", district: dist, upazila: "" });
           for (const upz of this.state.locations.upazilasByDistrict[dist] || []) {
-            if (upz.toLowerCase().includes(q)) locations.push({ type: "upazila", district: dist, upazila: upz });
+            if (matchesTokens(`${upz} ${dist}`)) allLocations.push({ type: "upazila", district: dist, upazila: upz });
           }
-          if (locations.length >= 6) break;
+          if (allLocations.length >= 6) break;
         }
-        return { doctors, specialties, hospitals, locations: locations.slice(0, 5) };
+        const locs = allLocations.slice(0, 5);
+
+        if (m === "doctor" && (allDoctors.length || allSpecialties.length)) {
+          return { doctors: allDoctors, specialties: allSpecialties, hospitals: [], locations: locs.slice(0, 3) };
+        }
+        if (m === "hospital" && allHospitals.length) {
+          return { doctors: [], specialties: [], hospitals: allHospitals, locations: locs.slice(0, 3) };
+        }
+        if (m === "specialty" && allSpecialties.length) {
+          return { doctors: [], specialties: allSpecialties, hospitals: [], locations: [] };
+        }
+        if (m === "location" && locs.length) {
+          return { doctors: [], specialties: [], hospitals: [], locations: locs };
+        }
+        return { doctors: allDoctors, specialties: allSpecialties, hospitals: allHospitals, locations: locs };
       }
     }
 
@@ -2081,12 +2355,361 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       return wrap;
     }
 
+    // =========================================================================
+    // 5B. THIRD-PARTY ADS RENDERER, XML HERO SLIDER & FILTER AUTOCOMPLETE
+    // =========================================================================
+    let activeSliderTimer = null;
+    let lastRenderedAdsSig = "";
+
+    function clearActiveSliderTimer() {
+      if (activeSliderTimer) {
+        clearInterval(activeSliderTimer);
+        activeSliderTimer = null;
+      }
+    }
+
+    function createThirdPartyAdNode(ad, isAside = false) {
+      const card = el("div", { className: "web-ad-card", "data-ad-id": ad.id });
+      const tagLabel = ad.networkName ? `Ad • ${ad.networkName}` : "Sponsored";
+      card.appendChild(el("span", { className: "web-ad-tag", text: tagLabel }));
+
+      const maxW = isAside ? Math.min(ad.width || 160, 176) : Math.min(ad.width || 728, 1080);
+      const safeH = Math.max(50, Math.min(ad.height || (isAside ? 600 : 120), 900));
+
+      if (ad.adFormat === "IMAGE_BANNER" && ad.imageUrl) {
+        const img = el("img", {
+          src: ad.imageUrl,
+          alt: ad.title || "Advertisement",
+          className: "web-ad-img",
+          loading: "lazy",
+          decoding: "async",
+          style: `max-width:${maxW}px;max-height:${safeH}px;`
+        });
+        img.addEventListener("error", () => card.remove());
+        if (ad.targetUrl) {
+          const link = el("a", {
+            href: ad.targetUrl,
+            target: "_blank",
+            rel: "noopener noreferrer sponsored",
+            className: "web-ad-img-link",
+            "aria-label": ad.title || "Advertisement"
+          }, [img]);
+          card.appendChild(link);
+        } else {
+          card.appendChild(img);
+        }
+        return card;
+      }
+
+      if (ad.adFormat === "IFRAME_URL" && ad.iframeUrl) {
+        const iframe = el("iframe", {
+          src: ad.iframeUrl,
+          title: ad.title || "Advertisement",
+          className: "web-ad-iframe",
+          loading: "lazy",
+          referrerpolicy: "no-referrer-when-downgrade",
+          sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation",
+          scrolling: "no",
+          style: `width:min(100%, ${maxW}px);height:${safeH}px;`
+        });
+        card.appendChild(iframe);
+        return card;
+      }
+
+      if (ad.adFormat === "HTML_SCRIPT" && ad.adCode) {
+        const srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:transparent;}img,iframe{max-width:100%;}</style></head><body>${ad.adCode}</body></html>`;
+        const iframe = el("iframe", {
+          srcdoc,
+          title: ad.title || "Third-Party Advertisement",
+          className: "web-ad-iframe",
+          loading: "lazy",
+          sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation",
+          scrolling: "no",
+          style: `width:min(100%, ${maxW}px);height:${safeH}px;`
+        });
+        card.appendChild(iframe);
+        return card;
+      }
+
+      return null;
+    }
+
+    function renderAllThirdPartyAdSlots(state) {
+      const ads = Array.isArray(state.webThirdPartyAds) ? state.webThirdPartyAds : [];
+      const isDesktop = window.innerWidth >= 1100;
+      const sig = `${isDesktop ? "D" : "M"}|${currentLang}|` + JSON.stringify(ads.map((a) => [a.id, a.placement, a.adFormat, a.imageUrl, a.targetUrl, a.iframeUrl, a.adCode, a.width, a.height, a.deviceVisibility, a.order]));
+      if (sig === lastRenderedAdsSig) return;
+      lastRenderedAdsSig = sig;
+
+      const allowDevice = (ad, desktopFlag) => {
+        if (ad.deviceVisibility === "DESKTOP_ONLY") return desktopFlag;
+        if (ad.deviceVisibility === "MOBILE_ONLY") return !desktopFlag;
+        return true;
+      };
+
+      const leftAds = ads.filter((a) => (a.placement === "LEFT_ASIDE" || a.placement === "BOTH_ASIDES") && allowDevice(a, true));
+      const rightAds = ads.filter((a) => (a.placement === "RIGHT_ASIDE" || a.placement === "BOTH_ASIDES") && allowDevice(a, true));
+      const topAds = ads.filter((a) => a.placement === "TOP_BANNER" && allowDevice(a, isDesktop));
+      const bottomAds = ads.filter((a) => a.placement === "BOTTOM_BANNER" && allowDevice(a, isDesktop));
+      const mobileAsideAds = ads.filter((a) => (a.placement === "LEFT_ASIDE" || a.placement === "RIGHT_ASIDE" || a.placement === "BOTH_ASIDES") && allowDevice(a, false));
+
+      const leftHost = document.getElementById("leftAsideAds");
+      const rightHost = document.getElementById("rightAsideAds");
+      const topHost = document.getElementById("topThirdPartyAds");
+      const bottomHost = document.getElementById("bottomThirdPartyAds");
+      const mobileAsideHost = document.getElementById("mobileAsideAdsWrap");
+
+      const fillAside = (host, list, bloggerSecId, labelText) => {
+        if (!host) return;
+        const nodes = list.map((a) => createThirdPartyAdNode(a, true)).filter(Boolean);
+        const bloggerSec = document.getElementById(bloggerSecId);
+        const hasBloggerWidget = Boolean(bloggerSec && bloggerSec.children.length > 0);
+        if (nodes.length) {
+          host.replaceChildren(...nodes);
+        } else if (!hasBloggerWidget) {
+          host.replaceChildren(el("div", { className: "aside-empty-slot" }, [
+            el("span", { className: "web-ad-tag", style: "align-self:center;margin-bottom:2px;", text: "AD SPACE" }),
+            el("strong", { text: labelText }),
+            el("span", { text: currentLang === "bn" ? "Admin Panel → XML Third-Party Ads থেকে বিজ্ঞাপন যোগ করুন" : "Add ads via Admin Panel → XML Third-Party Ads" })
+          ]));
+        } else {
+          host.replaceChildren();
+        }
+      };
+
+      fillAside(leftHost, leftAds, "ads-left-aside", currentLang === "bn" ? "বাম সাইড বিজ্ঞাপন" : "Left Aside Ad");
+      fillAside(rightHost, rightAds, "ads-right-aside", currentLang === "bn" ? "ডান সাইড বিজ্ঞাপন" : "Right Aside Ad");
+
+      const fillBanner = (host, list) => {
+        if (!host) return;
+        const nodes = list.map((a) => createThirdPartyAdNode(a, false)).filter(Boolean);
+        host.replaceChildren(...nodes);
+        host.classList.toggle("hidden", nodes.length === 0);
+      };
+
+      fillBanner(topHost, topAds);
+      fillBanner(bottomHost, bottomAds);
+      fillBanner(mobileAsideHost, isDesktop ? [] : mobileAsideAds);
+    }
+
+    function createInFeedThirdPartyAdsBlock(state) {
+      const isDesktop = window.innerWidth >= 1100;
+      const inFeedAds = (state.webThirdPartyAds || []).filter((a) => {
+        if (a.placement !== "IN_FEED") return false;
+        if (a.deviceVisibility === "DESKTOP_ONLY") return isDesktop;
+        if (a.deviceVisibility === "MOBILE_ONLY") return !isDesktop;
+        return true;
+      });
+      if (!inFeedAds.length) return null;
+      const nodes = inFeedAds.map((a) => createThirdPartyAdNode(a, false)).filter(Boolean);
+      if (!nodes.length) return null;
+      return el("section", { className: "section", style: "padding:14px 0;" }, [
+        el("div", { className: "container" }, [
+          el("div", { className: "web-ad-infeed-wrap" }, nodes)
+        ])
+      ]);
+    }
+
+    function createXmlHeroSlider(state, ctx) {
+      clearActiveSliderTimer();
+      const { lang, navigate } = ctx;
+      const settings = state.sliderSettings || { enabled: true, autoSlideIntervalMs: 4500 };
+      if (settings.enabled === false) return null;
+
+      let slides = Array.isArray(state.sliders) ? [...state.sliders] : [];
+      if (!slides.length) {
+        const featuredDocs = state.doctors.filter((d) => d.photoUrl).slice(0, 3);
+        const featuredHosps = state.hospitals.filter((h) => h.imageUrl).slice(0, 2);
+        slides = [
+          ...featuredHosps.map((h) => ({
+            id: `fb_h_${h.id}`,
+            title: pickLang(lang, h.nameBn, h.nameEn),
+            description: [h.type, h.upazila, h.district].filter(Boolean).join(" • "),
+            imageUrl: h.imageUrl,
+            destinationUrl: "",
+            internalPath: `/hospital/${encodeURIComponent(h.slug)}`,
+            badge: lang === "bn" ? "শীর্ষ হাসপাতাল" : "Featured Hospital"
+          })),
+          ...featuredDocs.map((d) => ({
+            id: `fb_d_${d.id}`,
+            title: pickLang(lang, d.nameBn, d.nameEn),
+            description: [pickLang(lang, d.specialtyBn, d.specialtyEn), d.currentHospital, d.primaryDistrict].filter(Boolean).join(" • "),
+            imageUrl: d.photoUrl,
+            destinationUrl: "",
+            internalPath: `/doctor/${encodeURIComponent(d.slug)}`,
+            badge: lang === "bn" ? "বিশেষজ্ঞ ডাক্তার" : "Featured Specialist"
+          }))
+        ].slice(0, 5);
+      }
+      if (!slides.length) {
+        slides = [
+          {
+            id: "default_slide_1",
+            title: lang === "bn" ? "৬৪ জেলার বিশেষজ্ঞ ডাক্তার ও চেম্বার সময়সূচী" : "Specialist Doctors & Chamber Schedules Across 64 Districts",
+            description: lang === "bn" ? "বিশেষজ্ঞতা, জেলা বা উপজেলা নির্বাচন করে সরাসরি ডাক্তারের প্রোফাইল ও সিরিয়াল নম্বর দেখুন।" : "Filter by specialty, district, or upazila to view verified chamber schedules and contacts.",
+            imageUrl: "",
+            destinationUrl: "",
+            internalPath: "/doctors",
+            badge: "Doctor List BD"
+          },
+          {
+            id: "default_slide_2",
+            title: lang === "bn" ? "হাসপাতাল ও ডায়াগনস্টিক সেন্টার ডিরেক্টরি" : "Hospitals & Diagnostic Centers Directory",
+            description: lang === "bn" ? "আপনার নিকটস্থ হাসপাতাল, ক্লিনিক এবং ডায়াগনস্টিক সেন্টারের ঠিকানা ও ফোন নম্বর।" : "Browse hospital departments, locations, and associated specialist doctors nationwide.",
+            imageUrl: "",
+            destinationUrl: "",
+            internalPath: "/hospitals",
+            badge: lang === "bn" ? "স্বাস্থ্যসেবা" : "Healthcare"
+          }
+        ];
+      }
+
+      let currentIndex = 0;
+      const track = el("div", { className: "xml-slider-track" });
+      const dotButtons = [];
+
+      slides.forEach((s) => {
+        const href = s.internalPath ? routeHref(s.internalPath) : (s.destinationUrl || "#/");
+        const isExternal = Boolean(!s.internalPath && s.destinationUrl);
+        const slideAttrs = {
+          href,
+          className: "xml-slide",
+          "aria-label": s.title || "Featured Slide"
+        };
+        if (isExternal) {
+          slideAttrs.target = "_blank";
+          slideAttrs.rel = "noopener noreferrer";
+        }
+        const children = [];
+        if (s.imageUrl) {
+          const img = el("img", { src: s.imageUrl, alt: s.title || "Slider Banner", className: "xml-slide-img", loading: "eager", decoding: "async" });
+          img.addEventListener("error", () => img.remove());
+          children.push(img);
+        }
+        if (s.title || s.description || s.badge) {
+          children.push(el("div", { className: "xml-slide-overlay" }, [
+            s.badge ? el("span", { className: "xml-slide-badge", text: s.badge }) : null,
+            s.title ? el("div", { className: "xml-slide-title", text: s.title }) : null,
+            s.description ? el("div", { className: "xml-slide-desc", text: s.description }) : null
+          ]));
+        }
+        const slideEl = el("a", slideAttrs, children);
+        if (s.internalPath) {
+          slideEl.addEventListener("click", (e) => { e.preventDefault(); navigate(s.internalPath); });
+        } else if (!s.destinationUrl) {
+          slideEl.addEventListener("click", (e) => e.preventDefault());
+        }
+        track.appendChild(slideEl);
+      });
+
+      const goTo = (idx) => {
+        currentIndex = (idx + slides.length) % slides.length;
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dotButtons.forEach((b, i) => b.classList.toggle("active", i === currentIndex));
+      };
+
+      const sliderWrap = el("div", { className: "xml-slider", role: "region", "aria-label": "Featured Slider" }, [
+        el("div", { className: "xml-slider-viewport" }, [track])
+      ]);
+
+      if (slides.length > 1) {
+        const prevBtn = el("button", { type: "button", className: "xml-slider-arrow prev", "aria-label": "Previous slide", text: "‹", onClick: () => { goTo(currentIndex - 1); restartAuto(); } });
+        const nextBtn = el("button", { type: "button", className: "xml-slider-arrow next", "aria-label": "Next slide", text: "›", onClick: () => { goTo(currentIndex + 1); restartAuto(); } });
+        const dotsWrap = el("div", { className: "xml-slider-dots" });
+        slides.forEach((_, idx) => {
+          const dot = el("button", {
+            type: "button",
+            className: idx === 0 ? "xml-slider-dot active" : "xml-slider-dot",
+            "aria-label": `Slide ${idx + 1}`,
+            onClick: () => { goTo(idx); restartAuto(); }
+          });
+          dotButtons.push(dot);
+          dotsWrap.appendChild(dot);
+        });
+        sliderWrap.appendChild(prevBtn);
+        sliderWrap.appendChild(nextBtn);
+        sliderWrap.appendChild(dotsWrap);
+
+        let touchStartX = 0;
+        sliderWrap.addEventListener("touchstart", (e) => {
+          touchStartX = e.touches && e.touches[0] ? e.touches[0].clientX : 0;
+        }, { passive: true });
+        sliderWrap.addEventListener("touchend", (e) => {
+          const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0;
+          const delta = endX - touchStartX;
+          if (Math.abs(delta) > 40) {
+            goTo(delta < 0 ? currentIndex + 1 : currentIndex - 1);
+            restartAuto();
+          }
+        }, { passive: true });
+
+        const intervalMs = Math.max(2500, Number(settings.autoSlideIntervalMs) || 4500);
+        const startAuto = () => {
+          clearActiveSliderTimer();
+          activeSliderTimer = setInterval(() => {
+            if (document.visibilityState === "visible") goTo(currentIndex + 1);
+          }, intervalMs);
+        };
+        const restartAuto = () => startAuto();
+        sliderWrap.addEventListener("mouseenter", clearActiveSliderTimer);
+        sliderWrap.addEventListener("mouseleave", startAuto);
+        startAuto();
+      }
+
+      return sliderWrap;
+    }
+
+    function attachFilterSuggest(inputEl, { lang, navigate, getMode }) {
+      const wrap = el("div", { className: "filter-suggest-wrap" });
+      const dropdown = el("div", { className: "autocomplete-dropdown hidden", role: "listbox" });
+      wrap.appendChild(inputEl);
+      wrap.appendChild(dropdown);
+
+      const hide = () => dropdown.classList.add("hidden");
+      const update = () => {
+        const q = (inputEl.value || "").trim();
+        if (q.length < 2) {
+          hide();
+          return;
+        }
+        const mode = typeof getMode === "function" ? getMode() : "all";
+        const results = directoryStore.searchUnified(q, mode);
+        renderAutocompleteDropdown(dropdown, results, {
+          lang,
+          navigate,
+          onSelect: () => {
+            hide();
+          }
+        });
+        dropdown.classList.remove("hidden");
+      };
+
+      inputEl.setAttribute("autocomplete", "off");
+      inputEl.addEventListener("input", update);
+      inputEl.addEventListener("focus", () => {
+        if ((inputEl.value || "").trim().length >= 2) update();
+      });
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hide();
+      });
+      const onDocClick = (e) => {
+        if (!wrap.isConnected) {
+          document.removeEventListener("click", onDocClick);
+          return;
+        }
+        if (!wrap.contains(e.target)) hide();
+      };
+      document.addEventListener("click", onDocClick);
+      return wrap;
+    }
+
     function renderHomeView(state, ctx) {
       const { lang, navigate } = ctx;
       const frag = document.createDocumentFragment();
       let activeMode = "doctor";
 
       const heroInput = el("input", { type: "search", className: "input", placeholder: t(lang, "hero_input_doctor"), "aria-label": t(lang, "hero_input_doctor") });
+      const heroInputWrap = attachFilterSuggest(heroInput, { lang, navigate, getMode: () => activeMode });
       const specSelect = el("select", { className: "select", "aria-label": t(lang, "all_specialties") }, [
         el("option", { value: "", text: t(lang, "all_specialties") }),
         ...state.specialties.map((s) => el("option", { value: s.id, text: pickLang(lang, s.nameBn, s.nameEn) }))
@@ -2111,6 +2734,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
               activeMode = mode;
               tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
               heroInput.placeholder = t(lang, phKey);
+              if (heroInput.value.trim().length >= 2) heroInput.dispatchEvent(new Event("input"));
             }
           });
           btn.dataset.mode = mode;
@@ -2135,13 +2759,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           if (specSelect.value) params.set("specialty", specSelect.value);
           navigate(params.toString() ? `/doctors?${params}` : "/doctors");
         }
-      }, [heroInput, specSelect, distSelect, upzSelect, el("button", { type: "submit", className: "btn btn-primary", text: t(lang, "btn_search") })]);
+      }, [heroInputWrap, specSelect, distSelect, upzSelect, el("button", { type: "submit", className: "btn btn-primary", text: t(lang, "btn_search") })]);
 
+      const sliderNode = createXmlHeroSlider(state, ctx);
       frag.appendChild(el("section", { className: "hero" }, [
         el("div", { className: "container hero-inner" }, [
-          el("div", { className: "hero-badge", text: t(lang, "hero_badge") }),
-          el("h1", { text: t(lang, "hero_heading") }),
-          el("p", { className: "hero-sub", text: t(lang, "hero_subtitle") }),
+          sliderNode,
           el("div", { className: "hero-search-card" }, [tabsRow, heroForm])
         ])
       ]));
@@ -2170,6 +2793,9 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           featuredDocs.length ? el("div", { className: "card-grid" }, featuredDocs.map((d) => createDoctorCard(d, ctx, false))) : createStateCard(t(lang, "empty_doctors_title"), t(lang, "empty_doctors_desc"))
         ])
       ]));
+
+      const inFeedAdBlock = createInFeedThirdPartyAdsBlock(state);
+      if (inFeedAdBlock) frag.appendChild(inFeedAdBlock);
 
       const viewAllSpecs = el("a", { href: routeHref("/specialties"), className: "btn btn-outline btn-sm", text: t(lang, "btn_view_all") });
       viewAllSpecs.addEventListener("click", (e) => { e.preventDefault(); navigate("/specialties"); });
@@ -2294,6 +2920,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
       const qInput = el("input", { type: "search", className: "input", value: filters.q, placeholder: t(lang, "search_doctor_placeholder") });
       qInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyNav({ q: qInput.value }); } });
+      const qInputWrap = attachFilterSuggest(qInput, { lang, navigate, getMode: () => "doctor" });
 
       const specSelect = el("select", { className: "select" }, [el("option", { value: "", text: t(lang, "all_specialties") }), ...state.specialties.map((s) => el("option", { value: s.id, text: `${pickLang(lang, s.nameBn, s.nameEn)} (${formatNumber(s.doctorCount, lang)})`, selected: filters.specialty === s.id }))]);
       specSelect.addEventListener("change", () => applyNav({ specialty: specSelect.value }));
@@ -2325,7 +2952,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       frag.appendChild(el("section", { className: "section" }, [
         el("div", { className: "container" }, [
           el("div", { className: "filter-panel" }, [
-            el("div", { className: "filter-grid" }, [qInput, specSelect, divSelect, distSelect, upzSelect, el("button", { type: "button", className: "btn btn-primary", text: t(lang, "btn_search"), onClick: () => applyNav({ q: qInput.value }) })]),
+            el("div", { className: "filter-grid" }, [qInputWrap, specSelect, divSelect, distSelect, upzSelect, el("button", { type: "button", className: "btn btn-primary", text: t(lang, "btn_search"), onClick: () => applyNav({ q: qInput.value }) })]),
             el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center;" }, [
               el("div", { style: "flex:1;min-width:200px;max-width:340px;" }, [hospSelect]),
               el("button", { type: "button", className: "btn btn-outline btn-sm", text: t(lang, "btn_reset"), onClick: () => navigate("/doctors") })
@@ -2490,6 +3117,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
       const qInput = el("input", { type: "search", className: "input", value: filters.q, placeholder: t(lang, "search_hospital_placeholder") });
       qInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyNav({ q: qInput.value }); } });
+      const qInputWrap = attachFilterSuggest(qInput, { lang, navigate, getMode: () => "hospital" });
       const divSelect = el("select", { className: "select" }, [el("option", { value: "", text: t(lang, "all_divisions") }), ...BD_DIVISIONS.map((d) => el("option", { value: d.en, text: lang === "bn" ? d.bn : d.en, selected: filters.division.toLowerCase() === d.en.toLowerCase() }))]);
       divSelect.addEventListener("change", () => applyNav({ division: divSelect.value, district: "", upazila: "" }));
       const distOptions = filters.division ? (state.locations.districtsByDivision[filters.division] || []) : state.locations.districts;
@@ -2506,7 +3134,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       frag.appendChild(el("section", { className: "page-banner" }, [el("div", { className: "container" }, [createBreadcrumb([{ label: t(lang, "nav_home"), href: "/" }, { label: t(lang, "nav_hospitals") }], navigate), el("h1", { text: t(lang, "hospitals_page_title") }), el("p", { text: t(lang, "hospitals_page_sub") })])]));
       frag.appendChild(el("section", { className: "section" }, [
         el("div", { className: "container" }, [
-          el("div", { className: "filter-panel" }, [el("div", { className: "filter-grid" }, [qInput, divSelect, distSelect, upzSelect, typeSelect, el("button", { type: "button", className: "btn btn-green", text: t(lang, "btn_search"), onClick: () => applyNav({ q: qInput.value }) })])]),
+          el("div", { className: "filter-panel" }, [el("div", { className: "filter-grid" }, [qInputWrap, divSelect, distSelect, upzSelect, typeSelect, el("button", { type: "button", className: "btn btn-green", text: t(lang, "btn_search"), onClick: () => applyNav({ q: qInput.value }) })])]),
           el("div", { className: "results-bar" }, [el("span", { text: `${t(lang, "showing_results")}: ${formatNumber(list.length, lang)} ${t(lang, "hospitals_unit")}` }), el("button", { type: "button", className: "btn btn-outline btn-sm", text: t(lang, "btn_reset"), onClick: () => navigate("/hospitals") })]),
           pageItems.length ? el("div", { className: "card-grid" }, pageItems.map((h) => createHospitalCard(h, ctx))) : createStateCard(t(lang, "empty_hospitals_title"), t(lang, "empty_hospitals_desc"), t(lang, "btn_reset"), () => navigate("/hospitals")),
           createPagination(safePage, totalPages, lang, (p) => applyNav({ page: p }, false))
@@ -2587,12 +3215,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       const filtered = state.specialties.filter((s) => !q || `${s.nameEn} ${s.nameBn}`.toLowerCase().includes(q.toLowerCase()));
       const searchInput = el("input", { type: "search", className: "input", value: q, placeholder: t(lang, "search_specialty_placeholder") });
       searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = searchInput.value.trim(); navigate(v ? `/specialties?q=${encodeURIComponent(v)}` : "/specialties"); } });
+      const searchInputWrap = attachFilterSuggest(searchInput, { lang, navigate, getMode: () => "specialty" });
       const frag = document.createDocumentFragment();
       frag.appendChild(el("section", { className: "page-banner" }, [el("div", { className: "container" }, [createBreadcrumb([{ label: t(lang, "nav_home"), href: "/" }, { label: t(lang, "nav_specialties") }], navigate), el("h1", { text: t(lang, "specialties_page_title") }), el("p", { text: t(lang, "specialties_page_sub") })])]));
       frag.appendChild(el("section", { className: "section" }, [
         el("div", { className: "container" }, [
           el("div", { className: "filter-panel", style: "display:flex;gap:10px;flex-wrap:wrap;" }, [
-            el("div", { style: "flex:1;min-width:220px;" }, [searchInput]),
+            el("div", { style: "flex:1;min-width:220px;" }, [searchInputWrap]),
             el("button", { type: "button", className: "btn btn-primary", text: t(lang, "btn_search"), onClick: () => { const v = searchInput.value.trim(); navigate(v ? `/specialties?q=${encodeURIComponent(v)}` : "/specialties"); } })
           ]),
           el("div", { className: "results-bar" }, [el("span", { text: `${t(lang, "showing_results")}: ${formatNumber(filtered.length, lang)} ${t(lang, "specialties_unit")}` })]),
@@ -2787,6 +3416,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     }
 
     function renderCurrentRoute() {
+      clearActiveSliderTimer();
       const mainEl = document.getElementById("appMain");
       if (!mainEl) return;
       const state = directoryStore.state;
@@ -2802,6 +3432,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
       applyChromeTranslations();
       refreshNotificationsUI();
+      renderAllThirdPartyAdSlots(state);
 
       if (state.loading) {
         return mainEl.replaceChildren(el("div", { className: "container loading-screen" }, [el("div", { className: "spinner-lg" }), el("p", { text: t(currentLang, "loading_directory") })]));
@@ -2897,7 +3528,11 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       }
 
       mainEl.replaceChildren(renderHomeView(state, ctx));
-      applySeo({ title: `Doctor List BD – ${t(currentLang, "hero_heading")}`, description: t(currentLang, "hero_subtitle"), path: "/" });
+      applySeo({
+        title: "Doctor List BD – Bangladesh Healthcare Directory",
+        description: currentLang === "bn" ? "বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টার ডিরেক্টরি।" : "Bangladesh nationwide specialist doctor, chamber schedule, hospital, and diagnostic center directory.",
+        path: "/"
+      });
     }
 
     function closeAllDrawers() {
@@ -2960,36 +3595,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         refreshNotificationsUI();
       });
 
-      const searchInput = document.getElementById("globalSearchInput");
-      const clearBtn = document.getElementById("globalSearchClear");
-      const dropdown = document.getElementById("globalSearchDropdown");
-      const searchWrap = document.getElementById("headerSearchWrap");
-      const hideDropdown = () => dropdown?.classList.add("hidden");
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllDrawers(); });
 
-      const runAuto = () => {
-        const q = (searchInput?.value || "").trim();
-        clearBtn?.classList.toggle("hidden", !q);
-        if (!q || !dropdown) return hideDropdown();
-        renderAutocompleteDropdown(dropdown, directoryStore.searchUnified(q), {
-          lang: currentLang, navigate,
-          onSelect: () => { hideDropdown(); if (searchInput) searchInput.value = ""; clearBtn?.classList.add("hidden"); }
-        });
-        dropdown.classList.remove("hidden");
-      };
-
-      const submitSearch = () => {
-        const q = (searchInput?.value || "").trim();
-        hideDropdown();
-        navigate(q ? `/doctors?q=${encodeURIComponent(q)}` : "/doctors");
-      };
-
-      searchInput?.addEventListener("input", runAuto);
-      searchInput?.addEventListener("focus", () => { if ((searchInput.value || "").trim()) runAuto(); });
-      searchInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitSearch(); } else if (e.key === "Escape") hideDropdown(); });
-      clearBtn?.addEventListener("click", () => { if (searchInput) { searchInput.value = ""; searchInput.focus(); } clearBtn.classList.add("hidden"); hideDropdown(); });
-      document.getElementById("globalSearchSubmit")?.addEventListener("click", submitSearch);
-      document.addEventListener("click", (e) => { if (searchWrap && !searchWrap.contains(e.target)) hideDropdown(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAllDrawers(); hideDropdown(); } });
+      let resizeAdTimer = null;
+      window.addEventListener("resize", () => {
+        if (resizeAdTimer) clearTimeout(resizeAdTimer);
+        resizeAdTimer = setTimeout(() => renderAllThirdPartyAdSlots(directoryStore.state), 180);
+      });
 
       window.addEventListener("popstate", renderCurrentRoute);
       window.addEventListener("hashchange", renderCurrentRoute);

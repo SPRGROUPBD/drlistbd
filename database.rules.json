@@ -5,7 +5,15 @@
 
     "directory": {
       ".read": true,
-      ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('subAdmins').child(auth.uid).exists() && root.child('subAdmins').child(auth.uid).child('status').val() == 'ACTIVE') || auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true)",
+      ".write": "auth != null && (auth.token.admin == true || root.child('admins').child(auth.uid).exists() || (root.child('subAdmins').child(auth.uid).exists() && root.child('subAdmins').child(auth.uid).child('status').val() == 'ACTIVE') || auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true)",
+      "web_third_party_ads": {
+        ".read": true,
+        ".indexOn": ["placement", "status", "order"],
+        "$adId": {
+          ".write": "auth != null && (auth.token.admin == true || root.child('admins').child(auth.uid).exists() || (root.child('subAdmins').child(auth.uid).exists() && root.child('subAdmins').child(auth.uid).child('status').val() == 'ACTIVE') || (auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'placement', 'adFormat', 'status']) && newData.child('id').val() == $adId && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 160 && newData.child('placement').val().matches(/^(LEFT_ASIDE|RIGHT_ASIDE|BOTH_ASIDES|TOP_BANNER|IN_FEED|BOTTOM_BANNER)$/) && newData.child('adFormat').val().matches(/^(IMAGE_BANNER|HTML_SCRIPT|IFRAME_URL)$/) && newData.child('status').val().matches(/^(ACTIVE|INACTIVE)$/))"
+        }
+      },
       "ad_metrics": {
         ".read": true,
         ".write": true
@@ -283,13 +291,13 @@
         ".read": true,
         ".indexOn": ["status", "order"],
         "$sliderId": {
-          ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true))",
+          ".write": "auth != null && (auth.token.admin == true || root.child('admins').child(auth.uid).exists() || (auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true))",
           ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'imageUrl', 'status']) && newData.child('id').val() == $sliderId && newData.child('status').val().matches(/^(ACTIVE|INACTIVE|PAUSED)$/))"
         }
       },
       "settings": {
         ".read": true,
-        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && (auth.token.admin == true || root.child('admins').child(auth.uid).exists() || (auth.token.email == 'mail.sajjadahmed@gmail.com' && auth.token.email_verified == true))",
         ".validate": "!newData.exists() || (newData.hasChildren(['enabled', 'customSliderPosition']) && newData.child('customSliderPosition').val().matches(/^(BEFORE|AFTER)$/))"
       }
     },

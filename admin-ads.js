@@ -90,7 +90,8 @@ let adState = {
     enabled: true,
     customSliderPosition: "BEFORE",
     autoSlideIntervalMs: 4500
-  }
+  },
+  webThirdPartyAds: {}
 };
 
 let adUiFilter = {
@@ -98,17 +99,31 @@ let adUiFilter = {
   paymentStatus: "ALL",
   advertiserQuery: "",
   nativePlacement: "ALL",
-  historyQuery: ""
+  historyQuery: "",
+  webAdQuery: "",
+  webAdPlacement: "ALL"
 };
 
+async function buildRtdbAdUrl(path) {
+  let token = "";
+  try {
+    if (window.dlbdFirebase && typeof window.dlbdFirebase.getIdToken === "function") {
+      token = (await window.dlbdFirebase.getIdToken()) || "";
+    }
+  } catch {}
+  return token ? `${RTDB_ROOT}/${path}.json?auth=${encodeURIComponent(token)}` : `${RTDB_ROOT}/${path}.json`;
+}
+
 async function rtdbAdGet(path) {
-  const res = await fetch(`${RTDB_ROOT}/${path}.json`);
+  const url = await buildRtdbAdUrl(path);
+  const res = await fetch(url);
   if (!res.ok) return null;
   return await res.json();
 }
 
 async function rtdbAdPut(path, payload) {
-  const res = await fetch(`${RTDB_ROOT}/${path}.json`, {
+  const url = await buildRtdbAdUrl(path);
+  const res = await fetch(url, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -118,7 +133,8 @@ async function rtdbAdPut(path, payload) {
 }
 
 async function rtdbAdPatch(path, payload) {
-  const res = await fetch(`${RTDB_ROOT}/${path}.json`, {
+  const url = await buildRtdbAdUrl(path);
+  const res = await fetch(url, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -128,18 +144,21 @@ async function rtdbAdPatch(path, payload) {
 }
 
 async function rtdbAdDelete(path) {
-  const res = await fetch(`${RTDB_ROOT}/${path}.json`, { method: "DELETE" });
+  const url = await buildRtdbAdUrl(path);
+  const res = await fetch(url, { method: "DELETE" });
   if (!res.ok) throw new Error(`HTTP ${res.status} deleting ${path}`);
 }
 
 async function loadAdvertisingData() {
   try {
-    const [advRoot, sliderRoot] = await Promise.all([
+    const [advRoot, sliderRoot, webAdsRoot] = await Promise.all([
       rtdbAdGet("advertising"),
-      rtdbAdGet("homeSlider")
+      rtdbAdGet("homeSlider"),
+      rtdbAdGet("directory/web_third_party_ads")
     ]);
     const a = advRoot && typeof advRoot === "object" ? advRoot : {};
     const h = sliderRoot && typeof sliderRoot === "object" ? sliderRoot : {};
+    adState.webThirdPartyAds = webAdsRoot && typeof webAdsRoot === "object" ? webAdsRoot : {};
 
     adState.packages = a.packages && typeof a.packages === "object" ? a.packages : {};
     adState.advertisers = a.advertisers && typeof a.advertisers === "object" ? a.advertisers : {};
@@ -327,9 +346,10 @@ function getAdTabTitle(tabKey) {
     ad_requests: "Advertisement Requests",
     ad_payments: "Payment Verification",
     ad_payment_methods: "Payment Methods",
-    ad_custom_slider: "Custom Slider Management",
+    ad_custom_slider: "Custom Slider Management (App & XML Web)",
     ad_bottom_banners: "Bottom Banner Advertisement",
     ad_admob: "AdMob & Unity Ads Setup (Banner, Native & Rewarded)",
+    ad_web_third_party: "XML Third-Party Ads (Left/Right Aside & Banners)",
     ad_rotation: "Rotation Management",
     ad_history: "Campaign History",
     ad_reports: "Advertisement Reports & CSV",
@@ -347,6 +367,7 @@ function updateAdNavBadges() {
   const activeBottomBanners = Object.values(adState.bottomBanners || {}).filter(b => getEffectiveBottomBannerStatus(b, now) === "ACTIVE").length;
   const activeAdMobPlacements = Object.values((adState.admob && adState.admob.placements) || {}).filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE").length;
   const activeUnityPlacements = Object.values((adState.admob && adState.admob.unityPlacements) || {}).filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE").length;
+  const activeWebThirdParty = Object.values(adState.webThirdPartyAds || {}).filter(a => String(a && a.status || "ACTIVE").toUpperCase() === "ACTIVE").length;
 
   const setB = (id, count) => {
     const el = document.getElementById(id);
@@ -359,6 +380,7 @@ function updateAdNavBadges() {
   setB("navBadgePayments", pendingPayCount);
   setB("navBadgeBottomBanners", activeBottomBanners);
   setB("navBadgeAdMob", activeAdMobPlacements + activeUnityPlacements);
+  setB("navBadgeWebThirdParty", activeWebThirdParty);
 }
 
 function renderAdvertisingTab(tabKey) {
@@ -372,6 +394,7 @@ function renderAdvertisingTab(tabKey) {
     case "ad_custom_slider": return renderAdCustomSlider();
     case "ad_bottom_banners": return renderAdBottomBanners();
     case "ad_admob": return renderAdMobManagement();
+    case "ad_web_third_party": return renderAdWebThirdParty();
     case "ad_rotation": return renderAdRotation();
     case "ad_history": return renderAdHistory();
     case "ad_reports": return renderAdReports();
@@ -513,6 +536,7 @@ function renderAdDashboard() {
             <button onclick="switchTab('ad_bottom_banners')" class="p-3 rounded-xl bg-emerald-50 text-emerald-900 text-xs font-bold text-left hover:bg-emerald-100">+ Bottom Banner Ad (10s)</button>
             <button onclick="switchTab('ad_custom_slider')" class="p-3 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-bold text-left hover:bg-indigo-100">+ Add Custom Home Slider</button>
             <button onclick="switchTab('ad_admob')" class="p-3 rounded-xl bg-amber-50 text-amber-900 text-xs font-bold text-left hover:bg-amber-100">AdMob App ID &amp; Placement IDs</button>
+            <button onclick="switchTab('ad_web_third_party')" class="p-3 rounded-xl bg-violet-50 text-violet-900 text-xs font-bold text-left hover:bg-violet-100 col-span-2">+ XML Third-Party Ads (Left/Right Aside &amp; Banners)</button>
           </div>
         </div>
       </div>
@@ -1774,7 +1798,7 @@ function renderAdCustomSlider() {
     <div class="space-y-5">
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <h3 class="font-bold text-base mb-1">Home Slider Display Order &amp; Controls</h3>
-        <p class="text-xs text-slate-500 mb-3">Choose whether Admin Custom Sliders appear BEFORE or AFTER Advertiser Sliders on the Android Home screen.</p>
+        <p class="text-xs text-slate-500 mb-3">Choose whether Admin Custom Sliders appear BEFORE or AFTER Advertiser Sliders on both the Android Home screen and Blogger XML Web Slider.</p>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div>
             <label class="block text-xs font-semibold mb-1">Custom Slider Position</label>
@@ -3421,3 +3445,370 @@ async function saveGlobalAdPlacementSettings() {
   await writeAuditLog("UPDATE_AD_SETTINGS", "AD_SETTINGS", "placements", "Updated global ad placement toggles");
   toast("Advertisement settings saved!");
 }
+
+// =========================================================================
+// 14. XML WEB THIRD-PARTY ADS MANAGEMENT (Left/Right Aside & Responsive Slots)
+// =========================================================================
+const WEB_THIRD_PARTY_PLACEMENTS = [
+  { key: "LEFT_ASIDE", label: "Left Sidebar Aside (Desktop Sticky)", defaultW: 160, defaultH: 600 },
+  { key: "RIGHT_ASIDE", label: "Right Sidebar Aside (Desktop Sticky)", defaultW: 160, defaultH: 600 },
+  { key: "BOTH_ASIDES", label: "Both Left & Right Asides", defaultW: 160, defaultH: 600 },
+  { key: "TOP_BANNER", label: "Top Banner (Above Main Content)", defaultW: 728, defaultH: 90 },
+  { key: "IN_FEED", label: "Mid-Page / In-Feed Banner", defaultW: 728, defaultH: 120 },
+  { key: "BOTTOM_BANNER", label: "Bottom Banner (Above Footer)", defaultW: 728, defaultH: 90 }
+];
+
+const WEB_THIRD_PARTY_FORMATS = [
+  { key: "IMAGE_BANNER", label: "Image Banner + Target URL" },
+  { key: "HTML_SCRIPT", label: "Third-Party Ad Script / HTML Code (Adsterra, AdSense, etc.)" },
+  { key: "IFRAME_URL", label: "Third-Party Direct Iframe URL" }
+];
+
+function getWebPlacementLabel(key) {
+  const found = WEB_THIRD_PARTY_PLACEMENTS.find(p => p.key === key);
+  return found ? found.label : key;
+}
+
+function getWebFormatLabel(key) {
+  const found = WEB_THIRD_PARTY_FORMATS.find(f => f.key === key);
+  return found ? found.label : key;
+}
+
+function renderAdWebThirdParty() {
+  const edit = editing.webThirdPartyAd || null;
+  const allAds = Object.entries(adState.webThirdPartyAds || {})
+    .map(([id, a]) => ({ id, ...a }))
+    .sort((a, b) => (Number(a.order || 1) - Number(b.order || 1)) || (Number(b.createdAt || 0) - Number(a.createdAt || 0)));
+
+  const q = String(adUiFilter.webAdQuery || "").trim().toLowerCase();
+  const pf = String(adUiFilter.webAdPlacement || "ALL");
+  const filteredAds = allAds.filter(a => {
+    if (pf !== "ALL" && String(a.placement || "") !== pf) return false;
+    if (!q) return true;
+    const hay = `${a.title || ""} ${a.networkName || ""} ${a.placement || ""} ${a.adFormat || ""} ${a.targetUrl || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const activeCount = allAds.filter(a => String(a.status || "ACTIVE").toUpperCase() === "ACTIVE").length;
+  const leftCount = allAds.filter(a => String(a.status || "ACTIVE").toUpperCase() === "ACTIVE" && (a.placement === "LEFT_ASIDE" || a.placement === "BOTH_ASIDES")).length;
+  const rightCount = allAds.filter(a => String(a.status || "ACTIVE").toUpperCase() === "ACTIVE" && (a.placement === "RIGHT_ASIDE" || a.placement === "BOTH_ASIDES")).length;
+  const currentFormat = edit ? (edit.adFormat || "IMAGE_BANNER") : "IMAGE_BANNER";
+  const currentPlacement = edit ? (edit.placement || "LEFT_ASIDE") : "LEFT_ASIDE";
+
+  return `
+    <div class="space-y-5">
+      <!-- Top Telemetry Banner -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">XML Third-Party Ad Manager (Left Aside, Right Aside &amp; Responsive Banners)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Add, edit, or delete third-party ads (Adsterra, AdSense units, Monetag, sponsored image banners, or iframe ads). Syncs live to <code>doctor-list-bd-blogger-theme.xml</code>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold">Total Active: ${activeCount}</span>
+            <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold">Left Aside: ${leftCount}</span>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">Right Aside: ${rightCount}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Add / Edit Third-Party Ad Form -->
+        <div class="xl:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-base text-slate-900 mb-3">${edit ? "Edit XML Third-Party Ad" : "Add New XML Third-Party Ad"}</h3>
+          <form onsubmit="submitWebThirdPartyAd(event)" class="space-y-3">
+            <input type="hidden" id="wpa_id" value="${esc(edit ? edit.id : "")}" />
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Title / Label *</label>
+              <input id="wpa_title" required maxlength="160" class="input" placeholder="e.g. Left Skyscraper Adsterra 160x600" value="${esc(edit ? (edit.title || "") : "")}" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Network / Sponsor (Optional)</label>
+                <input id="wpa_network" maxlength="80" class="input" placeholder="e.g. Adsterra, AdSense, Direct" value="${esc(edit ? (edit.networkName || "") : "")}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Placement Slot *</label>
+                <select id="wpa_placement" class="input font-semibold" onchange="onWebThirdPartyPlacementChange(this.value)">
+                  ${WEB_THIRD_PARTY_PLACEMENTS.map(p => `<option value="${esc(p.key)}" ${currentPlacement === p.key ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Format *</label>
+              <select id="wpa_format" class="input font-semibold" onchange="onWebThirdPartyFormatChange(this.value)">
+                ${WEB_THIRD_PARTY_FORMATS.map(f => `<option value="${esc(f.key)}" ${currentFormat === f.key ? "selected" : ""}>${esc(f.label)}</option>`).join("")}
+              </select>
+            </div>
+
+            <!-- Format A: Image Banner -->
+            <div id="wpa_sec_image" class="${currentFormat === "IMAGE_BANNER" ? "" : "hidden"} p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+              <div class="text-[11px] font-bold text-sky-900 uppercase">Image Banner Configuration</div>
+              <div class="flex gap-2">
+                <input id="wpa_img" class="input flex-1 bg-white" placeholder="Banner Image URL or Upload *" value="${esc(edit ? (edit.imageUrl || "") : "")}" oninput="updateWebThirdPartyImgPreview(this.value)" />
+                <label class="px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold cursor-pointer hover:bg-teal-700 whitespace-nowrap">
+                  Upload
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="handleAdImageFileUpload(this, 'wpa_img', updateWebThirdPartyImgPreview, 1080)" />
+                </label>
+              </div>
+              <img id="wpa_img_preview" src="${esc(edit && edit.imageUrl ? edit.imageUrl : "")}" class="${edit && edit.imageUrl ? "" : "hidden"} w-full max-h-36 rounded-xl object-contain bg-white border border-slate-200 p-1" />
+              <input id="wpa_target" type="url" class="input bg-white" placeholder="Click Target URL (https://...)" value="${esc(edit ? (edit.targetUrl || "") : "")}" />
+            </div>
+
+            <!-- Format B: HTML / JS Third-Party Script Code -->
+            <div id="wpa_sec_code" class="${currentFormat === "HTML_SCRIPT" ? "" : "hidden"} p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+              <div class="text-[11px] font-bold text-indigo-900 uppercase">Third-Party Ad Network Code (Sandboxed)</div>
+              <textarea id="wpa_code" rows="6" class="input bg-white font-mono text-xs" placeholder="Paste third-party ad HTML / &lt;script&gt; code here (e.g. Adsterra 160x600 invoke.js, Monetag, AdSense unit)...">${esc(edit ? (edit.adCode || "") : "")}</textarea>
+              <p class="text-[11px] text-indigo-800">Renders inside an isolated sandboxed iframe so third-party <code>document.write</code> scripts run safely without breaking the page layout.</p>
+            </div>
+
+            <!-- Format C: Direct Iframe URL -->
+            <div id="wpa_sec_iframe" class="${currentFormat === "IFRAME_URL" ? "" : "hidden"} p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <div class="text-[11px] font-bold text-emerald-900 uppercase">Direct Third-Party Iframe URL</div>
+              <input id="wpa_iframe_url" type="url" class="input bg-white" placeholder="https://adnetwork.example.com/embed/slot..." value="${esc(edit ? (edit.iframeUrl || "") : "")}" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Width (px)</label>
+                <input id="wpa_width" type="number" min="100" max="1200" class="input" value="${esc(edit ? (edit.width || 160) : 160)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Height (px)</label>
+                <input id="wpa_height" type="number" min="50" max="900" class="input" value="${esc(edit ? (edit.height || 600) : 600)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Order</label>
+                <input id="wpa_order" type="number" min="1" class="input" value="${esc(edit ? (edit.order || 1) : 1)}" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Device Visibility</label>
+                <select id="wpa_device" class="input">
+                  <option value="ALL" ${!edit || edit.deviceVisibility === "ALL" ? "selected" : ""}>All Devices (Desktop + Mobile)</option>
+                  <option value="DESKTOP_ONLY" ${edit && edit.deviceVisibility === "DESKTOP_ONLY" ? "selected" : ""}>Desktop Only</option>
+                  <option value="MOBILE_ONLY" ${edit && edit.deviceVisibility === "MOBILE_ONLY" ? "selected" : ""}>Mobile Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                <select id="wpa_status" class="input">
+                  <option value="ACTIVE" ${!edit || edit.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option>
+                  <option value="INACTIVE" ${edit && edit.status === "INACTIVE" ? "selected" : ""}>INACTIVE</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+              ${edit ? "Update Third-Party Ad" : "Save &amp; Publish Third-Party Ad"}
+            </button>
+            ${edit ? `<button type="button" onclick="editing={};renderTab()" class="w-full py-1.5 text-xs text-slate-500 hover:text-slate-700">Cancel Edit</button>` : ""}
+          </form>
+        </div>
+
+        <!-- Live Third-Party Ads List -->
+        <div class="xl:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-slate-900">Configured XML Third-Party Ads (${filteredAds.length})</h3>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${esc(adUiFilter.webAdQuery || "")}"
+                oninput="adUiFilter.webAdQuery=this.value;renderTab()"
+                placeholder="Search ads..."
+                class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-40" />
+              <select onchange="adUiFilter.webAdPlacement=this.value;renderTab()"
+                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="ALL" ${pf === "ALL" ? "selected" : ""}>All Placements</option>
+                ${WEB_THIRD_PARTY_PLACEMENTS.map(p => `<option value="${esc(p.key)}" ${pf === p.key ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          ${filteredAds.length === 0 ? `
+            <div class="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+              No third-party XML ads found. Add a Left Aside, Right Aside, or Banner ad on the left.
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${filteredAds.map(a => {
+                const safeId = String(a.id).replace(/[^a-zA-Z0-9_-]/g, "");
+                return `
+                  <div class="border border-slate-200 rounded-xl p-3.5 flex flex-wrap justify-between items-start gap-3 hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3 min-w-0 flex-1">
+                      ${a.adFormat === "IMAGE_BANNER" && a.imageUrl
+                        ? `<img src="${esc(a.imageUrl)}" class="w-16 h-16 rounded-lg object-cover border border-slate-200 flex-shrink-0 bg-slate-50" />`
+                        : `<div class="w-16 h-16 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 flex flex-col items-center justify-center flex-shrink-0 text-[10px] font-extrabold">${a.adFormat === "IFRAME_URL" ? "IFRAME" : "&lt;/&gt; AD"}<span class="font-normal text-[9px] text-indigo-500">${esc(a.width || 160)}×${esc(a.height || 600)}</span></div>`}
+                      <div class="min-w-0 text-xs space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">#${Number(a.order || 1)}</span>
+                          <b class="text-sm text-slate-900 truncate">${esc(a.title || "Untitled Ad")}</b>
+                          ${adStatusPill(a.status || "ACTIVE")}
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-bold">${esc(getWebPlacementLabel(a.placement))}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">${esc(a.adFormat || "IMAGE_BANNER")} • ${esc(a.width || 160)}×${esc(a.height || 600)}px</span>
+                          <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">${esc(a.deviceVisibility || "ALL")}</span>
+                          ${a.networkName ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-semibold">${esc(a.networkName)}</span>` : ""}
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate max-w-md">
+                          ${a.adFormat === "IMAGE_BANNER"
+                            ? esc(a.targetUrl || "Image banner (no click link)")
+                            : a.adFormat === "IFRAME_URL"
+                              ? esc(a.iframeUrl || "")
+                              : `Custom HTML/JS code (${String(a.adCode || "").length} chars)`}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                      <button type="button" onclick="editWebThirdPartyAd('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold">Edit</button>
+                      <button type="button" onclick="toggleWebThirdPartyAdStatus('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold">${a.status === "ACTIVE" ? "Pause" : "Activate"}</button>
+                      <button type="button" onclick="deleteWebThirdPartyAd('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Delete</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function onWebThirdPartyFormatChange(fmt) {
+  document.getElementById("wpa_sec_image")?.classList.toggle("hidden", fmt !== "IMAGE_BANNER");
+  document.getElementById("wpa_sec_code")?.classList.toggle("hidden", fmt !== "HTML_SCRIPT");
+  document.getElementById("wpa_sec_iframe")?.classList.toggle("hidden", fmt !== "IFRAME_URL");
+}
+
+function onWebThirdPartyPlacementChange(placement) {
+  const editId = document.getElementById("wpa_id")?.value || "";
+  if (editId) return;
+  const preset = WEB_THIRD_PARTY_PLACEMENTS.find(p => p.key === placement);
+  if (!preset) return;
+  const wEl = document.getElementById("wpa_width");
+  const hEl = document.getElementById("wpa_height");
+  if (wEl) wEl.value = String(preset.defaultW);
+  if (hEl) hEl.value = String(preset.defaultH);
+}
+
+function updateWebThirdPartyImgPreview(url) {
+  const img = document.getElementById("wpa_img_preview");
+  if (!img) return;
+  const clean = String(url || "").trim();
+  if (clean && (/^https?:\/\//i.test(clean) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(clean))) {
+    img.src = clean;
+    img.classList.remove("hidden");
+  } else {
+    img.classList.add("hidden");
+  }
+}
+
+async function submitWebThirdPartyAd(e) {
+  e.preventDefault();
+  const id = (document.getElementById("wpa_id").value || "").trim() || uid("wpa");
+  const old = adState.webThirdPartyAds[id] || {};
+  const title = document.getElementById("wpa_title").value.trim();
+  const networkName = document.getElementById("wpa_network").value.trim();
+  const placement = document.getElementById("wpa_placement").value || "LEFT_ASIDE";
+  const adFormat = document.getElementById("wpa_format").value || "IMAGE_BANNER";
+  const imageUrl = (document.getElementById("wpa_img")?.value || "").trim();
+  const targetUrl = (document.getElementById("wpa_target")?.value || "").trim();
+  const adCode = (document.getElementById("wpa_code")?.value || "").trim();
+  const iframeUrl = (document.getElementById("wpa_iframe_url")?.value || "").trim();
+  const width = Math.max(100, Math.min(1200, parseInt(document.getElementById("wpa_width").value || "160", 10) || 160));
+  const height = Math.max(50, Math.min(900, parseInt(document.getElementById("wpa_height").value || "600", 10) || 600));
+  const order = Math.max(1, parseInt(document.getElementById("wpa_order").value || "1", 10) || 1);
+  const deviceVisibility = document.getElementById("wpa_device").value || "ALL";
+  const status = document.getElementById("wpa_status").value || "ACTIVE";
+
+  if (!title) return alert("Please enter an Ad Title.");
+  if (adFormat === "IMAGE_BANNER") {
+    if (!imageUrl || (!/^https?:\/\//i.test(imageUrl) && !/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(imageUrl))) {
+      return alert("Please provide a valid HTTP(S) Image URL or upload an image.");
+    }
+    if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+      return alert("Click Target URL must start with http:// or https://");
+    }
+  } else if (adFormat === "HTML_SCRIPT") {
+    if (!adCode) return alert("Please paste the third-party HTML/Script ad code.");
+  } else if (adFormat === "IFRAME_URL") {
+    if (!iframeUrl || !/^https?:\/\//i.test(iframeUrl)) {
+      return alert("Please enter a valid HTTPS/HTTP Iframe URL.");
+    }
+  }
+
+  const payload = {
+    id,
+    title,
+    networkName,
+    placement,
+    adFormat,
+    imageUrl: adFormat === "IMAGE_BANNER" ? imageUrl : "",
+    targetUrl: adFormat === "IMAGE_BANNER" ? targetUrl : "",
+    adCode: adFormat === "HTML_SCRIPT" ? adCode : "",
+    iframeUrl: adFormat === "IFRAME_URL" ? iframeUrl : "",
+    width,
+    height,
+    order,
+    deviceVisibility,
+    status,
+    createdAt: old.createdAt || Date.now(),
+    updatedAt: Date.now()
+  };
+
+  try {
+    await rtdbAdPut(`directory/web_third_party_ads/${id}`, payload);
+    adState.webThirdPartyAds[id] = payload;
+    editing = {};
+    updateAdNavBadges();
+    await writeAuditLog(old.id ? "UPDATE_WEB_THIRD_PARTY_AD" : "CREATE_WEB_THIRD_PARTY_AD", "WEB_THIRD_PARTY_AD", id, `${title} (${placement})`);
+    toast(old.id ? "XML Third-Party Ad updated!" : "XML Third-Party Ad published!");
+    renderTab();
+  } catch (err) {
+    alert(`Failed to save ad: ${err.message || err}. If Firebase Auth rules are active, connect Firebase Admin Auth first.`);
+  }
+}
+
+function editWebThirdPartyAd(id) {
+  const ad = adState.webThirdPartyAds[id];
+  if (!ad) return;
+  editing = { webThirdPartyAd: { id, ...ad } };
+  renderTab();
+}
+
+async function toggleWebThirdPartyAdStatus(id) {
+  const ad = adState.webThirdPartyAds[id];
+  if (!ad) return;
+  const next = String(ad.status || "ACTIVE").toUpperCase() === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+  const updated = { ...ad, status: next, updatedAt: Date.now() };
+  try {
+    await rtdbAdPut(`directory/web_third_party_ads/${id}`, updated);
+    adState.webThirdPartyAds[id] = updated;
+    updateAdNavBadges();
+    toast(`Third-party ad ${next}`);
+    renderTab();
+  } catch (err) {
+    alert(`Failed to update status: ${err.message || err}`);
+  }
+}
+
+async function deleteWebThirdPartyAd(id) {
+  if (!confirm("Delete this XML third-party ad permanently?")) return;
+  try {
+    await rtdbAdDelete(`directory/web_third_party_ads/${id}`);
+    delete adState.webThirdPartyAds[id];
+    if (editing.webThirdPartyAd && editing.webThirdPartyAd.id === id) editing = {};
+    updateAdNavBadges();
+    await writeAuditLog("DELETE_WEB_THIRD_PARTY_AD", "WEB_THIRD_PARTY_AD", id, "Deleted XML third-party ad");
+    toast("XML Third-Party Ad deleted.");
+    renderTab();
+  } catch (err) {
+    alert(`Failed to delete ad: ${err.message || err}`);
+  }
+}
+
