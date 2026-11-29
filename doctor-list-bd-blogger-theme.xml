@@ -254,54 +254,90 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     .aside-empty-slot strong { font-size: 12px; color: var(--blue-900); }
     .aside-empty-slot span { font-size: 10.5px; line-height: 1.35; }
 
-    /* XML HERO SLIDER */
+    /* XML HERO SLIDER (Matches Mobile App HomeHeroBannerSlider) */
     .xml-slider {
-      position: relative; width: 100%; border-radius: var(--radius-xl); overflow: hidden;
-      background: #06214f; box-shadow: 0 18px 42px rgba(4, 24, 61, 0.28); margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative; width: 100%; margin-bottom: 14px;
     }
-    .xml-slider-viewport { width: 100%; overflow: hidden; }
-    .xml-slider-track { display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .xml-slider-viewport {
+      width: 100%; overflow: hidden; border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(4, 24, 61, 0.22);
+    }
+    .xml-slider-track {
+      display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
+    }
     .xml-slide {
       flex: 0 0 100%; width: 100%; min-width: 100%; position: relative;
-      height: clamp(175px, 34vw, 320px); display: block; text-decoration: none; color: var(--white);
-      overflow: hidden; background: linear-gradient(135deg, #072761 0%, #0b5ed7 60%, #059669 100%);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      min-height: 152px; padding: 14px 16px;
+      text-decoration: none; color: #0B2C66;
+      background: linear-gradient(90deg, #E7F5FF 0%, #CDE9FF 100%);
+      border: 1px solid #BDDDF7; border-radius: 20px;
+      box-sizing: border-box; overflow: hidden;
     }
-    .xml-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .xml-slide-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(6, 33, 79, 0.08) 25%, rgba(6, 33, 79, 0.78) 100%);
-      display: flex; flex-direction: column; justify-content: flex-end; padding: 18px 54px 36px 20px;
+    .xml-slide-content {
+      flex: 1; min-width: 0; align-self: stretch;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .xml-slide-head {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
     }
     .xml-slide-badge {
-      align-self: flex-start; background: rgba(16, 185, 129, 0.9); color: #ffffff;
-      font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+      display: inline-block; max-width: 100%;
+      background: rgba(12, 59, 130, 0.12); color: #0C3B82;
+      font-size: 10.5px; font-weight: 800; line-height: 1.2;
+      padding: 3px 8px; border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .xml-slide-title { font-size: clamp(16px, 2.3vw, 24px); font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32); }
-    .xml-slide-desc { font-size: clamp(12px, 1.4vw, 14px); color: rgba(255, 255, 255, 0.92); margin-top: 4px; max-width: 680px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .xml-slide-title {
+      font-size: clamp(15.5px, 2.2vw, 20px); font-weight: 800; line-height: 1.26;
+      color: #0B2C66; width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .xml-slide-desc {
+      font-size: clamp(12px, 1.3vw, 13.5px); font-weight: 600; color: #154275;
+      width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .xml-slide-cta {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #10B96B; color: #FFFFFF;
+      font-size: 12.5px; font-weight: 700; line-height: 1.2;
+      padding: 6px 13px; border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(16, 185, 107, 0.3);
+    }
+    .xml-slide-cta svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .xml-slide-media {
+      width: 102px; height: 126px; flex-shrink: 0;
+      border-radius: 14px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      color: #0B5ED7;
+    }
+    .xml-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .xml-slider-arrow {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
-      width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(6, 33, 79, 0.52); color: #ffffff; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
-      backdrop-filter: blur(4px); transition: background 0.16s;
+      position: absolute; top: calc(50% - 10px); transform: translateY(-50%); z-index: 4;
+      width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(11, 44, 102, 0.16);
+      background: rgba(255, 255, 255, 0.86); color: #0B2C66; cursor: pointer;
+      display: none; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(11, 44, 102, 0.14); transition: background 0.16s, color 0.16s;
     }
-    .xml-slider-arrow:hover { background: rgba(11, 94, 215, 0.85); }
-    .xml-slider-arrow.prev { left: 10px; }
-    .xml-slider-arrow.next { right: 10px; }
+    .xml-slider-arrow:hover { background: #0B5ED7; color: #FFFFFF; }
+    .xml-slider-arrow.prev { left: 8px; }
+    .xml-slider-arrow.next { right: 8px; }
     .xml-slider-dots {
-      position: absolute; left: 0; right: 0; bottom: 10px; z-index: 4;
+      margin-top: 9px;
       display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .xml-slider-dot {
-      width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
-      background: rgba(255, 255, 255, 0.48); transition: width 0.2s, background 0.2s;
+      width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
+      background: rgba(255, 255, 255, 0.48); transition: width 0.22s ease, background 0.22s ease;
     }
-    .xml-slider-dot.active { width: 22px; background: #ffffff; }
+    .xml-slider-dot.active { width: 18px; background: #10B96B; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.65); }
 
     /* MAIN & SECTIONS */
     .app-main { flex: 1; min-width: 0; }
-    .section { padding: 32px 0; }
+    .section { padding: 28px 0; }
     .section-alt { background: var(--white); border-top: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); }
     .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .section-title { font-size: 22px; font-weight: 800; color: var(--blue-900); letter-spacing: -0.01em; }
@@ -310,7 +346,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     /* HERO */
     .hero {
       background: linear-gradient(135deg, #072761 0%, #0b5ed7 58%, #059669 100%);
-      color: var(--white); padding: 20px 0 42px; position: relative; overflow: visible;
+      color: var(--white); padding: 18px 0 24px; position: relative; overflow: visible;
     }
     .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.14), transparent 42%); pointer-events: none; }
     .hero-inner { position: relative; z-index: 2; }
@@ -319,18 +355,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     .hero-tab { border: 1px solid var(--slate-200); background: var(--slate-50); color: var(--slate-700); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .hero-tab.active { background: var(--blue-700); border-color: var(--blue-700); color: var(--white); }
     .hero-form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-
-    /* STATS */
-    .stats-strip { margin-top: -26px; position: relative; z-index: 5; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .stat-box { background: var(--white); border: 1px solid #dbe7f7; border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; }
-    .stat-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .stat-icon.blue { background: var(--blue-100); color: var(--blue-700); }
-    .stat-icon.green { background: var(--green-100); color: var(--green-700); }
-    .stat-icon.purple { background: var(--purple-100); color: var(--purple-700); }
-    .stat-icon.amber { background: var(--amber-100); color: var(--amber-700); }
-    .stat-num { font-size: 24px; font-weight: 800; color: var(--blue-900); line-height: 1.1; }
-    .stat-lbl { font-size: 12.5px; color: var(--slate-500); font-weight: 600; margin-top: 2px; }
 
     /* CARDS & GRIDS */
     .card-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
@@ -523,20 +547,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       .icon-btn { width: 38px; height: 38px; border-radius: 10px; }
       .lang-opt { padding: 5px 8px; font-size: 11.5px; }
       .input, .select { font-size: 16px; }
-      .hero { padding: 14px 0 34px; }
-      .xml-slide { height: clamp(165px, 46vw, 225px); }
-      .xml-slide-overlay { padding: 12px 42px 30px 14px; }
-      .xml-slider-arrow { width: 30px; height: 30px; font-size: 15px; }
+      .hero { padding: 12px 0 18px; }
+      .xml-slide { min-height: 150px; padding: 12px 14px; gap: 12px; }
+      .xml-slide-media { width: 102px; height: 124px; }
       .hero-search-card { padding: 13px; border-radius: 16px; }
       .hero-tabs { gap: 6px; }
       .hero-tab { padding: 6px 11px; font-size: 12px; }
-      .stats-strip { margin-top: -20px; }
-      .stats-grid { gap: 10px; }
-      .stat-box { padding: 12px; gap: 10px; border-radius: 14px; }
-      .stat-icon { width: 40px; height: 40px; border-radius: 11px; }
-      .stat-num { font-size: 20px; }
-      .stat-lbl { font-size: 11.5px; }
-      .section { padding: 26px 0; }
+      .section { padding: 24px 0; }
       .section-title { font-size: 19px; }
       .doc-card-body { padding: 14px; }
       .doc-avatar, .doc-avatar-fallback { width: 64px; height: 64px; border-radius: 14px; }
@@ -552,10 +569,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     @media (max-width: 379px) {
       .brand-text small { display: none; }
       .brand-text strong { font-size: 14.5px; }
-      .stats-grid, .spec-grid { grid-template-columns: 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
     }
     @media (min-width: 640px) {
       .container { padding: 0 20px; }
+      .xml-slide { min-height: 164px; padding: 16px 48px 16px 48px; gap: 18px; }
+      .xml-slide-media { width: 132px; height: 134px; }
+      .xml-slider-arrow { display: inline-flex; }
       .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .spec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .hero-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -566,7 +586,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     @media (min-width: 960px) {
       .mobile-menu-btn { display: none; }
       .desktop-nav { display: flex; }
-      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .hero-form-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr auto; }
@@ -1797,10 +1816,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     function normalizeSliders(rawCustom, rawAdvertisers, rawCampaigns, rawSettings, doctors, hospitals) {
       const now = Date.now();
       const settingsObj = rawSettings && typeof rawSettings === "object" ? rawSettings : {};
+      let rawInterval = Number(settingsObj.autoSlideIntervalMs || settingsObj.autoSlideInterval || 4000);
+      if (!Number.isFinite(rawInterval) || rawInterval <= 0) rawInterval = 4000;
+      if (rawInterval < 100) rawInterval = rawInterval * 1000;
       const sliderSettings = {
         enabled: settingsObj.enabled !== false,
         customSliderPosition: String(settingsObj.customSliderPosition || "BEFORE").toUpperCase() === "AFTER" ? "AFTER" : "BEFORE",
-        autoSlideIntervalMs: Math.max(2500, Math.min(15000, Number(settingsObj.autoSlideIntervalMs) || 4500))
+        autoSlideIntervalMs: Math.max(2000, Math.min(15000, rawInterval))
       };
 
       const isWithinSchedule = (item) => {
@@ -1811,82 +1833,172 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         return true;
       };
 
+      const resolveRecord = (recordType, recordId) => {
+        const rt = String(recordType || "").trim().toUpperCase();
+        const rid = String(recordId || "").trim();
+        if (!rid) return null;
+        if (rt === "DOCTOR") {
+          const doc = doctors.find((d) => d.id === rid);
+          if (!doc) return null;
+          return {
+            recordType: "DOCTOR",
+            title: doc.nameBn || doc.nameEn,
+            titleEn: doc.nameEn || doc.nameBn,
+            subtitle: [doc.specialtyBn || doc.specialtyEn, doc.degrees, doc.currentHospital].filter(Boolean).join(" • "),
+            subtitleEn: [doc.specialtyEn || doc.specialtyBn, doc.degrees, doc.currentHospital].filter(Boolean).join(" • "),
+            photoUrl: doc.photoUrl || "",
+            internalPath: `/doctor/${encodeURIComponent(doc.slug)}`,
+            badge: "Sponsored Doctor"
+          };
+        }
+        if (rt === "HOSPITAL" || rt === "DIAGNOSTIC" || rt === "DIAGNOSTIC_CENTER") {
+          const hosp = hospitals.find((h) => h.id === rid);
+          if (!hosp) return null;
+          const isDiag = rt.includes("DIAGNOSTIC") || String(hosp.type || "").toLowerCase().includes("diagnostic");
+          return {
+            recordType: isDiag ? "DIAGNOSTIC" : "HOSPITAL",
+            title: hosp.nameBn || hosp.nameEn,
+            titleEn: hosp.nameEn || hosp.nameBn,
+            subtitle: [hosp.type, hosp.upazila, hosp.district].filter(Boolean).join(" • "),
+            subtitleEn: [hosp.type, hosp.upazila, hosp.district].filter(Boolean).join(" • "),
+            photoUrl: hosp.imageUrl || "",
+            internalPath: `/hospital/${encodeURIComponent(hosp.slug)}`,
+            badge: isDiag ? "Sponsored Diagnostic" : "Sponsored Hospital"
+          };
+        }
+        return null;
+      };
+
       const customSlides = [];
       for (const [id, s] of toEntries(rawCustom)) {
         if (!s || typeof s !== "object") continue;
         if (String(s.status || "ACTIVE").toUpperCase() !== "ACTIVE") continue;
         if (!isWithinSchedule(s)) continue;
         const imageUrl = safeMediaUrl(s.imageUrl);
-        if (!imageUrl) continue;
+        const title = String(s.title || "").trim();
+        if (!imageUrl && !title) continue;
         customSlides.push({
-          id: String(s.id || id),
-          title: String(s.title || "").trim(),
+          id: `custom_${String(s.id || id)}`,
+          title,
+          subtitle: "",
           description: String(s.description || "").trim(),
           imageUrl,
           destinationUrl: safeHttpUrl(s.destinationUrl || s.targetUrl),
           internalPath: "",
-          badge: "",
+          badge: "Featured",
           order: Number(s.order) || 1,
           createdAt: parseTimestamp(s.createdAt)
         });
       }
-      customSlides.sort((a, b) => (a.order - b.order) || (b.createdAt - a.createdAt));
+      customSlides.sort((a, b) => (a.order - b.order) || (a.createdAt - b.createdAt));
+
+      const advIndexByCampaign = new Map();
+      for (const [id, idx] of toEntries(rawAdvertisers)) {
+        if (!idx || typeof idx !== "object") continue;
+        const cid = String(idx.campaignId || idx.id || id);
+        advIndexByCampaign.set(cid, idx);
+      }
 
       const advSlides = [];
-      const resolveInternalPath = (recordType, recordId) => {
-        const rt = String(recordType || "").toLowerCase();
-        const rid = String(recordId || "").trim();
-        if (!rid) return "";
-        if (rt === "doctor") {
-          const doc = doctors.find((d) => d.id === rid);
-          return doc ? `/doctor/${encodeURIComponent(doc.slug)}` : "";
+      const seenCampaignIds = new Set();
+      const campaignList = [];
+      for (const [id, c] of toEntries(rawCampaigns)) {
+        if (!c || typeof c !== "object") continue;
+        const normType = String(c.adType || "").trim().toUpperCase();
+        if (!normType.includes("HOME_SLIDER") && normType !== "SLIDER") continue;
+        if (c.paymentStatus && String(c.paymentStatus).toUpperCase() !== "VERIFIED") continue;
+        if (String(c.approvalStatus || "").toUpperCase() !== "APPROVED") continue;
+        if (String(c.campaignStatus || "").toUpperCase() !== "ACTIVE") continue;
+        if (!isWithinSchedule(c)) continue;
+        const cid = String(c.id || id);
+        const idxEntry = advIndexByCampaign.get(cid);
+        if (idxEntry && idxEntry.paused === true) continue;
+        campaignList.push({
+          cid,
+          c,
+          idxEntry,
+          priority: Number(idxEntry?.priority ?? c.order ?? 100),
+          createdAt: parseTimestamp(c.createdAt || c.activatedAt)
+        });
+      }
+      campaignList.sort((a, b) => (a.priority - b.priority) || (a.createdAt - b.createdAt));
+
+      for (const { cid, c, idxEntry, priority, createdAt } of campaignList) {
+        seenCampaignIds.add(cid);
+        const promotedRaw = Array.isArray(c.promotedTargets)
+          ? c.promotedTargets
+          : (c.promotedTargets && typeof c.promotedTargets === "object" ? Object.values(c.promotedTargets) : []);
+        const targetRefs = promotedRaw.length
+          ? promotedRaw
+          : ((idxEntry?.targetRecordType || c.targetRecordType) && (idxEntry?.targetRecordId || c.targetRecordId)
+            ? [{ recordType: idxEntry?.targetRecordType || c.targetRecordType, recordId: idxEntry?.targetRecordId || c.targetRecordId }]
+            : []);
+
+        let addedLinked = false;
+        targetRefs.forEach((ref, tIdx) => {
+          const resolved = resolveRecord(ref.recordType, ref.recordId);
+          if (!resolved) return;
+          addedLinked = true;
+          advSlides.push({
+            id: `adv_${cid}_${resolved.recordType}_${ref.recordId}_${tIdx}`,
+            title: resolved.title,
+            titleEn: resolved.titleEn,
+            subtitle: resolved.subtitle,
+            subtitleEn: resolved.subtitleEn,
+            description: String(c.description || "").trim() || resolved.subtitle,
+            imageUrl: resolved.photoUrl || safeMediaUrl(c.imageUrl || c.bannerUrl),
+            destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
+            internalPath: resolved.internalPath,
+            badge: resolved.badge,
+            order: priority,
+            createdAt
+          });
+        });
+
+        if (!addedLinked) {
+          const imageUrl = safeMediaUrl(c.imageUrl || c.bannerUrl);
+          const title = String(c.title || c.headline || c.businessName || "").trim();
+          if (imageUrl || title) {
+            advSlides.push({
+              id: `adv_standalone_${cid}`,
+              title,
+              subtitle: String(c.businessName || "").trim(),
+              description: String(c.description || "").trim(),
+              imageUrl,
+              destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
+              internalPath: "",
+              badge: "Sponsored",
+              order: priority,
+              createdAt
+            });
+          }
         }
-        if (rt === "hospital" || rt === "diagnostic") {
-          const hosp = hospitals.find((h) => h.id === rid);
-          return hosp ? `/hospital/${encodeURIComponent(hosp.slug)}` : "";
-        }
-        return "";
-      };
+      }
 
       for (const [id, c] of toEntries(rawAdvertisers)) {
         if (!c || typeof c !== "object") continue;
-        if (String(c.campaignStatus || "").toUpperCase() !== "ACTIVE") continue;
+        const cid = String(c.campaignId || c.id || id);
+        if (seenCampaignIds.has(cid)) continue;
+        if (c.paused === true) continue;
+        if (c.campaignStatus && String(c.campaignStatus).toUpperCase() !== "ACTIVE") continue;
         if (c.approvalStatus && String(c.approvalStatus).toUpperCase() !== "APPROVED") continue;
         if (!isWithinSchedule(c)) continue;
-        const imageUrl = safeMediaUrl(c.imageUrl || c.bannerUrl);
-        if (!imageUrl) continue;
+        const resolved = resolveRecord(c.targetRecordType, c.targetRecordId);
+        const imageUrl = resolved?.photoUrl || safeMediaUrl(c.imageUrl || c.bannerUrl);
+        const title = resolved?.title || String(c.title || c.targetRecordName || "").trim();
+        if (!imageUrl && !title) continue;
         advSlides.push({
-          id: String(c.campaignId || c.id || id),
-          title: String(c.title || c.targetRecordName || "").trim(),
-          description: String(c.description || "").trim(),
+          id: `adv_idx_${cid}`,
+          title,
+          titleEn: resolved?.titleEn || title,
+          subtitle: resolved?.subtitle || "",
+          subtitleEn: resolved?.subtitleEn || "",
+          description: String(c.description || "").trim() || (resolved?.subtitle || ""),
           imageUrl,
           destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
-          internalPath: resolveInternalPath(c.targetRecordType, c.targetRecordId),
-          badge: "Sponsored",
-          order: Number(c.order) || 100,
-          createdAt: parseTimestamp(c.activatedAt || c.createdAt)
-        });
-      }
-
-      for (const [id, c] of toEntries(rawCampaigns)) {
-        if (!c || typeof c !== "object") continue;
-        if (String(c.adType || "").toUpperCase() !== "HOME_SLIDER") continue;
-        if (String(c.campaignStatus || "").toUpperCase() !== "ACTIVE") continue;
-        if (String(c.approvalStatus || "").toUpperCase() !== "APPROVED") continue;
-        if (!isWithinSchedule(c)) continue;
-        const imageUrl = safeMediaUrl(c.imageUrl || c.bannerUrl);
-        if (!imageUrl) continue;
-        const cid = String(c.id || id);
-        if (advSlides.some((x) => x.id === cid)) continue;
-        advSlides.push({
-          id: cid,
-          title: String(c.title || c.headline || "").trim(),
-          description: String(c.description || "").trim(),
-          imageUrl,
-          destinationUrl: safeHttpUrl(c.destinationUrl || c.targetUrl),
-          internalPath: resolveInternalPath(c.targetRecordType, c.targetRecordId),
-          badge: "Sponsored",
-          order: Number(c.order) || 100,
+          internalPath: resolved?.internalPath || "",
+          badge: resolved?.badge || "Sponsored",
+          order: Number(c.priority || c.order) || 100,
           createdAt: parseTimestamp(c.activatedAt || c.createdAt)
         });
       }
@@ -2513,17 +2625,18 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     function createXmlHeroSlider(state, ctx) {
       clearActiveSliderTimer();
       const { lang, navigate } = ctx;
-      const settings = state.sliderSettings || { enabled: true, autoSlideIntervalMs: 4500 };
+      const settings = state.sliderSettings || { enabled: true, autoSlideIntervalMs: 4000 };
       if (settings.enabled === false) return null;
 
       let slides = Array.isArray(state.sliders) ? [...state.sliders] : [];
       if (!slides.length) {
-        const featuredDocs = state.doctors.filter((d) => d.photoUrl).slice(0, 3);
         const featuredHosps = state.hospitals.filter((h) => h.imageUrl).slice(0, 2);
+        const featuredDocs = state.doctors.filter((d) => d.photoUrl).slice(0, 3);
         slides = [
           ...featuredHosps.map((h) => ({
             id: `fb_h_${h.id}`,
             title: pickLang(lang, h.nameBn, h.nameEn),
+            subtitle: [h.type, h.upazila, h.district].filter(Boolean).join(" • "),
             description: [h.type, h.upazila, h.district].filter(Boolean).join(" • "),
             imageUrl: h.imageUrl,
             destinationUrl: "",
@@ -2533,7 +2646,8 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           ...featuredDocs.map((d) => ({
             id: `fb_d_${d.id}`,
             title: pickLang(lang, d.nameBn, d.nameEn),
-            description: [pickLang(lang, d.specialtyBn, d.specialtyEn), d.currentHospital, d.primaryDistrict].filter(Boolean).join(" • "),
+            subtitle: [pickLang(lang, d.specialtyBn, d.specialtyEn), d.currentHospital, d.primaryDistrict].filter(Boolean).join(" • "),
+            description: [pickLang(lang, d.specialtyBn, d.specialtyEn), d.currentHospital].filter(Boolean).join(" • "),
             imageUrl: d.photoUrl,
             destinationUrl: "",
             internalPath: `/doctor/${encodeURIComponent(d.slug)}`,
@@ -2545,21 +2659,23 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         slides = [
           {
             id: "default_slide_1",
-            title: lang === "bn" ? "৬৪ জেলার বিশেষজ্ঞ ডাক্তার ও চেম্বার সময়সূচী" : "Specialist Doctors & Chamber Schedules Across 64 Districts",
-            description: lang === "bn" ? "বিশেষজ্ঞতা, জেলা বা উপজেলা নির্বাচন করে সরাসরি ডাক্তারের প্রোফাইল ও সিরিয়াল নম্বর দেখুন।" : "Filter by specialty, district, or upazila to view verified chamber schedules and contacts.",
+            title: lang === "bn" ? "আপনার স্বাস্থ্য\nআমাদের অগ্রাধিকার" : "Your Health\nOur Priority",
+            subtitle: lang === "bn" ? "সেরা বিশেষজ্ঞ ডাক্তার খুঁজুন" : "Find the Best Specialist Doctor",
+            description: "",
             imageUrl: "",
             destinationUrl: "",
             internalPath: "/doctors",
-            badge: "Doctor List BD"
+            badge: lang === "bn" ? "ফিচার্ড" : "FEATURED"
           },
           {
             id: "default_slide_2",
-            title: lang === "bn" ? "হাসপাতাল ও ডায়াগনস্টিক সেন্টার ডিরেক্টরি" : "Hospitals & Diagnostic Centers Directory",
-            description: lang === "bn" ? "আপনার নিকটস্থ হাসপাতাল, ক্লিনিক এবং ডায়াগনস্টিক সেন্টারের ঠিকানা ও ফোন নম্বর।" : "Browse hospital departments, locations, and associated specialist doctors nationwide.",
+            title: lang === "bn" ? "হাসপাতাল ও ডায়াগনস্টিক সেন্টার" : "Hospitals & Diagnostic Centers",
+            subtitle: lang === "bn" ? "আপনার নিকটস্থ স্বাস্থ্যসেবা খুঁজুন" : "Explore trusted hospitals near you",
+            description: "",
             imageUrl: "",
             destinationUrl: "",
             internalPath: "/hospitals",
-            badge: lang === "bn" ? "স্বাস্থ্যসেবা" : "Healthcare"
+            badge: lang === "bn" ? "স্বাস্থ্যসেবা" : "HEALTHCARE"
           }
         ];
       }
@@ -2567,33 +2683,50 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       let currentIndex = 0;
       const track = el("div", { className: "xml-slider-track" });
       const dotButtons = [];
+      const ctaText = lang === "bn" ? "বিস্তারিত দেখুন" : "View Details";
+      const arrowSvg = () => svgIcon(["M5 12h14", "M13 6l6 6-6 6"], 14);
 
       slides.forEach((s) => {
         const href = s.internalPath ? routeHref(s.internalPath) : (s.destinationUrl || "#/");
         const isExternal = Boolean(!s.internalPath && s.destinationUrl);
+        const titleText = (lang === "en" && s.titleEn ? s.titleEn : s.title) || (lang === "bn" ? "আপনার স্বাস্থ্য আমাদের অগ্রাধিকার" : "Your Health Our Priority");
+        const subText = (lang === "en" && s.subtitleEn ? s.subtitleEn : (s.subtitle || s.description)) || (lang === "bn" ? "সেরা ডাক্তার খুঁজুন" : "Find the Best Doctor");
+        const badgeText = s.badge || (lang === "bn" ? "ফিচার্ড" : "FEATURED");
+
         const slideAttrs = {
           href,
           className: "xml-slide",
-          "aria-label": s.title || "Featured Slide"
+          "aria-label": titleText
         };
         if (isExternal) {
           slideAttrs.target = "_blank";
           slideAttrs.rel = "noopener noreferrer";
         }
-        const children = [];
+
+        const mediaBox = el("div", { className: "xml-slide-media" });
         if (s.imageUrl) {
-          const img = el("img", { src: s.imageUrl, alt: s.title || "Slider Banner", className: "xml-slide-img", loading: "eager", decoding: "async" });
-          img.addEventListener("error", () => img.remove());
-          children.push(img);
+          const img = el("img", { src: s.imageUrl, alt: titleText, className: "xml-slide-img", loading: "eager", decoding: "async" });
+          img.addEventListener("error", () => {
+            mediaBox.replaceChildren(svgIcon(ICONS.specialty, 42));
+          });
+          mediaBox.appendChild(img);
+        } else {
+          mediaBox.appendChild(svgIcon(ICONS.specialty, 42));
         }
-        if (s.title || s.description || s.badge) {
-          children.push(el("div", { className: "xml-slide-overlay" }, [
-            s.badge ? el("span", { className: "xml-slide-badge", text: s.badge }) : null,
-            s.title ? el("div", { className: "xml-slide-title", text: s.title }) : null,
-            s.description ? el("div", { className: "xml-slide-desc", text: s.description }) : null
-          ]));
-        }
-        const slideEl = el("a", slideAttrs, children);
+
+        const contentCol = el("div", { className: "xml-slide-content" }, [
+          el("div", { className: "xml-slide-head" }, [
+            el("span", { className: "xml-slide-badge", text: badgeText }),
+            el("div", { className: "xml-slide-title", text: titleText }),
+            el("div", { className: "xml-slide-desc", text: subText })
+          ]),
+          el("span", { className: "xml-slide-cta" }, [
+            el("span", { text: ctaText }),
+            arrowSvg()
+          ])
+        ]);
+
+        const slideEl = el("a", slideAttrs, [contentCol, mediaBox]);
         if (s.internalPath) {
           slideEl.addEventListener("click", (e) => { e.preventDefault(); navigate(s.internalPath); });
         } else if (!s.destinationUrl) {
@@ -2602,10 +2735,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         track.appendChild(slideEl);
       });
 
+      const dotCount = Math.min(slides.length, 6);
       const goTo = (idx) => {
-        currentIndex = (idx + slides.length) % slides.length;
-        track.style.transform = `translateX(-${currentIndex * 100}%)`;
-        dotButtons.forEach((b, i) => b.classList.toggle("active", i === currentIndex));
+        currentIndex = ((idx % slides.length) + slides.length) % slides.length;
+        track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+        const activeDot = currentIndex % dotCount;
+        dotButtons.forEach((b, i) => b.classList.toggle("active", i === activeDot));
       };
 
       const sliderWrap = el("div", { className: "xml-slider", role: "region", "aria-label": "Featured Slider" }, [
@@ -2613,10 +2748,26 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       ]);
 
       if (slides.length > 1) {
-        const prevBtn = el("button", { type: "button", className: "xml-slider-arrow prev", "aria-label": "Previous slide", text: "‹", onClick: () => { goTo(currentIndex - 1); restartAuto(); } });
-        const nextBtn = el("button", { type: "button", className: "xml-slider-arrow next", "aria-label": "Next slide", text: "›", onClick: () => { goTo(currentIndex + 1); restartAuto(); } });
+        let isDragging = false;
+        const intervalMs = Math.max(2000, Math.min(15000, Number(settings.autoSlideIntervalMs) || 4000));
+        const startAuto = () => {
+          clearActiveSliderTimer();
+          activeSliderTimer = setInterval(() => {
+            if (!sliderWrap.isConnected) {
+              clearActiveSliderTimer();
+              return;
+            }
+            if (!document.hidden && !isDragging) {
+              goTo(currentIndex + 1);
+            }
+          }, intervalMs);
+        };
+        const restartAuto = () => startAuto();
+
+        const prevBtn = el("button", { type: "button", className: "xml-slider-arrow prev", "aria-label": "Previous slide", text: "‹", onClick: (e) => { e.preventDefault(); goTo(currentIndex - 1); restartAuto(); } });
+        const nextBtn = el("button", { type: "button", className: "xml-slider-arrow next", "aria-label": "Next slide", text: "›", onClick: (e) => { e.preventDefault(); goTo(currentIndex + 1); restartAuto(); } });
         const dotsWrap = el("div", { className: "xml-slider-dots" });
-        slides.forEach((_, idx) => {
+        for (let idx = 0; idx < dotCount; idx += 1) {
           const dot = el("button", {
             type: "button",
             className: idx === 0 ? "xml-slider-dot active" : "xml-slider-dot",
@@ -2625,34 +2776,27 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           });
           dotButtons.push(dot);
           dotsWrap.appendChild(dot);
-        });
+        }
         sliderWrap.appendChild(prevBtn);
         sliderWrap.appendChild(nextBtn);
         sliderWrap.appendChild(dotsWrap);
 
         let touchStartX = 0;
         sliderWrap.addEventListener("touchstart", (e) => {
+          isDragging = true;
           touchStartX = e.touches && e.touches[0] ? e.touches[0].clientX : 0;
         }, { passive: true });
         sliderWrap.addEventListener("touchend", (e) => {
+          isDragging = false;
           const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0;
           const delta = endX - touchStartX;
-          if (Math.abs(delta) > 40) {
+          if (Math.abs(delta) > 36) {
             goTo(delta < 0 ? currentIndex + 1 : currentIndex - 1);
             restartAuto();
           }
         }, { passive: true });
+        sliderWrap.addEventListener("touchcancel", () => { isDragging = false; }, { passive: true });
 
-        const intervalMs = Math.max(2500, Number(settings.autoSlideIntervalMs) || 4500);
-        const startAuto = () => {
-          clearActiveSliderTimer();
-          activeSliderTimer = setInterval(() => {
-            if (document.visibilityState === "visible") goTo(currentIndex + 1);
-          }, intervalMs);
-        };
-        const restartAuto = () => startAuto();
-        sliderWrap.addEventListener("mouseenter", clearActiveSliderTimer);
-        sliderWrap.addEventListener("mouseleave", startAuto);
         startAuto();
       }
 
@@ -2684,13 +2828,20 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         dropdown.classList.remove("hidden");
       };
 
+      inputEl.dataset.filterSuggest = "1";
       inputEl.setAttribute("autocomplete", "off");
+      inputEl.setAttribute("autocorrect", "off");
+      inputEl.setAttribute("spellcheck", "false");
       inputEl.addEventListener("input", update);
       inputEl.addEventListener("focus", () => {
         if ((inputEl.value || "").trim().length >= 2) update();
       });
       inputEl.addEventListener("keydown", (e) => {
         if (e.key === "Escape") hide();
+      });
+      dropdown.addEventListener("mousedown", (e) => {
+        // Keep click target active so blur/re-render never cancels item selection
+        if (e.target.closest(".auto-item")) e.preventDefault();
       });
       const onDocClick = (e) => {
         if (!wrap.isConnected) {
@@ -2766,21 +2917,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         el("div", { className: "container hero-inner" }, [
           sliderNode,
           el("div", { className: "hero-search-card" }, [tabsRow, heroForm])
-        ])
-      ]));
-
-      const statItems = [
-        { icon: ICONS.doctor, tone: "blue", val: state.stats.totalDoctors, lbl: t(lang, "stat_doctors") },
-        { icon: ICONS.hospital, tone: "green", val: state.stats.totalHospitals, lbl: t(lang, "stat_hospitals") },
-        { icon: ICONS.specialty, tone: "purple", val: state.stats.totalSpecialties, lbl: t(lang, "stat_specialties") },
-        { icon: ICONS.location, tone: "amber", val: state.stats.totalDistricts, lbl: t(lang, "stat_districts") }
-      ];
-      frag.appendChild(el("section", { className: "stats-strip" }, [
-        el("div", { className: "container" }, [
-          el("div", { className: "stats-grid" }, statItems.map((st) => el("div", { className: "stat-box" }, [
-            el("div", { className: `stat-icon ${st.tone}` }, [svgIcon(st.icon, 22)]),
-            el("div", {}, [el("div", { className: "stat-num", text: formatNumber(st.val, lang) }), el("div", { className: "stat-lbl", text: st.lbl })])
-          ])))
         ])
       ]));
 
@@ -3415,8 +3551,44 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       });
     }
 
-    function renderCurrentRoute() {
-      clearActiveSliderTimer();
+    let lastRenderedRouteKey = "";
+    let lastRenderedDataSig = "";
+
+    function computeMainDataSig(state) {
+      if (state.loading) return "loading";
+      if (state.error) return `err:${state.error}`;
+      const slideSig = (state.sliders || []).map((s) => `${s.id}:${s.title}:${s.imageUrl}`).join("|");
+      const ss = state.sliderSettings || {};
+      const inFeedSig = (state.webThirdPartyAds || []).filter((a) => a.placement === "IN_FEED").map((a) => a.id).join(",");
+      return [
+        state.doctors.length,
+        state.hospitals.length,
+        state.specialties.length,
+        state.locations.districts.length,
+        ss.enabled,
+        ss.autoSlideIntervalMs,
+        ss.customSliderPosition,
+        slideSig,
+        inFeedSig
+      ].join("#");
+    }
+
+    function hasActiveUserSearchDraft(mainEl, params) {
+      if (!mainEl) return false;
+      const active = document.activeElement;
+      if (active && mainEl.contains(active) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) {
+        return true;
+      }
+      const urlQ = (params.get("q") || "").trim();
+      const filterInputs = mainEl.querySelectorAll('input[data-filter-suggest="1"]');
+      for (const inp of filterInputs) {
+        const cur = (inp.value || "").trim();
+        if (cur && cur !== urlQ) return true;
+      }
+      return false;
+    }
+
+    function renderCurrentRoute(force = true) {
       const mainEl = document.getElementById("appMain");
       if (!mainEl) return;
       const state = directoryStore.state;
@@ -3433,6 +3605,21 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       applyChromeTranslations();
       refreshNotificationsUI();
       renderAllThirdPartyAdSlots(state);
+
+      const routeKey = `${currentLang}|${pathname}?${params.toString()}`;
+      const dataSig = computeMainDataSig(state);
+      const isSameRoute = routeKey === lastRenderedRouteKey;
+
+      // Never wipe <main> (which erases typed filter search text and kills slider auto-scroll)
+      // when background RTDB nodes emit without changing this view's content or while typing.
+      if (!force && isSameRoute) {
+        if (dataSig === lastRenderedDataSig) return;
+        if (lastRenderedDataSig !== "loading" && hasActiveUserSearchDraft(mainEl, params)) return;
+      }
+
+      lastRenderedRouteKey = routeKey;
+      lastRenderedDataSig = dataSig;
+      clearActiveSliderTimer();
 
       if (state.loading) {
         return mainEl.replaceChildren(el("div", { className: "container loading-screen" }, [el("div", { className: "spinner-lg" }), el("p", { text: t(currentLang, "loading_directory") })]));
@@ -3603,8 +3790,8 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         resizeAdTimer = setTimeout(() => renderAllThirdPartyAdSlots(directoryStore.state), 180);
       });
 
-      window.addEventListener("popstate", renderCurrentRoute);
-      window.addEventListener("hashchange", renderCurrentRoute);
+      window.addEventListener("popstate", () => renderCurrentRoute(true));
+      window.addEventListener("hashchange", () => renderCurrentRoute(true));
     }
 
     const visitorCounterState = { online: 1, today: 0, month: 0, allTime: 0 };
@@ -3691,7 +3878,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
     wireEvents();
     applyChromeTranslations();
-    directoryStore.subscribe(() => renderCurrentRoute());
+    directoryStore.subscribe(() => renderCurrentRoute(false));
     directoryStore.start();
     initLiveVisitorCounter();
   
