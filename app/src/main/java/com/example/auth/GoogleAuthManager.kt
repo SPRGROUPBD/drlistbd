@@ -235,6 +235,91 @@ object GoogleAuthManager {
     }
 
     /**
+     * Email & Password Sign-In using the same shared Firebase.auth instance.
+     */
+    suspend fun signInWithEmail(
+        email: String,
+        password: String
+    ): Result<GoogleUserAccount> {
+        startObserving()
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
+            return Result.failure(IllegalArgumentException("Please enter a valid email address."))
+        }
+        if (password.length < 6) {
+            return Result.failure(IllegalArgumentException("Password must be at least 6 characters."))
+        }
+        return try {
+            val result = Firebase.auth.signInWithEmailAndPassword(cleanEmail, password).await()
+            val account = result.user?.toGoogleUserAccount()
+                ?: return Result.failure(IllegalStateException("Could not load user profile after sign-in."))
+            _currentUser.value = account
+            Result.success(account)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Email sign-in failed: ${t.message}")
+            Result.failure(IllegalStateException(t.localizedMessage ?: "Invalid email or password."))
+        }
+    }
+
+    /**
+     * Email & Password Registration with display name using Firebase.auth.
+     */
+    suspend fun signUpWithEmail(
+        fullName: String,
+        email: String,
+        password: String
+    ): Result<GoogleUserAccount> {
+        startObserving()
+        val cleanName = fullName.trim().take(80)
+        val cleanEmail = email.trim()
+        if (cleanName.length < 2) {
+            return Result.failure(IllegalArgumentException("Please enter your full name."))
+        }
+        if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
+            return Result.failure(IllegalArgumentException("Please enter a valid email address."))
+        }
+        if (password.length < 6) {
+            return Result.failure(IllegalArgumentException("Password must be at least 6 characters."))
+        }
+        return try {
+            val result = Firebase.auth.createUserWithEmailAndPassword(cleanEmail, password).await()
+            val user = result.user
+                ?: return Result.failure(IllegalStateException("Account creation did not return a user."))
+            runCatching {
+                val profileUpdate = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                    .setDisplayName(cleanName)
+                    .build()
+                user.updateProfile(profileUpdate).await()
+            }
+            val account = GoogleUserAccount(
+                uid = user.uid,
+                displayName = cleanName,
+                email = user.email?.trim().orEmpty().ifBlank { cleanEmail },
+                photoUrl = user.photoUrl?.toString().orEmpty()
+            )
+            _currentUser.value = account
+            Result.success(account)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Email registration failed: ${t.message}")
+            Result.failure(IllegalStateException(t.localizedMessage ?: "Could not create account. Please try again."))
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): Result<Unit> {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
+            return Result.failure(IllegalArgumentException("Enter your registered email address first."))
+        }
+        return try {
+            Firebase.auth.sendPasswordResetEmail(cleanEmail).await()
+            Result.success(Unit)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Password reset failed: ${t.message}")
+            Result.failure(IllegalStateException(t.localizedMessage ?: "Failed to send password reset email."))
+        }
+    }
+
+    /**
      * Secure logout removing device FCM token, clearing Credential Manager state, and signing out of Firebase Auth inside `NonCancellable`.
      */
     fun signOut(

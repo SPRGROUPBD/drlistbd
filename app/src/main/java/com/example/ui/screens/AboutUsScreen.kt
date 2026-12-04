@@ -53,6 +53,9 @@ fun AboutUsScreen(
     onSponsorDisplayed: (String, Boolean, String) -> Unit = { _, _, _ -> },
     onSponsorClicked: (String, Boolean) -> Unit = { _, _ -> },
     onOpenAdvertiserPortal: () -> Unit = {},
+    onOpenContribute: (String) -> Unit = {},
+    contributorName: String? = null,
+    myContributionsCount: Int = 0,
     doctorsCount: Int,
     hospitalsCount: Int,
     diagnosticCount: Int,
@@ -176,6 +179,152 @@ fun AboutUsScreen(
                     tint = MedicalBlueDark,
                     modifier = Modifier.weight(1f)
                 )
+            }
+        }
+
+        // Contributor Portal Card (Login to manage strictly your own entries)
+        item {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = SurfaceWhite,
+                border = BorderStroke(1.2.dp, EmeraldAvailable.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("about_visitor_contribute_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = EmeraldAvailable.copy(alpha = 0.14f),
+                            modifier = Modifier.size(42.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AddBusiness,
+                                    contentDescription = null,
+                                    tint = EmeraldAvailable,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = tr(lang, "ডিরেক্টরিতে তথ্য যুক্ত করুন", "Contribute to Directory"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = if (!contributorName.isNullOrBlank()) {
+                                    tr(
+                                        lang,
+                                        "লগইনকৃত: $contributorName • শুধু আপনার যুক্ত করা তালিকা দেখতে ও এডিট করতে পারবেন।",
+                                        "Signed in as $contributorName • View & manage only your own added entries."
+                                    )
+                                } else {
+                                    tr(
+                                        lang,
+                                        "লগইন করে খুব সহজে হাসপাতাল, ডায়াগনস্টিক, ডাক্তার ও চেম্বার যুক্ত করুন — শুধু আপনার যুক্ত করা তথ্য আপনি দেখতে ও এডিট করতে পারবেন।",
+                                        "Sign in to easily add Hospitals, Diagnostics, Doctors & Chambers — view and edit only the entries you add."
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        VisitorQuickAddTile(
+                            title = tr(lang, "হাসপাতাল", "Hospital"),
+                            subtitle = tr(lang, "যুক্ত ও এডিট", "Add / Edit"),
+                            icon = Icons.Rounded.LocalHospital,
+                            accent = MedicalBlue,
+                            onClick = { onOpenContribute(VisitorContributionTab.HOSPITAL.routeKey) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("about_add_hospital_btn")
+                        )
+                        VisitorQuickAddTile(
+                            title = tr(lang, "ডায়াগনস্টিক", "Diagnostic"),
+                            subtitle = tr(lang, "যুক্ত ও এডিট", "Add / Edit"),
+                            icon = Icons.Rounded.Biotech,
+                            accent = MedicalTeal,
+                            onClick = { onOpenContribute(VisitorContributionTab.DIAGNOSTIC.routeKey) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("about_add_diagnostic_btn")
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        VisitorQuickAddTile(
+                            title = tr(lang, "ডাক্তার", "Doctor"),
+                            subtitle = tr(lang, "যুক্ত ও এডিট", "Add / Edit"),
+                            icon = Icons.Rounded.MedicalServices,
+                            accent = MedicalBlueDark,
+                            onClick = { onOpenContribute(VisitorContributionTab.DOCTOR.routeKey) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("about_add_doctor_btn")
+                        )
+                        VisitorQuickAddTile(
+                            title = tr(lang, "চেম্বার", "Chamber"),
+                            subtitle = tr(lang, "সময়সূচীসহ", "With Schedule"),
+                            icon = Icons.Rounded.Schedule,
+                            accent = EmeraldAvailable,
+                            onClick = { onOpenContribute(VisitorContributionTab.CHAMBER.routeKey) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("about_add_chamber_btn")
+                        )
+                    }
+
+                    FilledTonalButton(
+                        onClick = { onOpenContribute("my_list") },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MedicalBlueLight,
+                            contentColor = MedicalBlueDark
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("about_view_my_entries_btn")
+                    ) {
+                        Icon(Icons.Rounded.Inventory2, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (!contributorName.isNullOrBlank()) {
+                                tr(
+                                    lang,
+                                    "আমার যুক্ত করা তালিকা দেখুন ($myContributionsCount)",
+                                    "View My Added Entries ($myContributionsCount)"
+                                )
+                            } else {
+                                tr(
+                                    lang,
+                                    "লগইন করে আমার তালিকা দেখুন",
+                                    "Sign In to View My Entries"
+                                )
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
         }
 
@@ -844,6 +993,63 @@ private fun ContactDetailRow(
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = TextMuted)
             Text(value, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+@Composable
+private fun VisitorQuickAddTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = accent.copy(alpha = 0.09f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        modifier = modifier.heightIn(min = 64.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = accent,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    maxLines = 1
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

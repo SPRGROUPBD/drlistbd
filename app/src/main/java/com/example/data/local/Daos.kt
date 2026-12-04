@@ -189,8 +189,14 @@ interface ChamberDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(list: List<ChamberEntity>)
 
+    @Query("SELECT * FROM chambers WHERE doctorId = :doctorId")
+    suspend fun getByDoctorId(doctorId: String): List<ChamberEntity>
+
     @Query("DELETE FROM chambers WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM chambers WHERE doctorId = :doctorId")
+    suspend fun deleteByDoctorId(doctorId: String)
 
     @Query("DELETE FROM chambers")
     suspend fun deleteAll()
@@ -207,8 +213,20 @@ interface ChamberScheduleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(list: List<ChamberScheduleEntity>)
 
+    @Query("SELECT * FROM chamber_schedules WHERE chamberId = :chamberId")
+    suspend fun getByChamberId(chamberId: String): List<ChamberScheduleEntity>
+
+    @Query("SELECT * FROM chamber_schedules WHERE doctorId = :doctorId")
+    suspend fun getByDoctorId(doctorId: String): List<ChamberScheduleEntity>
+
     @Query("DELETE FROM chamber_schedules WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM chamber_schedules WHERE chamberId = :chamberId")
+    suspend fun deleteByChamberId(chamberId: String)
+
+    @Query("DELETE FROM chamber_schedules WHERE doctorId = :doctorId")
+    suspend fun deleteByDoctorId(doctorId: String)
 
     @Query("DELETE FROM chamber_schedules")
     suspend fun deleteAll()

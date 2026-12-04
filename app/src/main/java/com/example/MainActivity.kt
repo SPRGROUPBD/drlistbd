@@ -74,11 +74,13 @@ object Routes {
     const val PORTAL = "portal"
     const val ABOUT_US = "about_us"
     const val ADVERTISER_PORTAL = "advertiser_portal"
+    const val VISITOR_CONTRIBUTE = "visitor_contribute/{tab}"
     const val DOCTOR_PROFILE = "doctor_profile/{doctorId}"
     const val INFO = "info/{pageKey}"
 
     fun doctorProfile(id: String) = "doctor_profile/$id"
     fun info(key: String) = "info/$key"
+    fun visitorContribute(tab: String) = "visitor_contribute/$tab"
 }
 
 private data class BottomTabItem(
@@ -299,6 +301,10 @@ fun DoctorListBdApp(
     }
 
     val googleUser by GoogleAuthManager.currentUser.collectAsStateWithLifecycle()
+    val myHospitals by vm.myHospitals.collectAsStateWithLifecycle()
+    val myDiagnostics by vm.myDiagnostics.collectAsStateWithLifecycle()
+    val myDoctors by vm.myDoctors.collectAsStateWithLifecycle()
+    val myChambers by vm.myChambers.collectAsStateWithLifecycle()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -480,7 +486,11 @@ fun DoctorListBdApp(
     val showMainChrome = true
     val selectedTabRoute = when {
         currentRoute == Routes.DOCTOR_PROFILE || currentRoute.startsWith("doctor_profile") -> Routes.FIND_DOCTORS
-        currentRoute == Routes.INFO || currentRoute.startsWith("info") || currentRoute == Routes.ADVERTISER_PORTAL -> Routes.ABOUT_US
+        currentRoute == Routes.INFO ||
+            currentRoute.startsWith("info") ||
+            currentRoute == Routes.ADVERTISER_PORTAL ||
+            currentRoute == Routes.VISITOR_CONTRIBUTE ||
+            currentRoute.startsWith("visitor_contribute") -> Routes.ABOUT_US
         else -> currentRoute
     }
     val unreadCount = notifications.count { !it.isRead }
@@ -546,7 +556,7 @@ fun DoctorListBdApp(
                 )
             },
             bottomBar = {
-                val showBottomAd = currentRoute != Routes.ADVERTISER_PORTAL
+                val showBottomAd = currentRoute != Routes.ADVERTISER_PORTAL && !currentRoute.startsWith("visitor_contribute")
                 val activeBottomBanners = remember(
                     adSnapshot.adminBottomBanners,
                     adSnapshot.campaigns,
@@ -915,6 +925,9 @@ fun DoctorListBdApp(
                             onSponsorDisplayed = vm::recordSponsorDisplay,
                             onSponsorClicked = vm::recordSponsorClick,
                             onOpenAdvertiserPortal = { navController.navigate(Routes.ADVERTISER_PORTAL) },
+                            onOpenContribute = { tab -> navController.navigate(Routes.visitorContribute(tab)) },
+                            contributorName = googleUser?.displayName,
+                            myContributionsCount = myHospitals.size + myDiagnostics.size + myDoctors.size + myChambers.size,
                             doctorsCount = publicDoctors.size,
                             hospitalsCount = hospitals.size,
                             diagnosticCount = diagnosticCenters.size,
@@ -923,6 +936,33 @@ fun DoctorListBdApp(
                             onToggleLang = { vm.toggleLanguage() },
                             isDarkTheme = isDarkTheme,
                             onSetDarkTheme = vm::setDarkTheme
+                        )
+                    }
+
+                    composable(
+                        route = Routes.VISITOR_CONTRIBUTE,
+                        arguments = listOf(navArgument("tab") { type = NavType.StringType })
+                    ) { backStackEntry ->
+                        val initialTab = backStackEntry.arguments?.getString("tab") ?: VisitorContributionTab.HOSPITAL.routeKey
+                        VisitorDirectorySubmitScreen(
+                            initialTabKey = initialTab,
+                            lang = lang,
+                            isOnline = isOnline,
+                            contributor = googleUser,
+                            specialties = specialties,
+                            myDoctors = myDoctors,
+                            myHospitals = myHospitals,
+                            myDiagnostics = myDiagnostics,
+                            myChambers = myChambers,
+                            onBack = { navController.popBackStack() },
+                            onSubmitHospital = vm::submitVisitorHospital,
+                            onDeleteHospital = vm::deleteVisitorHospital,
+                            onSubmitDiagnostic = vm::submitVisitorDiagnostic,
+                            onDeleteDiagnostic = vm::deleteVisitorDiagnostic,
+                            onSubmitDoctor = vm::submitVisitorDoctor,
+                            onDeleteDoctor = vm::deleteVisitorDoctor,
+                            onSubmitChamber = vm::submitVisitorChamber,
+                            onDeleteChamber = vm::deleteVisitorChamber
                         )
                     }
 

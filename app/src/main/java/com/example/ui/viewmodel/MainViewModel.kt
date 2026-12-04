@@ -5,6 +5,8 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.auth.GoogleAuthManager
+import com.example.auth.GoogleUserAccount
 import com.example.data.local.*
 import com.example.data.model.*
 import com.example.data.remote.AdvertisingRemoteService
@@ -185,6 +187,57 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         .distinctUntilChanged()
         .safeStateIn(SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // --- Authenticated Visitor Contributor Session & Strictly Owner-Filtered Lists ---
+    val currentContributor: StateFlow<GoogleUserAccount?> = GoogleAuthManager.currentUser
+
+    val myHospitals: StateFlow<List<HospitalEntity>> = combine(
+        repo.hospitals,
+        currentContributor
+    ) { list, user ->
+        val uid = user?.uid.orEmpty()
+        if (uid.isBlank()) emptyList()
+        else list.filter { !it.isDemoData && it.submittedByUid == uid }
+    }.distinctUntilChanged().safeStateIn(SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val myDiagnostics: StateFlow<List<DiagnosticCenterEntity>> = combine(
+        repo.diagnosticCenters,
+        currentContributor
+    ) { list, user ->
+        val uid = user?.uid.orEmpty()
+        if (uid.isBlank()) emptyList()
+        else list.filter { !it.isDemoData && it.submittedByUid == uid }
+    }.distinctUntilChanged().safeStateIn(SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val myDoctors: StateFlow<List<DoctorFullProfile>> = combine(
+        repo.doctorsFull,
+        currentContributor
+    ) { list, user ->
+        val uid = user?.uid.orEmpty()
+        if (uid.isBlank()) emptyList()
+        else list.filter { !it.doctor.isDemoData && it.doctor.submittedByUid == uid }
+            .map { profile ->
+                profile.copy(chambers = profile.chambers.filter { it.chamber.submittedByUid == uid })
+            }
+    }.distinctUntilChanged().safeStateIn(SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val myChambers: StateFlow<List<ChamberWithSchedules>> = combine(
+        repo.db.chamberDao().observeAll(),
+        repo.db.chamberScheduleDao().observeAll(),
+        currentContributor
+    ) { chambers, schedules, user ->
+        val uid = user?.uid.orEmpty()
+        if (uid.isBlank()) emptyList()
+        else {
+            val schByChamber = schedules.filter { it.submittedByUid == uid }.groupBy { it.chamberId }
+            chambers.filter { it.submittedByUid == uid }.map { ch ->
+                ChamberWithSchedules(
+                    chamber = ch,
+                    schedules = schByChamber[ch.id].orEmpty()
+                )
+            }
+        }
+    }.distinctUntilChanged().safeStateIn(SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val debouncedSearch: Flow<SearchFilterState> = _searchState.debounce(180)
 
@@ -730,6 +783,200 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } finally {
                 _isFetchingPushDoctor.value = false
             }
+        }
+    }
+
+    fun submitVisitorHospital(
+        nameBn: String,
+        nameEn: String,
+        district: String,
+        upazila: String,
+        address: String,
+        contactNumber: String,
+        imageUrl: String,
+        editingId: String? = null,
+        onResult: (Result<HospitalEntity>) -> Unit
+    ) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.submitVisitorHospital(nameBn, nameEn, district, upazila, address, contactNumber, imageUrl, editingId)
+            res.onSuccess {
+                showMessage(
+                    if (editingId != null) {
+                        if (currentLang.value == AppLang.BN) "হাসপাতালের তথ্য আপডেট হয়েছে!" else "Hospital updated successfully!"
+                    } else {
+                        if (currentLang.value == AppLang.BN) "হাসপাতাল সফলভাবে ডাটাবেজে সেভ হয়েছে!" else "Hospital saved directly to database!"
+                    }
+                )
+            }
+            onResult(res)
+        }
+    }
+
+    fun deleteVisitorHospital(id: String, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.deleteVisitorHospital(id)
+            res.onSuccess {
+                showMessage(if (currentLang.value == AppLang.BN) "হাসপাতাল মুছে ফেলা হয়েছে।" else "Hospital deleted.")
+            }.onFailure { err ->
+                showMessage(err.message ?: "Failed to delete hospital.")
+            }
+            onResult(res)
+        }
+    }
+
+    fun submitVisitorDiagnostic(
+        nameBn: String,
+        nameEn: String,
+        district: String,
+        upazila: String,
+        address: String,
+        contactNumber: String,
+        imageUrl: String,
+        editingId: String? = null,
+        onResult: (Result<DiagnosticCenterEntity>) -> Unit
+    ) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.submitVisitorDiagnostic(nameBn, nameEn, district, upazila, address, contactNumber, imageUrl, editingId)
+            res.onSuccess {
+                showMessage(
+                    if (editingId != null) {
+                        if (currentLang.value == AppLang.BN) "ডায়াগনস্টিক তথ্য আপডেট হয়েছে!" else "Diagnostic center updated!"
+                    } else {
+                        if (currentLang.value == AppLang.BN) "ডায়াগনস্টিক সেন্টার সফলভাবে ডাটাবেজে সেভ হয়েছে!" else "Diagnostic center saved directly to database!"
+                    }
+                )
+            }
+            onResult(res)
+        }
+    }
+
+    fun deleteVisitorDiagnostic(id: String, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.deleteVisitorDiagnostic(id)
+            res.onSuccess {
+                showMessage(if (currentLang.value == AppLang.BN) "ডায়াগনস্টিক সেন্টার মুছে ফেলা হয়েছে।" else "Diagnostic center deleted.")
+            }.onFailure { err ->
+                showMessage(err.message ?: "Failed to delete diagnostic center.")
+            }
+            onResult(res)
+        }
+    }
+
+    fun submitVisitorDoctor(
+        fullNameBn: String,
+        fullNameEn: String,
+        qualification: String,
+        mainSpecialtyId: String,
+        subSpecialty: String,
+        designation: String,
+        currentHospital: String,
+        bmdcNumber: String,
+        contactNumber: String,
+        experienceYears: Int,
+        photoUrl: String,
+        bio: String,
+        editingId: String? = null,
+        onResult: (Result<DoctorEntity>) -> Unit
+    ) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.submitVisitorDoctor(
+                fullNameBn = fullNameBn,
+                fullNameEn = fullNameEn,
+                qualification = qualification,
+                mainSpecialtyId = mainSpecialtyId,
+                subSpecialty = subSpecialty,
+                designation = designation,
+                currentHospital = currentHospital,
+                bmdcNumber = bmdcNumber,
+                contactNumber = contactNumber,
+                experienceYears = experienceYears,
+                photoUrl = photoUrl,
+                bio = bio,
+                editingId = editingId
+            )
+            res.onSuccess {
+                showMessage(
+                    if (editingId != null) {
+                        if (currentLang.value == AppLang.BN) "ডাক্তারের তথ্য আপডেট হয়েছে!" else "Doctor profile updated!"
+                    } else {
+                        if (currentLang.value == AppLang.BN) "ডাক্তারের তথ্য সফলভাবে ডাটাবেজে সেভ হয়েছে!" else "Doctor profile saved directly to database!"
+                    }
+                )
+            }
+            onResult(res)
+        }
+    }
+
+    fun deleteVisitorDoctor(id: String, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.deleteVisitorDoctor(id)
+            res.onSuccess {
+                showMessage(if (currentLang.value == AppLang.BN) "ডাক্তার ও সংশ্লিষ্ট চেম্বার মুছে ফেলা হয়েছে।" else "Doctor and linked chambers deleted.")
+            }.onFailure { err ->
+                showMessage(err.message ?: "Failed to delete doctor.")
+            }
+            onResult(res)
+        }
+    }
+
+    fun submitVisitorChamber(
+        doctorId: String,
+        facilityName: String,
+        facilityType: String,
+        chamberName: String,
+        district: String,
+        upazila: String,
+        fullAddress: String,
+        serialPhone: String,
+        googleMapsUrl: String,
+        instructions: String,
+        selectedDays: Set<DayOfWeekBd>,
+        openTime: String,
+        closeTime: String,
+        slotLabel: String,
+        editingId: String? = null,
+        onResult: (Result<ChamberEntity>) -> Unit
+    ) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.submitVisitorChamber(
+                doctorId = doctorId,
+                facilityName = facilityName,
+                facilityType = facilityType,
+                chamberName = chamberName,
+                district = district,
+                upazila = upazila,
+                fullAddress = fullAddress,
+                serialPhone = serialPhone,
+                googleMapsUrl = googleMapsUrl,
+                instructions = instructions,
+                selectedDays = selectedDays,
+                openTime = openTime,
+                closeTime = closeTime,
+                slotLabel = slotLabel,
+                editingId = editingId
+            )
+            res.onSuccess {
+                showMessage(
+                    if (editingId != null) {
+                        if (currentLang.value == AppLang.BN) "চেম্বার ও সময়সূচী আপডেট হয়েছে!" else "Chamber & schedule updated!"
+                    } else {
+                        if (currentLang.value == AppLang.BN) "চেম্বার ও সময়সূচী সফলভাবে ডাটাবেজে সেভ হয়েছে!" else "Chamber & schedule saved directly to database!"
+                    }
+                )
+            }
+            onResult(res)
+        }
+    }
+
+    fun deleteVisitorChamber(id: String, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch(exceptionHandler) {
+            val res = repo.deleteVisitorChamber(id)
+            res.onSuccess {
+                showMessage(if (currentLang.value == AppLang.BN) "চেম্বার মুছে ফেলা হয়েছে।" else "Chamber deleted.")
+            }.onFailure { err ->
+                showMessage(err.message ?: "Failed to delete chamber.")
+            }
+            onResult(res)
         }
     }
 }

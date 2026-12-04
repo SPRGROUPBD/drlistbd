@@ -3,6 +3,7 @@ package com.example.data.remote
 import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
+import com.example.auth.GoogleAuthManager
 import com.example.data.local.*
 import com.example.notifications.PushNotificationManager
 import com.example.ui.ads.SponsorCampaignSelector
@@ -12,6 +13,7 @@ import org.json.JSONObject
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.security.MessageDigest
 
 /**
@@ -152,6 +154,7 @@ object RtdbSyncService {
                         isActive = o.optBoolean("isActive", true),
                         isFeatured = o.optBoolean("isFeatured", false),
                         isDemoData = false,
+                        submittedByUid = o.optString("submittedByUid", ""),
                         updatedAt = o.optLong("updatedAt", System.currentTimeMillis())
                     )
                 } else emptyList()
@@ -210,7 +213,8 @@ object RtdbSyncService {
                             googleMapsUrl = o.optString("googleMapsUrl", ""),
                             serialPhone = o.optString("serialPhone", ""),
                             instructions = o.optString("instructions", ""),
-                            isActive = o.optBoolean("isActive", true)
+                            isActive = o.optBoolean("isActive", true),
+                            submittedByUid = o.optString("submittedByUid", "")
                         )
                     }
                 } ?: emptyList()
@@ -227,7 +231,8 @@ object RtdbSyncService {
                             dayOfWeek = o.optString("dayOfWeek", "SATURDAY"),
                             openTime = o.optString("openTime", ""),
                             closeTime = o.optString("closeTime", ""),
-                            slotLabel = o.optString("slotLabel", "")
+                            slotLabel = o.optString("slotLabel", ""),
+                            submittedByUid = o.optString("submittedByUid", "")
                         )
                     }
                 } ?: emptyList()
@@ -248,7 +253,8 @@ object RtdbSyncService {
                             contactNumber = o.optString("contactNumber", ""),
                             imageUrl = o.optString("imageUrl", ""),
                             status = o.optString("status", "ACTIVE"),
-                            isDemoData = false
+                            isDemoData = false,
+                            submittedByUid = o.optString("submittedByUid", "")
                         )
                     }
                 } ?: emptyList()
@@ -268,7 +274,8 @@ object RtdbSyncService {
                             contactNumber = o.optString("contactNumber", ""),
                             imageUrl = o.optString("imageUrl", ""),
                             status = o.optString("status", "ACTIVE"),
-                            isDemoData = false
+                            isDemoData = false,
+                            submittedByUid = o.optString("submittedByUid", "")
                         )
                     }
                 } ?: emptyList()
@@ -471,6 +478,262 @@ object RtdbSyncService {
             putJson("$BASE_URL/directory/appointments/${apt.id}.json", json.toString())
         } catch (e: Exception) {
             Log.w(TAG, "Push appointment offline: ${e.message}")
+        }
+    }
+
+    suspend fun pushVisitorHospital(
+        hospital: HospitalEntity,
+        ownerName: String,
+        ownerEmail: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val json = JSONObject().apply {
+            put("id", hospital.id)
+            put("nameBn", hospital.nameBn)
+            put("nameEn", hospital.nameEn)
+            put("district", hospital.district)
+            put("upazila", hospital.upazila)
+            put("address", hospital.address)
+            put("contactNumber", hospital.contactNumber)
+            put("imageUrl", hospital.imageUrl)
+            put("status", "ACTIVE")
+            put("isDemoData", false)
+            put("submittedBy", "VISITOR_APP")
+            put("submittedByUid", hospital.submittedByUid)
+            put("submittedByName", ownerName)
+            put("submittedByEmail", ownerEmail)
+            put("createdAt", now)
+            put("updatedAt", now)
+        }
+        authenticatedPutJson("$BASE_URL/directory/hospitals/${hospital.id}.json", json.toString())
+            .also { if (it.isSuccess) lastSyncedCombinedHash = null }
+    }
+
+    suspend fun pushVisitorDiagnostic(
+        center: DiagnosticCenterEntity,
+        ownerName: String,
+        ownerEmail: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val json = JSONObject().apply {
+            put("id", center.id)
+            put("nameBn", center.nameBn)
+            put("nameEn", center.nameEn)
+            put("district", center.district)
+            put("upazila", center.upazila)
+            put("address", center.address)
+            put("contactNumber", center.contactNumber)
+            put("imageUrl", center.imageUrl)
+            put("status", "ACTIVE")
+            put("isDemoData", false)
+            put("submittedBy", "VISITOR_APP")
+            put("submittedByUid", center.submittedByUid)
+            put("submittedByName", ownerName)
+            put("submittedByEmail", ownerEmail)
+            put("createdAt", now)
+            put("updatedAt", now)
+        }
+        authenticatedPutJson("$BASE_URL/directory/diagnostic_centers/${center.id}.json", json.toString())
+            .also { if (it.isSuccess) lastSyncedCombinedHash = null }
+    }
+
+    suspend fun pushVisitorDoctor(
+        doctor: DoctorEntity,
+        ownerName: String,
+        ownerEmail: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val json = JSONObject().apply {
+            put("id", doctor.id)
+            put("doctorName", doctor.fullNameEn.ifBlank { doctor.fullNameBn })
+            put("fullNameBn", doctor.fullNameBn)
+            put("fullNameEn", doctor.fullNameEn)
+            put("photoUrl", doctor.photoUrl)
+            put("qualification", doctor.qualification)
+            put("bmdcNumber", doctor.bmdcNumber)
+            put("bmdcVerified", false)
+            put("verificationStatus", "PENDING")
+            put("approvalStatus", "APPROVED")
+            put("contactNumber", doctor.contactNumber)
+            put("mainSpecialtyId", doctor.mainSpecialtyId)
+            put("subSpecialty", doctor.subSpecialty)
+            put("currentDesignation", doctor.currentDesignation)
+            put("currentHospital", doctor.currentHospital)
+            put("totalExperienceYears", doctor.totalExperienceYears)
+            put("bioBn", doctor.bioBn)
+            put("bioEn", doctor.bioEn)
+            put("isActive", true)
+            put("isFeatured", false)
+            put("isDemoData", false)
+            put("submittedBy", "VISITOR_APP")
+            put("submittedByUid", doctor.submittedByUid)
+            put("submittedByName", ownerName)
+            put("submittedByEmail", ownerEmail)
+            put("createdAt", now)
+            put("updatedAt", now)
+        }
+        authenticatedPutJson("$BASE_URL/directory/doctors/${doctor.id}.json", json.toString())
+            .also { if (it.isSuccess) lastSyncedCombinedHash = null }
+    }
+
+    suspend fun pushVisitorChamberWithSchedules(
+        chamber: ChamberEntity,
+        schedules: List<ChamberScheduleEntity>,
+        ownerName: String,
+        ownerEmail: String,
+        previousScheduleIds: List<String> = emptyList()
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val chJson = JSONObject().apply {
+            put("id", chamber.id)
+            put("doctorId", chamber.doctorId)
+            put("facilityName", chamber.facilityName)
+            put("facilityType", chamber.facilityType)
+            put("chamberName", chamber.chamberName)
+            put("district", chamber.district)
+            put("upazila", chamber.upazila)
+            put("fullAddress", chamber.fullAddress)
+            put("locationArea", chamber.locationArea)
+            put("googleMapsUrl", chamber.googleMapsUrl)
+            put("serialPhone", chamber.serialPhone)
+            put("instructions", chamber.instructions)
+            put("isActive", true)
+            put("submittedBy", "VISITOR_APP")
+            put("submittedByUid", chamber.submittedByUid)
+            put("submittedByName", ownerName)
+            put("submittedByEmail", ownerEmail)
+            put("createdAt", now)
+            put("updatedAt", now)
+        }
+        val chResult = authenticatedPutJson("$BASE_URL/directory/chambers/${chamber.id}.json", chJson.toString())
+        if (chResult.isFailure) return@withContext chResult
+
+        for (oldSchId in previousScheduleIds) {
+            authenticatedDelete("$BASE_URL/directory/chamber_schedules/$oldSchId.json")
+        }
+
+        for (sch in schedules) {
+            val schJson = JSONObject().apply {
+                put("id", sch.id)
+                put("chamberId", sch.chamberId)
+                put("doctorId", sch.doctorId)
+                put("dayOfWeek", sch.dayOfWeek)
+                put("openTime", sch.openTime)
+                put("closeTime", sch.closeTime)
+                put("slotLabel", sch.slotLabel)
+                put("submittedBy", "VISITOR_APP")
+                put("submittedByUid", sch.submittedByUid)
+                put("createdAt", now)
+            }
+            val schRes = authenticatedPutJson("$BASE_URL/directory/chamber_schedules/${sch.id}.json", schJson.toString())
+            if (schRes.isFailure) {
+                Log.w(TAG, "Schedule push warning (${sch.id}): ${schRes.exceptionOrNull()?.message}")
+            }
+        }
+        lastSyncedCombinedHash = null
+        Result.success(Unit)
+    }
+
+    suspend fun deleteVisitorNode(collection: String, id: String): Result<Unit> = withContext(Dispatchers.IO) {
+        val cleanId = id.trim()
+        if (cleanId.isBlank() || cleanId.contains("/") || cleanId.contains("..")) {
+            return@withContext Result.failure(IllegalArgumentException("Invalid record ID"))
+        }
+        authenticatedDelete("$BASE_URL/directory/$collection/$cleanId.json")
+            .also { if (it.isSuccess) lastSyncedCombinedHash = null }
+    }
+
+    private suspend fun authenticatedPutJson(baseUrl: String, payload: String): Result<Unit> {
+        val token = GoogleAuthManager.getIdToken(forceRefresh = false)
+            ?: return Result.failure(IllegalStateException("Please sign in first to save your entry."))
+        val first = putJsonChecked(appendAuthToken(baseUrl, token), payload)
+        if (first.isSuccess) return first
+        val msg = first.exceptionOrNull()?.message.orEmpty()
+        if (msg.contains("401")) {
+            val freshToken = GoogleAuthManager.getIdToken(forceRefresh = true)
+            if (!freshToken.isNullOrBlank()) {
+                return putJsonChecked(appendAuthToken(baseUrl, freshToken), payload)
+            }
+        }
+        return first
+    }
+
+    private suspend fun authenticatedDelete(baseUrl: String): Result<Unit> {
+        val token = GoogleAuthManager.getIdToken(forceRefresh = false)
+            ?: return Result.failure(IllegalStateException("Please sign in first to delete your entry."))
+        val first = deleteChecked(appendAuthToken(baseUrl, token))
+        if (first.isSuccess) return first
+        val msg = first.exceptionOrNull()?.message.orEmpty()
+        if (msg.contains("401")) {
+            val freshToken = GoogleAuthManager.getIdToken(forceRefresh = true)
+            if (!freshToken.isNullOrBlank()) {
+                return deleteChecked(appendAuthToken(baseUrl, freshToken))
+            }
+        }
+        return first
+    }
+
+    private fun appendAuthToken(url: String, token: String): String {
+        val encoded = URLEncoder.encode(token, "UTF-8")
+        return if (url.contains("?")) "$url&auth=$encoded" else "$url?auth=$encoded"
+    }
+
+    private fun putJsonChecked(url: String, payload: String): Result<Unit> {
+        return try {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                connectTimeout = 10000
+                readTimeout = 10000
+            }
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload) }
+            val code = conn.responseCode
+            val errBody = if (code !in 200..299) {
+                runCatching { conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty() }.getOrDefault("")
+            } else ""
+            conn.disconnect()
+            if (code in 200..299) {
+                Result.success(Unit)
+            } else {
+                Log.w(TAG, "RTDB write rejected ($code): $errBody")
+                val msg = when (code) {
+                    401, 403 -> "Database permission denied (HTTP $code). Please sign in again or deploy updated database.rules.json."
+                    else -> "Database save failed (HTTP $code)"
+                }
+                Result.failure(IllegalStateException(msg))
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "RTDB write error: ${e.message}")
+            Result.failure(IllegalStateException(e.message ?: "Network error while saving to database"))
+        }
+    }
+
+    private fun deleteChecked(url: String): Result<Unit> {
+        return try {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "DELETE"
+                connectTimeout = 10000
+                readTimeout = 10000
+            }
+            val code = conn.responseCode
+            val errBody = if (code !in 200..299) {
+                runCatching { conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty() }.getOrDefault("")
+            } else ""
+            conn.disconnect()
+            if (code in 200..299) {
+                Result.success(Unit)
+            } else {
+                Log.w(TAG, "RTDB delete rejected ($code): $errBody")
+                val msg = when (code) {
+                    401, 403 -> "Delete permission denied (HTTP $code). You can only delete entries you created."
+                    else -> "Database delete failed (HTTP $code)"
+                }
+                Result.failure(IllegalStateException(msg))
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "RTDB delete error: ${e.message}")
+            Result.failure(IllegalStateException(e.message ?: "Network error while deleting from database"))
         }
     }
 

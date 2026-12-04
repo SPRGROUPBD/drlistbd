@@ -50,6 +50,7 @@ data class DoctorEntity(
     val isActive: Boolean = true,
     val isFeatured: Boolean = false,
     val isDemoData: Boolean = false,
+    val submittedByUid: String = "",
     val updatedAt: Long = System.currentTimeMillis()
 )
 
@@ -106,7 +107,8 @@ data class HospitalEntity(
     val contactNumber: String,
     val imageUrl: String = "",
     val status: String = "ACTIVE", // ACTIVE, PENDING, INACTIVE
-    val isDemoData: Boolean = false
+    val isDemoData: Boolean = false,
+    val submittedByUid: String = ""
 )
 
 @Entity(tableName = "diagnostic_centers")
@@ -120,7 +122,8 @@ data class DiagnosticCenterEntity(
     val contactNumber: String,
     val imageUrl: String = "",
     val status: String = "ACTIVE",
-    val isDemoData: Boolean = false
+    val isDemoData: Boolean = false,
+    val submittedByUid: String = ""
 )
 
 @Entity(tableName = "chambers")
@@ -137,7 +140,8 @@ data class ChamberEntity(
     val googleMapsUrl: String = "",
     val serialPhone: String = "",
     val instructions: String = "",
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val submittedByUid: String = ""
 )
 
 @Entity(tableName = "chamber_schedules")
@@ -148,7 +152,8 @@ data class ChamberScheduleEntity(
     val dayOfWeek: String, // DayOfWeekBd.name
     val openTime: String,
     val closeTime: String,
-    val slotLabel: String = ""
+    val slotLabel: String = "",
+    val submittedByUid: String = ""
 )
 
 @Entity(tableName = "appointments")
