@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Doctor List BD</string>
+    <!-- Web Client ID for Google Sign-In; keeps compilation successful even if google-services.json is absent in CI -->
+    <string name="default_web_client_id" translatable="false">606146627263-kjibas0eo3behes5608d6p4asnb59pci.apps.googleusercontent.com</string>
 </resources>

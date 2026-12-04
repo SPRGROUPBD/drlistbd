@@ -47,6 +47,26 @@ data class GoogleUserAccount(
  */
 object GoogleAuthManager {
     private const val TAG = "Auth"
+    const val FALLBACK_WEB_CLIENT_ID = "606146627263-kjibas0eo3behes5608d6p4asnb59pci.apps.googleusercontent.com"
+
+    fun getWebClientId(context: Context): String {
+        val fromResource = try {
+            context.getString(R.string.default_web_client_id).trim()
+        } catch (_: Throwable) {
+            ""
+        }
+        if (fromResource.isNotBlank()) return fromResource
+
+        val fromIdentifier = try {
+            val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+            if (resId != 0) context.getString(resId).trim() else ""
+        } catch (_: Throwable) {
+            ""
+        }
+        if (fromIdentifier.isNotBlank()) return fromIdentifier
+
+        return FALLBACK_WEB_CLIENT_ID
+    }
 
     private val _currentUser = MutableStateFlow<GoogleUserAccount?>(null)
     val currentUser: StateFlow<GoogleUserAccount?> = _currentUser.asStateFlow()
@@ -116,12 +136,7 @@ object GoogleAuthManager {
             onAuthSuccess(account)
             return
         }
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Throwable) {
-            onUnauthenticated()
-            return
-        }
+        val clientId = getWebClientId(context)
         if (clientId.isBlank()) {
             onUnauthenticated()
             return
@@ -184,12 +199,7 @@ object GoogleAuthManager {
         onCancelled: () -> Unit = {}
     ) {
         startObserving()
-        val clientId = try {
-            activity.getString(R.string.default_web_client_id)
-        } catch (_: Throwable) {
-            onError("Google Sign-In configuration missing: default_web_client_id not found.")
-            return
-        }
+        val clientId = getWebClientId(activity)
         if (clientId.isBlank()) {
             onError("Google Sign-In configuration missing: default_web_client_id is empty.")
             return
