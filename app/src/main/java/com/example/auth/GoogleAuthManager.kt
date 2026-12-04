@@ -8,6 +8,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -156,6 +158,8 @@ object GoogleAuthManager {
                     val account = result.user?.toGoogleUserAccount()
                     if (account != null) {
                         _currentUser.value = account
+                        com.example.notifications.PushNotificationManager
+                            .syncCurrentFcmToken(context.applicationContext, account.uid)
                         onAuthSuccess(account)
                     } else {
                         onUnauthenticated()
@@ -217,6 +221,8 @@ object GoogleAuthManager {
                     val account = result.user?.toGoogleUserAccount()
                     if (account != null) {
                         _currentUser.value = account
+                        com.example.notifications.PushNotificationManager
+                            .syncCurrentFcmToken(activity.applicationContext, account.uid)
                         onSuccess(account)
                     } else {
                         onError("Could not retrieve Google user account.")
@@ -227,6 +233,16 @@ object GoogleAuthManager {
             } catch (e: GetCredentialCancellationException) {
                 Log.w(TAG, "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
                 onCancelled()
+            } catch (e: NoCredentialException) {
+                Log.w(TAG, "No Google credential available on device: ${e.message}", e)
+                onError(
+                    "No Google account found on this device, or this APK signing SHA-1 is not registered in Firebase Console. Sign in with Email or add your Google account in device Settings."
+                )
+            } catch (e: GetCredentialProviderConfigurationException) {
+                Log.e(TAG, "Google Play Services Credential Provider unavailable", e)
+                onError(
+                    "Google Play Services is required for Google Sign-In. Update Google Play Services or sign in with Email."
+                )
             } catch (t: Throwable) {
                 Log.e(TAG, "Google Sign-In failed", t)
                 onError(t.localizedMessage ?: "Google Sign-In failed. Please try again.")

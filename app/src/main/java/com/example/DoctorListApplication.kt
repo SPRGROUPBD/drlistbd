@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Application
 import android.util.Log
+import com.example.auth.GoogleAuthManager
 import com.example.notifications.PushNotificationManager
 import com.example.ui.ads.ConnectivityMonitor
 import com.google.firebase.FirebaseApp
@@ -19,9 +20,14 @@ class DoctorListApplication : Application() {
             Log.w("DoctorListApp", "FirebaseApp init fallback warning: ${err.message}")
         }
         runCatching {
+            GoogleAuthManager.startObserving()
+        }.onFailure { err ->
+            Log.w("DoctorListApp", "GoogleAuthManager start warning: ${err.message}")
+        }
+        runCatching {
             PushNotificationManager.ensureNotificationChannel(this)
             FirebaseMessaging.getInstance().isAutoInitEnabled = true
-            PushNotificationManager.syncCurrentFcmToken(this)
+            PushNotificationManager.syncCurrentFcmToken(this, GoogleAuthManager.currentUser.value?.uid)
         }.onFailure { err ->
             Log.w("DoctorListApp", "Notification channel / FCM init warning: ${err.message}")
         }

@@ -1,18 +1,42 @@
-*.iml
-.gradle
-.kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Built application files, artifacts and binaries
+*.apk
+*.aab
+*.dex
+*.class
+*.ap_
+*.flat
+*.bin
+
+# Gradle & Android build output folders
+build/
+**/build/
+app/build/
+.gradle/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+.build-outputs/
+
+# AI Studio platform internal directories
+.aistudio/
+
+# Local configuration & environment files
 local.properties
+/local.properties
 .env
+.env.local
+
+# Keystores & sensitive credentials
+*.jks
+*.keystore
 debug.keystore
+*adminsdk*.json
+*service-account*.json
+
+# IDE & Editor files
+*.iml
+.idea/
+/.idea/
+.DS_Store
+Thumbs.db

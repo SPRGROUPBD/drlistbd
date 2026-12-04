@@ -1,1 +1,5 @@
 /build
+build/
+*.apk
+*.aab
+*.dex

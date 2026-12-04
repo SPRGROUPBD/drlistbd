@@ -54,6 +54,7 @@ fun AboutUsScreen(
     onSponsorClicked: (String, Boolean) -> Unit = { _, _ -> },
     onOpenAdvertiserPortal: () -> Unit = {},
     onOpenContribute: (String) -> Unit = {},
+    onOpenAdminPush: () -> Unit = {},
     contributorName: String? = null,
     myContributionsCount: Int = 0,
     doctorsCount: Int,
@@ -323,6 +324,71 @@ fun AboutUsScreen(
                             },
                             fontWeight = FontWeight.Bold
                         )
+                    }
+                }
+            }
+        }
+
+        // Admin Push Notification Sender Card (server-side verified Admin access)
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = SurfaceWhite,
+                border = BorderStroke(1.2.dp, MedicalBlue.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("about_admin_push_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MedicalBlueLight,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Campaign,
+                                contentDescription = null,
+                                tint = MedicalBlueDark,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = tr(lang, "অ্যাডমিন পুশ নোটিফিকেশন", "Admin Push Notification"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = tr(
+                                lang,
+                                "অ্যাডমিন লগইন করে সরাসরি অ্যাপ থেকে সব ইউজারকে পুশ পাঠান।",
+                                "Sign in as Admin to send real FCM push alerts to all users."
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onOpenAdminPush,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MedicalBlue,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("about_open_admin_push_btn")
+                    ) {
+                        Text(tr(lang, "পাঠান", "Send"), fontWeight = FontWeight.Bold)
                     }
                 }
             }
