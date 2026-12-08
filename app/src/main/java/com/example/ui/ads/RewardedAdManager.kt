@@ -52,7 +52,7 @@ object RewardedAdManager {
     @Volatile
     private var unityInitializedGameId: String = ""
     @Volatile
-    private var unityInitializedTestMode: Boolean = true
+    private var unityInitializedTestMode: Boolean = false
     @Volatile
     private var unityInitInProgress: Boolean = false
     private val unityInitWaiters = mutableListOf<(Boolean) -> Unit>()
@@ -120,7 +120,7 @@ object RewardedAdManager {
         val unityInterstitialIds = config.activeUnityInterstitialPlacementIds()
         val unityPreloadTarget = unityRewardedIds.firstOrNull() ?: unityInterstitialIds.firstOrNull()
         if (!unityPreloadTarget.isNullOrBlank() && config.unityGameId.isNotBlank()) {
-            ensureUnityInitialized(appContext, config.unityGameId, config.unityTestMode) { ready ->
+            ensureUnityInitialized(appContext, config.unityGameId, false) { ready ->
                 if (ready) {
                     unityRewardedIds.firstOrNull()?.let { preloadUnityRewarded(it) }
                     unityInterstitialIds.firstOrNull()?.let { preloadUnityRewarded(it) }
@@ -234,7 +234,7 @@ object RewardedAdManager {
                     attemptUnityRewarded(
                         activity = activity,
                         gameId = config.unityGameId,
-                        testMode = config.unityTestMode,
+                        testMode = false,
                         placementId = placementId,
                         onAdOpening = { postToMain { onAdOpening() } },
                         onRewardEarnedAndClosed = {
@@ -257,7 +257,7 @@ object RewardedAdManager {
                                 attemptUnityRewarded(
                                     activity = activity,
                                     gameId = config.unityGameId,
-                                    testMode = config.unityTestMode,
+                                    testMode = false,
                                     placementId = altUnityId,
                                     onAdOpening = { postToMain { onAdOpening() } },
                                     onRewardEarnedAndClosed = {
@@ -529,16 +529,21 @@ object RewardedAdManager {
     private fun ensureUnityInitialized(
         context: Context,
         gameId: String,
-        testMode: Boolean,
+        @Suppress("UNUSED_PARAMETER") testMode: Boolean = false,
         onResult: (Boolean) -> Unit
     ) {
-        UnityAdsInitializer.ensureInitialized(context, gameId, testMode) { ready ->
+        if (AdMobInitializer.isRunningOnEmulator()) {
+            onResult(false)
+            return
+        }
+        val liveTestMode = false
+        UnityAdsInitializer.ensureInitialized(context, gameId, liveTestMode) { ready ->
             val cleanGameId = gameId.trim()
             if (ready) {
                 synchronized(lock) {
-                    if (unityInitializedGameId != cleanGameId || unityInitializedTestMode != testMode) {
+                    if (unityInitializedGameId != cleanGameId || unityInitializedTestMode != liveTestMode) {
                         unityInitializedGameId = cleanGameId
-                        unityInitializedTestMode = testMode
+                        unityInitializedTestMode = liveTestMode
                         loadedUnityPlacements.clear()
                     }
                 }
@@ -549,7 +554,9 @@ object RewardedAdManager {
 
     private fun preloadUnityRewarded(placementId: String) {
         val cleanPlacement = placementId.trim()
-        if (cleanPlacement.isBlank() || !UnityAds.isInitialized) return
+        val activeGameId = unityInitializedGameId
+        if (cleanPlacement.isBlank() || !UnityAds.isInitialized || AdMobInitializer.isRunningOnEmulator()) return
+        if (activeGameId.isNotBlank() && UnityAdsInitializer.isPlacementInCooldown(activeGameId, cleanPlacement)) return
         synchronized(lock) {
             if (cleanPlacement in loadedUnityPlacements || cleanPlacement in loadingUnityPlacements) return
             loadingUnityPlacements.add(cleanPlacement)
@@ -561,6 +568,9 @@ object RewardedAdManager {
                     object : IUnityAdsLoadListener {
                         override fun onUnityAdsAdLoaded(loadedId: String?) {
                             val key = loadedId ?: cleanPlacement
+                            if (activeGameId.isNotBlank()) {
+                                UnityAdsInitializer.clearPlacementCooldown(activeGameId, cleanPlacement)
+                            }
                             synchronized(lock) {
                                 loadingUnityPlacements.remove(cleanPlacement)
                                 loadedUnityPlacements.add(key)
@@ -573,6 +583,9 @@ object RewardedAdManager {
                             error: UnityAds.UnityAdsLoadError?,
                             message: String?
                         ) {
+                            if (activeGameId.isNotBlank()) {
+                                UnityAdsInitializer.markPlacementFailed(activeGameId, cleanPlacement)
+                            }
                             synchronized(lock) {
                                 loadingUnityPlacements.remove(cleanPlacement)
                                 loadedUnityPlacements.remove(cleanPlacement)
@@ -599,7 +612,9 @@ object RewardedAdManager {
         onUnavailable: () -> Unit
     ) {
         val cleanPlacement = placementId.trim()
-        if (gameId.isBlank() || cleanPlacement.isBlank()) {
+        if (gameId.isBlank() || cleanPlacement.isBlank() ||
+            UnityAdsInitializer.isPlacementInCooldown(gameId, cleanPlacement)
+        ) {
             onUnavailable()
             return
         }
@@ -642,6 +657,7 @@ object RewardedAdManager {
                         cleanPlacement,
                         object : IUnityAdsLoadListener {
                             override fun onUnityAdsAdLoaded(loadedId: String?) {
+                                UnityAdsInitializer.clearPlacementCooldown(gameId, cleanPlacement)
                                 mainHandler.removeCallbacks(timeoutRunnable)
                                 if (resolved.compareAndSet(false, true)) {
                                     presentUnityRewarded(
@@ -663,6 +679,7 @@ object RewardedAdManager {
                                 message: String?
                             ) {
                                 Log.w(TAG, "Unity Rewarded failed ($cleanPlacement): $error - $message")
+                                UnityAdsInitializer.markPlacementFailed(gameId, cleanPlacement)
                                 mainHandler.removeCallbacks(timeoutRunnable)
                                 if (resolved.compareAndSet(false, true)) {
                                     onUnavailable()

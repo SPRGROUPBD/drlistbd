@@ -378,6 +378,7 @@ class CompleteAdSystemTest {
         )
 
         assertEquals("6228509", cfg.unityGameId)
+        assertFalse(cfg.unityTestMode)
         assertEquals(listOf("Banner_Android"), cfg.activeUnityBannerPlacementIds())
         assertEquals(listOf("Interstitial_Android"), cfg.activeUnityInterstitialPlacementIds())
         assertEquals(listOf("Rewarded_Android"), cfg.activeUnityRewardedPlacementIds())
@@ -399,6 +400,7 @@ class CompleteAdSystemTest {
         )
         assertEquals(1, banners.size)
         assertTrue(banners.first().isUnityBanner)
+        assertFalse(banners.first().unityTestMode)
         assertEquals("6228509", banners.first().unityGameId)
         assertEquals("Banner_Android", banners.first().unityPlacementId)
         assertEquals("ca-app-pub-1111111111/2222222222", banners.first().fallbackAdmobUnitId)

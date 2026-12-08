@@ -61,7 +61,7 @@ let adState = {
     rewardedUnitId: ADMOB_OFFICIAL_TEST_IDS.rewardedUnitId,
     placements: {},
     unityEnabled: true,
-    unityTestMode: true,
+    unityTestMode: false,
     unityGameId: UNITY_DEFAULT_GAME_ID,
     unityBannerEnabled: true,
     unityNativeEnabled: true,
@@ -223,6 +223,7 @@ async function loadAdvertisingData() {
     adState.admob = {
       ...adState.admob,
       ...remoteAdMob,
+      unityTestMode: false,
       placements: parsedPlacements,
       unityPlacements: parsedUnityPlacements
     };
@@ -2574,6 +2575,7 @@ function syncAdMobPrimaryFieldsFromPlacements(admobObj, markManaged = true, clea
     rewardedUnitId: firstRewarded ? String(firstRewarded.adUnitId).trim() : (hasAnyRewardedRecord || clearedRewarded ? "" : String(admobObj.rewardedUnitId || "").trim()),
     unityPlacements: unityPlacementsMap,
     unityPlacementsManaged: isUnityManaged,
+    unityTestMode: false,
     unityBannerPlacementId: activeUnityBanner ? String(activeUnityBanner.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityBannerPlacementId || UNITY_DEFAULT_BANNER_PLACEMENT).trim()),
     unityNativePlacementId: activeUnityNative ? String(activeUnityNative.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityNativePlacementId || UNITY_DEFAULT_BANNER_PLACEMENT).trim()),
     unityInterstitialPlacementId: activeUnityInterstitial ? String(activeUnityInterstitial.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityInterstitialPlacementId || UNITY_DEFAULT_INTERSTITIAL_PLACEMENT).trim()),
@@ -2669,7 +2671,7 @@ function renderAdMobManagement() {
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="text-[11px] text-slate-500 font-semibold">Unity Ads Monetization</div>
           <div class="text-lg font-extrabold mt-0.5 ${am.unityEnabled === true && effectiveUnityGameId ? "text-indigo-700" : "text-slate-500"}">${am.unityEnabled === true ? (activeUnityCount + " Active") : "OFF"}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${effectiveUnityGameId ? ("Game ID: " + esc(effectiveUnityGameId)) : "No Game ID"} &bull; ${am.unityTestMode !== false ? "Test ON" : "Live"}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${effectiveUnityGameId ? ("Game ID: " + esc(effectiveUnityGameId)) : "No Game ID"} &bull; Live Real Ads</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="text-[11px] text-slate-500 font-semibold">Unity Format Breakdown</div>
@@ -2934,26 +2936,20 @@ function renderAdMobManagement() {
         </div>
 
         <form onsubmit="saveUnityAdsConfig(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-          <div class="lg:col-span-4">
+          <div class="lg:col-span-5">
             <label class="block text-xs font-semibold mb-1">Unity Game ID * <span class="text-slate-400 font-normal">(Android)</span></label>
             <div class="flex gap-1.5">
               <input id="unity_game_id" class="input font-mono text-xs flex-1" placeholder="6228509" value="${esc(effectiveUnityGameId)}" />
               <button type="button" onclick="document.getElementById('unity_game_id').value='${UNITY_DEFAULT_GAME_ID}'" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 whitespace-nowrap">Use ${UNITY_DEFAULT_GAME_ID}</button>
             </div>
           </div>
-          <div class="lg:col-span-2">
+          <div class="lg:col-span-3">
             <label class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
-              <span class="text-xs font-bold text-emerald-900">Unity On</span>
+              <span class="text-xs font-bold text-emerald-900">Unity Ads On (Live)</span>
               <input type="checkbox" id="unity_enabled" ${am.unityEnabled === true ? "checked" : ""} />
             </label>
           </div>
-          <div class="lg:col-span-3">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
-              <span class="text-xs font-bold text-amber-900">Unity Test Mode</span>
-              <input type="checkbox" id="unity_test_mode" ${am.unityTestMode !== false ? "checked" : ""} />
-            </label>
-          </div>
-          <div class="lg:col-span-3 flex gap-2">
+          <div class="lg:col-span-4 flex gap-2">
             <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
               ${effectiveUnityGameId ? "Update Unity Config" : "Save Unity Config"}
             </button>
@@ -3433,7 +3429,7 @@ async function saveUnityAdsConfig(e) {
   try {
     const unityGameId = (document.getElementById("unity_game_id")?.value || "").replace(/\s+/g, "");
     const unityEnabled = Boolean(document.getElementById("unity_enabled")?.checked);
-    const unityTestMode = Boolean(document.getElementById("unity_test_mode")?.checked);
+    const unityTestMode = false;
     const unityBannerEnabled = Boolean(document.getElementById("unity_banner_enabled")?.checked);
     const unityNativeEnabled = Boolean(document.getElementById("unity_native_enabled")?.checked);
     const unityInterstitialEnabled = Boolean(document.getElementById("unity_interstitial_enabled")?.checked);
@@ -3493,7 +3489,7 @@ async function saveUnityAdsConfig(e) {
     await rtdbAdPut("advertising/admob", updated);
     adState.admob = updated;
     updateAdNavBadges();
-    await writeAuditLog("UPDATE_UNITY_ADS_CONFIG", "UNITY_ADS", "admob", `Saved Unity Ads config (gameId=${unityGameId || "cleared"}, enabled=${unityEnabled}, testMode=${unityTestMode})`);
+    await writeAuditLog("UPDATE_UNITY_ADS_CONFIG", "UNITY_ADS", "admob", `Saved Unity Ads config (gameId=${unityGameId || "cleared"}, enabled=${unityEnabled}, mode=LIVE_REAL_ADS)`);
     toast("Unity Ads Game ID & format settings saved and synced!");
     renderTab();
   } catch (err) {

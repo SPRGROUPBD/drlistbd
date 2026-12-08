@@ -521,7 +521,9 @@ fun NativeAdSlotOrAdMob(
     val canUseAdMob = !admobNativeUnitId.isNullOrBlank() && !admobSlotFailed
     val canUseUnity = !unityNativePlacementId.isNullOrBlank() &&
         admobConfig.unityGameId.isNotBlank() &&
-        !unitySlotFailed
+        !unitySlotFailed &&
+        !AdMobInitializer.isRunningOnEmulator() &&
+        !UnityAdsInitializer.isPlacementInCooldown(admobConfig.unityGameId, unityNativePlacementId)
 
     val selectedNetwork: String? = when (nativePriority) {
         RewardedNetworkPriorities.ADMOB_ONLY -> if (canUseAdMob) "ADMOB" else null
@@ -563,7 +565,7 @@ fun NativeAdSlotOrAdMob(
                 UnityNativeSlotBannerCard(
                     gameId = admobConfig.unityGameId,
                     placementId = unityNativePlacementId,
-                    testMode = admobConfig.unityTestMode,
+                    testMode = false,
                     lang = lang,
                     slotKey = "${queueKey}_$slotIndex",
                     onLoadFailed = { unitySlotFailed = true }
@@ -686,7 +688,7 @@ private fun SingleBottomBannerItem(
             UnityBannerAdView(
                 gameId = item.fallbackUnityGameId,
                 placementId = item.fallbackUnityPlacementId,
-                testMode = item.fallbackUnityTestMode,
+                testMode = false,
                 modifier = modifier
             )
         }
@@ -699,7 +701,7 @@ private fun SingleBottomBannerItem(
             UnityBannerAdView(
                 gameId = item.unityGameId,
                 placementId = item.unityPlacementId,
-                testMode = item.unityTestMode,
+                testMode = false,
                 onLoadFailed = { unityFailed = true },
                 modifier = modifier
             )

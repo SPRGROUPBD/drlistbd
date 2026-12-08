@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
 import android.util.TypedValue
@@ -81,18 +82,42 @@ object AdMobInitializer {
         private set
 
     fun isRunningOnEmulator(): Boolean {
-        return (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic")) ||
-            Build.FINGERPRINT.startsWith("generic") ||
-            Build.FINGERPRINT.startsWith("unknown") ||
-            Build.HARDWARE.contains("goldfish") ||
-            Build.HARDWARE.contains("ranchu") ||
-            Build.MODEL.contains("google_sdk") ||
-            Build.MODEL.contains("Emulator") ||
-            Build.MODEL.contains("Android SDK built for x86") ||
-            Build.MANUFACTURER.contains("Genymotion") ||
-            Build.PRODUCT.contains("sdk_gphone") ||
-            Build.PRODUCT.contains("emulator") ||
-            Build.PRODUCT.contains("simulator")
+        val brand = Build.BRAND.orEmpty()
+        val device = Build.DEVICE.orEmpty()
+        val fingerprint = Build.FINGERPRINT.orEmpty()
+        val hardware = Build.HARDWARE.orEmpty()
+        val model = Build.MODEL.orEmpty()
+        val manufacturer = Build.MANUFACTURER.orEmpty()
+        val product = Build.PRODUCT.orEmpty()
+        val board = Build.BOARD.orEmpty()
+        return (brand.startsWith("generic", ignoreCase = true) && device.startsWith("generic", ignoreCase = true)) ||
+            fingerprint.startsWith("generic", ignoreCase = true) ||
+            fingerprint.startsWith("unknown", ignoreCase = true) ||
+            fingerprint.contains("aosp_cf_", ignoreCase = true) ||
+            fingerprint.contains("vsoc", ignoreCase = true) ||
+            hardware.contains("goldfish", ignoreCase = true) ||
+            hardware.contains("ranchu", ignoreCase = true) ||
+            hardware.contains("cutf", ignoreCase = true) ||
+            hardware.contains("vsoc", ignoreCase = true) ||
+            hardware.contains("qemu", ignoreCase = true) ||
+            board.contains("cutf", ignoreCase = true) ||
+            model.contains("google_sdk", ignoreCase = true) ||
+            model.contains("Emulator", ignoreCase = true) ||
+            model.contains("Android SDK built for", ignoreCase = true) ||
+            model.contains("Cuttlefish", ignoreCase = true) ||
+            manufacturer.contains("Genymotion", ignoreCase = true) ||
+            device.contains("vsoc", ignoreCase = true) ||
+            device.contains("emulator", ignoreCase = true) ||
+            product.contains("sdk_gphone", ignoreCase = true) ||
+            product.contains("sdk_x86", ignoreCase = true) ||
+            product.contains("sdk_google", ignoreCase = true) ||
+            product.contains("aosp_cf_", ignoreCase = true) ||
+            product.contains("cf_x86", ignoreCase = true) ||
+            product.contains("cf_arm", ignoreCase = true) ||
+            product.contains("vsoc", ignoreCase = true) ||
+            product.contains("emulator", ignoreCase = true) ||
+            product.contains("simulator", ignoreCase = true) ||
+            product.contains("vbox86", ignoreCase = true)
     }
 
     private fun postToMain(block: () -> Unit) {
@@ -170,16 +195,88 @@ object AdMobInitializer {
 
 object UnityAdsInitializer {
     private const val TAG = "UnityAdsInitializer"
+    private const val NO_FILL_COOLDOWN_MS = 120_000L
     private val mainHandler = Handler(Looper.getMainLooper())
     private val lock = Any()
 
     @Volatile
     private var initializedGameId: String = ""
     @Volatile
-    private var initializedTestMode: Boolean = true
+    private var initializedTestMode: Boolean = false
     @Volatile
     private var initInProgress: Boolean = false
     private val waiters = mutableListOf<(Boolean) -> Unit>()
+    private val failedPlacementUntilMs = HashMap<String, Long>()
+    private val inFlightBannerLoads = HashSet<String>()
+
+    private fun placementKey(gameId: String, placementId: String): String =
+        "${gameId.trim()}|${placementId.trim()}"
+
+    fun tryBeginBannerLoad(gameId: String, placementId: String): Boolean {
+        val cleanGame = gameId.trim()
+        val cleanPlacement = placementId.trim()
+        if (cleanGame.isBlank() || cleanPlacement.isBlank()) return false
+        if (AdMobInitializer.isRunningOnEmulator()) return false
+        val now = SystemClock.elapsedRealtime()
+        val key = placementKey(cleanGame, cleanPlacement)
+        return synchronized(lock) {
+            val until = failedPlacementUntilMs[key] ?: 0L
+            if (until > now) return@synchronized false
+            if (until > 0L) failedPlacementUntilMs.remove(key)
+            if (key in inFlightBannerLoads) return@synchronized false
+            inFlightBannerLoads.add(key)
+            true
+        }
+    }
+
+    fun endBannerLoad(gameId: String, placementId: String) {
+        val cleanGame = gameId.trim()
+        val cleanPlacement = placementId.trim()
+        if (cleanGame.isBlank() || cleanPlacement.isBlank()) return
+        synchronized(lock) {
+            inFlightBannerLoads.remove(placementKey(cleanGame, cleanPlacement))
+        }
+    }
+
+    fun isPlacementInCooldown(gameId: String, placementId: String): Boolean {
+        if (AdMobInitializer.isRunningOnEmulator()) return true
+        val cleanGame = gameId.trim()
+        val cleanPlacement = placementId.trim()
+        if (cleanGame.isBlank() || cleanPlacement.isBlank()) return true
+        val now = SystemClock.elapsedRealtime()
+        return synchronized(lock) {
+            val until = failedPlacementUntilMs[placementKey(cleanGame, cleanPlacement)] ?: 0L
+            if (until > now) {
+                true
+            } else {
+                if (until > 0L) failedPlacementUntilMs.remove(placementKey(cleanGame, cleanPlacement))
+                false
+            }
+        }
+    }
+
+    fun markPlacementFailed(gameId: String, placementId: String, cooldownMs: Long = NO_FILL_COOLDOWN_MS) {
+        val cleanGame = gameId.trim()
+        val cleanPlacement = placementId.trim()
+        if (cleanGame.isBlank() || cleanPlacement.isBlank()) return
+        val until = SystemClock.elapsedRealtime() + cooldownMs.coerceAtLeast(10_000L)
+        val key = placementKey(cleanGame, cleanPlacement)
+        synchronized(lock) {
+            inFlightBannerLoads.remove(key)
+            failedPlacementUntilMs[key] = until
+        }
+    }
+
+    fun clearPlacementCooldown(gameId: String, placementId: String) {
+        val cleanGame = gameId.trim()
+        val cleanPlacement = placementId.trim()
+        if (cleanGame.isBlank() || cleanPlacement.isBlank()) return
+        val key = placementKey(cleanGame, cleanPlacement)
+        synchronized(lock) {
+            inFlightBannerLoads.remove(key)
+            failedPlacementUntilMs.remove(key)
+        }
+    }
 
     private fun postToMain(block: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -192,18 +289,19 @@ object UnityAdsInitializer {
     fun ensureInitialized(
         context: Context,
         gameId: String,
-        testMode: Boolean,
+        @Suppress("UNUSED_PARAMETER") testMode: Boolean = false,
         onResult: (Boolean) -> Unit
     ) {
         val cleanGameId = gameId.trim()
-        if (cleanGameId.isBlank()) {
+        val liveTestMode = false
+        if (cleanGameId.isBlank() || AdMobInitializer.isRunningOnEmulator()) {
             postToMain { onResult(false) }
             return
         }
 
         var shouldStartInit = false
         synchronized(lock) {
-            if (UnityAds.isInitialized && initializedGameId == cleanGameId && initializedTestMode == testMode) {
+            if (UnityAds.isInitialized && initializedGameId == cleanGameId && initializedTestMode == liveTestMode) {
                 postToMain { onResult(true) }
                 return
             }
@@ -221,13 +319,13 @@ object UnityAdsInitializer {
                 UnityAds.initialize(
                     context.applicationContext,
                     cleanGameId,
-                    testMode,
+                    liveTestMode,
                     object : IUnityAdsInitializationListener {
                         override fun onInitializationComplete() {
-                            Log.d(TAG, "Unity Ads initialized (gameId=$cleanGameId, testMode=$testMode)")
+                            Log.d(TAG, "Unity Ads initialized in LIVE mode (gameId=$cleanGameId, testMode=$liveTestMode)")
                             val cbs = synchronized(lock) {
                                 initializedGameId = cleanGameId
-                                initializedTestMode = testMode
+                                initializedTestMode = liveTestMode
                                 initInProgress = false
                                 waiters.toList().also { waiters.clear() }
                             }
@@ -405,7 +503,7 @@ fun AdMobBannerAdView(
 fun UnityBannerAdView(
     gameId: String,
     placementId: String,
-    testMode: Boolean,
+    @Suppress("UNUSED_PARAMETER") testMode: Boolean = false,
     widthDp: Int = 320,
     heightDp: Int = 50,
     onLoadFailed: () -> Unit = {},
@@ -416,14 +514,18 @@ fun UnityBannerAdView(
     val context = LocalContext.current
     val activity = remember(context) { findHostActivity(context) }
 
-    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null) {
+    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null ||
+        AdMobInitializer.isRunningOnEmulator() ||
+        UnityAdsInitializer.isPlacementInCooldown(cleanGameId, cleanPlacementId)
+    ) {
         LaunchedEffect(cleanGameId, cleanPlacementId) { onLoadFailed() }
         return
     }
 
-    key(cleanGameId, cleanPlacementId, testMode, widthDp, heightDp) {
+    key(cleanGameId, cleanPlacementId, widthDp, heightDp) {
         val isDark = LocalIsDarkTheme.current
-        var loadFailed by remember(cleanGameId, cleanPlacementId, testMode) { mutableStateOf(false) }
+        var loadFailed by remember(cleanGameId, cleanPlacementId) { mutableStateOf(false) }
+        var isLoaded by remember(cleanGameId, cleanPlacementId) { mutableStateOf(false) }
 
         val bannerView = remember(activity, cleanPlacementId, widthDp, heightDp) {
             runCatching {
@@ -435,7 +537,9 @@ fun UnityBannerAdView(
                     )
                     listener = object : BannerView.IListener {
                         override fun onBannerLoaded(bannerAdView: BannerView?) {
+                            UnityAdsInitializer.clearPlacementCooldown(cleanGameId, cleanPlacementId)
                             loadFailed = false
+                            isLoaded = true
                         }
 
                         override fun onBannerShown(bannerAdView: BannerView?) = Unit
@@ -443,8 +547,10 @@ fun UnityBannerAdView(
                         override fun onBannerClick(bannerAdView: BannerView?) = Unit
 
                         override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: BannerErrorInfo?) {
-                            Log.w("UnityBanner", "Unity Banner failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            Log.w("UnityBanner", "Unity Banner no-fill/failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            UnityAdsInitializer.markPlacementFailed(cleanGameId, cleanPlacementId)
                             loadFailed = true
+                            isLoaded = false
                             onLoadFailed()
                         }
 
@@ -460,14 +566,20 @@ fun UnityBannerAdView(
                 onLoadFailed()
             }
         } else {
-            LaunchedEffect(cleanGameId, cleanPlacementId, testMode, bannerView) {
-                UnityAdsInitializer.ensureInitialized(context, cleanGameId, testMode) { ready ->
-                    if (!ready) {
+            LaunchedEffect(cleanGameId, cleanPlacementId, bannerView) {
+                if (UnityAdsInitializer.isPlacementInCooldown(cleanGameId, cleanPlacementId)) {
+                    loadFailed = true
+                    onLoadFailed()
+                    return@LaunchedEffect
+                }
+                UnityAdsInitializer.ensureInitialized(context, cleanGameId, false) { ready ->
+                    if (!ready || !UnityAdsInitializer.tryBeginBannerLoad(cleanGameId, cleanPlacementId)) {
                         loadFailed = true
                         onLoadFailed()
                     } else {
                         runCatching { bannerView.load() }.onFailure { err ->
                             Log.w("UnityBanner", "Unity Banner load exception ($cleanPlacementId): ${err.message}")
+                            UnityAdsInitializer.markPlacementFailed(cleanGameId, cleanPlacementId)
                             loadFailed = true
                             onLoadFailed()
                         }
@@ -477,11 +589,12 @@ fun UnityBannerAdView(
 
             DisposableEffect(bannerView) {
                 onDispose {
+                    UnityAdsInitializer.endBannerLoad(cleanGameId, cleanPlacementId)
                     runCatching { bannerView.destroy() }
                 }
             }
 
-            if (!loadFailed) {
+            if (isLoaded && !loadFailed) {
                 Box(
                     modifier = modifier
                         .fillMaxWidth()
@@ -508,15 +621,15 @@ fun UnityBannerAdView(
 }
 
 /**
- * 300x100 In-List Unity Banner Slot Card styled to match the app's Material 3 Native Ad card,
- * supporting Admin-configured Unity NATIVE placements or fallback from AdMob Native.
+ * In-List Unity Banner Slot Card styled to match the app's Material 3 Native Ad card,
+ * using the standard supported UnityBannerSize(320, 50) and hiding cleanly if no fill.
  */
 @Composable
 fun UnityNativeSlotBannerCard(
     gameId: String,
     placementId: String,
-    testMode: Boolean,
-    lang: AppLang,
+    @Suppress("UNUSED_PARAMETER") testMode: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") lang: AppLang,
     slotKey: String = "unity_native",
     onLoadFailed: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -526,18 +639,21 @@ fun UnityNativeSlotBannerCard(
     val context = LocalContext.current
     val activity = remember(context) { findHostActivity(context) }
 
-    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null) {
+    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null ||
+        AdMobInitializer.isRunningOnEmulator() ||
+        UnityAdsInitializer.isPlacementInCooldown(cleanGameId, cleanPlacementId)
+    ) {
         LaunchedEffect(cleanGameId, cleanPlacementId) { onLoadFailed() }
         return
     }
 
-    key(cleanGameId, cleanPlacementId, testMode, slotKey) {
-        var loadFailed by remember(cleanGameId, cleanPlacementId, testMode, slotKey) { mutableStateOf(false) }
-        var isLoaded by remember(cleanGameId, cleanPlacementId, testMode, slotKey) { mutableStateOf(false) }
+    key(cleanGameId, cleanPlacementId, slotKey) {
+        var loadFailed by remember(cleanGameId, cleanPlacementId, slotKey) { mutableStateOf(false) }
+        var isLoaded by remember(cleanGameId, cleanPlacementId, slotKey) { mutableStateOf(false) }
 
         val bannerView = remember(activity, cleanPlacementId, slotKey) {
             runCatching {
-                BannerView(activity, cleanPlacementId, UnityBannerSize(300, 100)).apply {
+                BannerView(activity, cleanPlacementId, UnityBannerSize(320, 50)).apply {
                     layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -545,6 +661,7 @@ fun UnityNativeSlotBannerCard(
                     )
                     listener = object : BannerView.IListener {
                         override fun onBannerLoaded(bannerAdView: BannerView?) {
+                            UnityAdsInitializer.clearPlacementCooldown(cleanGameId, cleanPlacementId)
                             loadFailed = false
                             isLoaded = true
                         }
@@ -554,8 +671,10 @@ fun UnityNativeSlotBannerCard(
                         override fun onBannerClick(bannerAdView: BannerView?) = Unit
 
                         override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: BannerErrorInfo?) {
-                            Log.w("UnityNativeSlot", "Unity Native Slot failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            Log.w("UnityNativeSlot", "Unity Native Slot no-fill/failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            UnityAdsInitializer.markPlacementFailed(cleanGameId, cleanPlacementId)
                             loadFailed = true
+                            isLoaded = false
                             onLoadFailed()
                         }
 
@@ -571,14 +690,20 @@ fun UnityNativeSlotBannerCard(
                 onLoadFailed()
             }
         } else {
-            LaunchedEffect(cleanGameId, cleanPlacementId, testMode, bannerView) {
-                UnityAdsInitializer.ensureInitialized(context, cleanGameId, testMode) { ready ->
-                    if (!ready) {
+            LaunchedEffect(cleanGameId, cleanPlacementId, bannerView) {
+                if (UnityAdsInitializer.isPlacementInCooldown(cleanGameId, cleanPlacementId)) {
+                    loadFailed = true
+                    onLoadFailed()
+                    return@LaunchedEffect
+                }
+                UnityAdsInitializer.ensureInitialized(context, cleanGameId, false) { ready ->
+                    if (!ready || !UnityAdsInitializer.tryBeginBannerLoad(cleanGameId, cleanPlacementId)) {
                         loadFailed = true
                         onLoadFailed()
                     } else {
                         runCatching { bannerView.load() }.onFailure { err ->
                             Log.w("UnityNativeSlot", "Unity Native Slot load exception ($cleanPlacementId): ${err.message}")
+                            UnityAdsInitializer.markPlacementFailed(cleanGameId, cleanPlacementId)
                             loadFailed = true
                             onLoadFailed()
                         }
@@ -588,11 +713,12 @@ fun UnityNativeSlotBannerCard(
 
             DisposableEffect(bannerView) {
                 onDispose {
+                    UnityAdsInitializer.endBannerLoad(cleanGameId, cleanPlacementId)
                     runCatching { bannerView.destroy() }
                 }
             }
 
-            if (!loadFailed) {
+            if (isLoaded && !loadFailed) {
                 Box(
                     modifier = modifier
                         .fillMaxWidth()
@@ -607,7 +733,7 @@ fun UnityNativeSlotBannerCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .widthIn(max = 360.dp)
-                            .height(104.dp)
+                            .height(68.dp)
                             .clip(RoundedCornerShape(14.dp))
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -620,26 +746,6 @@ fun UnityNativeSlotBannerCard(
                                 },
                                 modifier = Modifier.fillMaxSize()
                             )
-                            if (!isLoaded) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MedicalTeal
-                                    )
-                                    Text(
-                                        text = tr(lang, "বিজ্ঞাপন লোড হচ্ছে...", "Loading Sponsored Ad..."),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = TextSecondary
-                                    )
-                                }
-                            }
                         }
                     }
                 }

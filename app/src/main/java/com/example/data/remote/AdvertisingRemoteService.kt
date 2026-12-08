@@ -1253,7 +1253,7 @@ object AdvertisingRemoteService {
             rewardedExplicitlyCleared = obj.optBoolean("rewardedExplicitlyCleared", false),
             placements = sortedPlacements,
             unityEnabled = obj.optBoolean("unityEnabled", true),
-            unityTestMode = obj.optBoolean("unityTestMode", true),
+            unityTestMode = false,
             unityGameId = unityGameId,
             unityBannerEnabled = obj.optBoolean("unityBannerEnabled", true),
             unityNativeEnabled = obj.optBoolean("unityNativeEnabled", true),

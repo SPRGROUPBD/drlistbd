@@ -201,7 +201,7 @@ object AdvertisingRotationEngine {
                             isUnityBanner = true,
                             unityGameId = admobConfig.unityGameId,
                             unityPlacementId = placementId,
-                            unityTestMode = admobConfig.unityTestMode,
+                            unityTestMode = false,
                             fallbackOnErrorEnabled = false
                         )
                     )
@@ -231,7 +231,7 @@ object AdvertisingRotationEngine {
                                 isUnityBanner = true,
                                 unityGameId = admobConfig.unityGameId,
                                 unityPlacementId = placementId,
-                                unityTestMode = admobConfig.unityTestMode,
+                                unityTestMode = false,
                                 fallbackAdmobUnitId = fallbackAdMob,
                                 fallbackOnErrorEnabled = allowFallback
                             )
@@ -263,7 +263,7 @@ object AdvertisingRotationEngine {
                                 admobUnitId = unitId,
                                 fallbackUnityGameId = if (fallbackUnity.isNotBlank()) admobConfig.unityGameId else "",
                                 fallbackUnityPlacementId = fallbackUnity,
-                                fallbackUnityTestMode = admobConfig.unityTestMode,
+                                fallbackUnityTestMode = false,
                                 fallbackOnErrorEnabled = allowFallback
                             )
                         )
@@ -277,7 +277,7 @@ object AdvertisingRotationEngine {
                                 isUnityBanner = true,
                                 unityGameId = admobConfig.unityGameId,
                                 unityPlacementId = placementId,
-                                unityTestMode = admobConfig.unityTestMode,
+                                unityTestMode = false,
                                 fallbackOnErrorEnabled = false
                             )
                         )

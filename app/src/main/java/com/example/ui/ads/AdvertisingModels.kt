@@ -408,7 +408,7 @@ data class AdMobRemoteConfig(
     val placements: List<AdMobPlacementItem> = emptyList(),
     // Unity Ads Remote Configuration (Admin Panel Managed, Game ID default: 6228509)
     val unityEnabled: Boolean = true,
-    val unityTestMode: Boolean = true,
+    val unityTestMode: Boolean = false,
     val unityGameId: String = DEFAULT_UNITY_GAME_ID,
     val unityBannerEnabled: Boolean = true,
     val unityNativeEnabled: Boolean = true,
@@ -658,11 +658,11 @@ data class BottomBannerDisplayItem(
     val isUnityBanner: Boolean = false,
     val unityGameId: String = "",
     val unityPlacementId: String = "",
-    val unityTestMode: Boolean = true,
+    val unityTestMode: Boolean = false,
     val fallbackAdmobUnitId: String = "",
     val fallbackUnityGameId: String = "",
     val fallbackUnityPlacementId: String = "",
-    val fallbackUnityTestMode: Boolean = true,
+    val fallbackUnityTestMode: Boolean = false,
     val fallbackOnErrorEnabled: Boolean = true,
     val sourceCampaign: AdCampaignItem? = null
 )
