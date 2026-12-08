@@ -347,12 +347,26 @@ fun DoctorCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    if (availableToday) {
+                    if (!doc.isOfflineAvailable || doc.availabilityMode.equals("ONLINE", ignoreCase = true)) {
+                        StatusPill(
+                            text = tr(lang, "অনলাইন (নেট প্রয়োজন)", "Online"),
+                            bgColor = AmberSoft,
+                            textColor = Color(0xFFB45309),
+                            icon = Icons.Rounded.Wifi
+                        )
+                    } else if (availableToday) {
                         StatusPill(
                             text = AppStrings.availableToday(lang),
                             bgColor = EmeraldSoft,
                             textColor = Color(0xFF065F46),
                             icon = Icons.Rounded.FiberManualRecord
+                        )
+                    } else {
+                        StatusPill(
+                            text = tr(lang, "অফলাইন", "Offline"),
+                            bgColor = BackgroundIce,
+                            textColor = MedicalTealDark,
+                            icon = Icons.Rounded.OfflinePin
                         )
                     }
                     if (primaryChamber != null) {

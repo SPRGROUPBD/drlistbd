@@ -99,7 +99,8 @@ fun VisitorDirectorySubmitScreen(
     onSubmitDoctor: (
         fullNameBn: String, fullNameEn: String, qualification: String, mainSpecialtyId: String,
         subSpecialty: String, designation: String, currentHospital: String, bmdcNumber: String,
-        contactNumber: String, experienceYears: Int, photoUrl: String, bio: String, editingId: String?,
+        contactNumber: String, experienceYears: Int, photoUrl: String, bio: String,
+        availabilityMode: String, isOfflineAvailable: Boolean, editingId: String?,
         onResult: (Result<DoctorEntity>) -> Unit
     ) -> Unit,
     onDeleteDoctor: (String, (Result<Unit>) -> Unit) -> Unit,
@@ -159,6 +160,7 @@ fun VisitorDirectorySubmitScreen(
     var docExpYears by remember { mutableStateOf("") }
     var docPhotoUrl by remember { mutableStateOf("") }
     var docBio by remember { mutableStateOf("") }
+    var docAvailMode by remember { mutableStateOf("OFFLINE") }
 
     // Chamber form fields
     var chDoctorId by remember { mutableStateOf("") }
@@ -220,6 +222,7 @@ fun VisitorDirectorySubmitScreen(
         docNameBn = ""; docNameEn = ""; docQualification = ""; docSubSpecialty = ""
         docDesignation = ""; docHospital = ""; docBmdc = ""; docPhone = ""
         docExpYears = ""; docPhotoUrl = ""; docBio = ""
+        docAvailMode = "OFFLINE"
     }
 
     fun clearChamberForm() {
@@ -784,6 +787,7 @@ fun VisitorDirectorySubmitScreen(
                         docExpYears = if (doc.totalExperienceYears > 0) doc.totalExperienceYears.toString() else ""
                         docPhotoUrl = doc.photoUrl
                         docBio = doc.bioBn.ifBlank { doc.bioEn }
+                        docAvailMode = doc.availabilityMode.ifBlank { if (doc.isOfflineAvailable) "OFFLINE" else "ONLINE" }
                         activeTab = VisitorContributionTab.DOCTOR
                         showMyList = false
                     },
@@ -1170,6 +1174,44 @@ fun VisitorDirectorySubmitScreen(
                                     testTagName = "visitor_doc_bio"
                                 )
 
+                                // Availability Mode (Offline vs Online)
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        text = tr(lang, "উপলব্ধতা মোড (Availability Mode) *", "Availability Mode *"),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        FilterChip(
+                                            selected = docAvailMode == "OFFLINE",
+                                            onClick = { docAvailMode = "OFFLINE" },
+                                            label = { Text(tr(lang, "অফলাইন (ইন্টারনেট ছাড়া চলবে)", "Offline Mode")) },
+                                            leadingIcon = { Icon(Icons.Rounded.OfflinePin, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            modifier = Modifier.weight(1f).testTag("visitor_doc_mode_offline")
+                                        )
+                                        FilterChip(
+                                            selected = docAvailMode == "ONLINE",
+                                            onClick = { docAvailMode = "ONLINE" },
+                                            label = { Text(tr(lang, "অনলাইন (নেট প্রয়োজন)", "Online Only")) },
+                                            leadingIcon = { Icon(Icons.Rounded.Wifi, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            modifier = Modifier.weight(1f).testTag("visitor_doc_mode_online")
+                                        )
+                                    }
+                                    Text(
+                                        text = if (docAvailMode == "OFFLINE") {
+                                            tr(lang, "📱 এই ডাক্তার অ্যাপ নতুন ইনস্টল হলেও ইন্টারনেট ছাড়াই সাথে সাথে দেখাবে।", "Doctor is saved locally and visible even on fresh installs without internet.")
+                                        } else {
+                                            tr(lang, "🌐 এই ডাক্তার দেখার জন্য ব্যবহারকারীর ফোনে ইন্টারনেট সংযোগ থাকতে হবে।", "Doctor profile requires an active internet connection to load in the app.")
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (docAvailMode == "OFFLINE") MedicalTealDark else AmberPending
+                                    )
+                                }
+
                                 SubmitActionButton(
                                     label = if (isEditing) tr(lang, "ডাক্তার আপডেট করুন", "Update Doctor")
                                     else tr(lang, "ডাক্তার সেভ করুন", "Save Doctor"),
@@ -1185,6 +1227,7 @@ fun VisitorDirectorySubmitScreen(
                                             docNameBn, docNameEn, docQualification, docSpecialtyId,
                                             docSubSpecialty, docDesignation, docHospital, docBmdc,
                                             docPhone, docExpYears.toIntOrNull() ?: 0, docPhotoUrl, docBio,
+                                            docAvailMode, docAvailMode == "OFFLINE",
                                             currentEditId
                                         ) { res ->
                                             isSubmitting = false

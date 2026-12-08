@@ -188,6 +188,42 @@ fun DoctorProfileScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if ((!doc.isOfflineAvailable || doc.availabilityMode.equals("ONLINE", ignoreCase = true)) && !isOnline) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = AmberSoft,
+                    border = BorderStroke(1.dp, AmberPending.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.WifiOff, contentDescription = null, tint = AmberPending, modifier = Modifier.size(22.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = tr(lang, "অনলাইন ডাক্তার প্রোফাইল", "Online Doctor Profile"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = AmberPending
+                            )
+                            Text(
+                                text = tr(
+                                    lang,
+                                    "এই ডাক্তারের তথ্য অনলাইন মোডে সংরক্ষিত। সম্পূর্ণ চেম্বার সময়সূচি ও আপডেটেড তথ্যের জন্য আপনার ফোনে ইন্টারনেট সংযোগ চালু করুন।",
+                                    "This doctor is marked Online Only. Please connect to the internet to load complete chamber schedules and recent updates."
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextPrimary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // Header Profile Card
         item {
             Surface(
@@ -235,6 +271,23 @@ fun DoctorProfileScreen(
                                     doc.currentDesignation,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary
+                                )
+                            }
+
+                            Spacer(Modifier.height(6.dp))
+                            if (!doc.isOfflineAvailable || doc.availabilityMode.equals("ONLINE", ignoreCase = true)) {
+                                StatusPill(
+                                    text = tr(lang, "অনলাইন (ইন্টারনেট প্রয়োজন)", "Online Only"),
+                                    bgColor = AmberSoft,
+                                    textColor = Color(0xFFB45309),
+                                    icon = Icons.Rounded.Wifi
+                                )
+                            } else {
+                                StatusPill(
+                                    text = tr(lang, "অফলাইন মোড (ইন্টারনেট ছাড়া চলবে)", "Offline Ready"),
+                                    bgColor = EmeraldSoft,
+                                    textColor = Color(0xFF065F46),
+                                    icon = Icons.Rounded.OfflinePin
                                 )
                             }
                         }

@@ -124,6 +124,9 @@ object RtdbSyncService {
                     val qual = o.optString("qualification", "")
                         .ifBlank { o.optString("degree", "") }
                         .ifBlank { o.optString("trainings", "") }
+                    val rawAvailMode = o.optString("availabilityMode", "").uppercase().trim()
+                    val isOffline = if (rawAvailMode == "ONLINE") false else o.optBoolean("isOfflineAvailable", true)
+                    val availMode = if (rawAvailMode == "ONLINE" || !isOffline) "ONLINE" else "OFFLINE"
                     DoctorEntity(
                         id = id,
                         userId = o.optString("userId", ""),
@@ -154,6 +157,8 @@ object RtdbSyncService {
                         isActive = o.optBoolean("isActive", true),
                         isFeatured = o.optBoolean("isFeatured", false),
                         isDemoData = false,
+                        isOfflineAvailable = isOffline,
+                        availabilityMode = availMode,
                         submittedByUid = o.optString("submittedByUid", ""),
                         updatedAt = o.optLong("updatedAt", System.currentTimeMillis())
                     )
@@ -565,6 +570,8 @@ object RtdbSyncService {
             put("isActive", true)
             put("isFeatured", false)
             put("isDemoData", false)
+            put("availabilityMode", doctor.availabilityMode)
+            put("isOfflineAvailable", doctor.isOfflineAvailable)
             put("submittedBy", "VISITOR_APP")
             put("submittedByUid", doctor.submittedByUid)
             put("submittedByName", ownerName)

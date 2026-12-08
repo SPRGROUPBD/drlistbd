@@ -875,6 +875,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         experienceYears: Int,
         photoUrl: String,
         bio: String,
+        availabilityMode: String = "OFFLINE",
+        isOfflineAvailable: Boolean = true,
         editingId: String? = null,
         onResult: (Result<DoctorEntity>) -> Unit
     ) {
@@ -892,6 +894,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 experienceYears = experienceYears,
                 photoUrl = photoUrl,
                 bio = bio,
+                availabilityMode = availabilityMode,
+                isOfflineAvailable = isOfflineAvailable,
                 editingId = editingId
             )
             res.onSuccess {

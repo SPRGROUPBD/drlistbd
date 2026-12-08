@@ -36,7 +36,7 @@ import androidx.room.RoomDatabase
         AppInstallationEntity::class,
         PendingAppAnalyticsEventEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -28,7 +28,7 @@ data class DoctorEntity(
     val bmdcNumber: String = "",
     val bmdcVerified: Boolean = false,
     val verificationStatus: String = "PENDING", // VerificationStatus.name
-    val approvalStatus: String = "PENDING", // PENDING, APPROVED, REJECTED
+    val approvalStatus: String = "APPROVED", // PENDING, APPROVED, REJECTED
     val verificationDate: Long? = null,
     val verifiedBy: String = "",
     val verificationNotes: String = "",
@@ -50,6 +50,8 @@ data class DoctorEntity(
     val isActive: Boolean = true,
     val isFeatured: Boolean = false,
     val isDemoData: Boolean = false,
+    val isOfflineAvailable: Boolean = true,
+    val availabilityMode: String = "OFFLINE", // OFFLINE (visible offline & bundled) or ONLINE (internet required)
     val submittedByUid: String = "",
     val updatedAt: Long = System.currentTimeMillis()
 )
@@ -275,7 +277,7 @@ data class AdConfigEntity(
     @PrimaryKey val id: String = "global",
     val adsEnabled: Boolean = true,
     // Legacy network fields are retained only for Room schema compatibility; no third-party SDKs are used.
-    val activeNetwork: String = "SPONSORS_ONLY",
+    val activeNetwork: String = "UNITY_ADS",
     val testMode: Boolean = false,
     val bannerEnabled: Boolean = true,
     val appOpenEnabled: Boolean = true,
@@ -283,7 +285,7 @@ data class AdConfigEntity(
     val rewardedEnabled: Boolean = true,
     val nativeAdInterval: Int = 3,
     val appOpenCooldownSeconds: Int = 120,
-    val unityGameId: String = "",
+    val unityGameId: String = "6228509",
     val unityBannerPlacement: String = "Banner_Android",
     val unityAppOpenPlacement: String = "Interstitial_Android",
     val unityNativeBannerPlacement: String = "Banner_Android",

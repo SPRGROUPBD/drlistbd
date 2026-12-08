@@ -74,7 +74,6 @@ object Routes {
     const val PORTAL = "portal"
     const val ABOUT_US = "about_us"
     const val ADVERTISER_PORTAL = "advertiser_portal"
-    const val ADMIN_PUSH = "admin_push"
     const val VISITOR_CONTRIBUTE = "visitor_contribute/{tab}"
     const val DOCTOR_PROFILE = "doctor_profile/{doctorId}"
     const val INFO = "info/{pageKey}"
@@ -490,7 +489,6 @@ fun DoctorListBdApp(
         currentRoute == Routes.INFO ||
             currentRoute.startsWith("info") ||
             currentRoute == Routes.ADVERTISER_PORTAL ||
-            currentRoute == Routes.ADMIN_PUSH ||
             currentRoute == Routes.VISITOR_CONTRIBUTE ||
             currentRoute.startsWith("visitor_contribute") -> Routes.ABOUT_US
         else -> currentRoute
@@ -559,7 +557,6 @@ fun DoctorListBdApp(
             },
             bottomBar = {
                 val showBottomAd = currentRoute != Routes.ADVERTISER_PORTAL &&
-                    currentRoute != Routes.ADMIN_PUSH &&
                     !currentRoute.startsWith("visitor_contribute")
                 val activeBottomBanners = remember(
                     adSnapshot.adminBottomBanners,
@@ -930,7 +927,6 @@ fun DoctorListBdApp(
                             onSponsorClicked = vm::recordSponsorClick,
                             onOpenAdvertiserPortal = { navController.navigate(Routes.ADVERTISER_PORTAL) },
                             onOpenContribute = { tab -> navController.navigate(Routes.visitorContribute(tab)) },
-                            onOpenAdminPush = { navController.navigate(Routes.ADMIN_PUSH) },
                             contributorName = googleUser?.displayName,
                             myContributionsCount = myHospitals.size + myDiagnostics.size + myDoctors.size + myChambers.size,
                             doctorsCount = publicDoctors.size,
@@ -964,22 +960,12 @@ fun DoctorListBdApp(
                             onDeleteHospital = vm::deleteVisitorHospital,
                             onSubmitDiagnostic = vm::submitVisitorDiagnostic,
                             onDeleteDiagnostic = vm::deleteVisitorDiagnostic,
-                            onSubmitDoctor = vm::submitVisitorDoctor,
+                            onSubmitDoctor = { fnBn, fnEn, qual, spec, sub, desig, hosp, bmdc, phone, exp, photo, bio, mode, offline, editId, cb ->
+                                vm.submitVisitorDoctor(fnBn, fnEn, qual, spec, sub, desig, hosp, bmdc, phone, exp, photo, bio, mode, offline, editId, cb)
+                            },
                             onDeleteDoctor = vm::deleteVisitorDoctor,
                             onSubmitChamber = vm::submitVisitorChamber,
                             onDeleteChamber = vm::deleteVisitorChamber
-                        )
-                    }
-
-                    composable(Routes.ADMIN_PUSH) {
-                        AdminPushNotificationScreen(
-                            lang = lang,
-                            isOnline = isOnline,
-                            currentUser = googleUser,
-                            doctors = publicDoctors,
-                            onBack = { navController.popBackStack() },
-                            onRefreshNotifications = { vm.syncNow(showToast = false) },
-                            onShowMessage = vm::showMessage
                         )
                     }
 

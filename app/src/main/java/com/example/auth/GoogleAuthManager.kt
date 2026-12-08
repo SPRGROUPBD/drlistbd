@@ -246,16 +246,33 @@ object GoogleAuthManager {
             } catch (e: NoCredentialException) {
                 Log.w(TAG, "No Google credential available on device: ${e.message}", e)
                 onError(
-                    "No Google account found on this device, or this APK signing SHA-1 is not registered in Firebase Console. Sign in with Email or add your Google account in device Settings."
+                    "ডিভাইসে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি অথবা এই অ্যাপের সাইনিং SHA-1 Firebase Console-এ যোগ করা নেই। আপনি নিচের 'ইমেইল দিয়ে লগইন' ব্যবহার করতে পারেন।"
                 )
             } catch (e: GetCredentialProviderConfigurationException) {
                 Log.e(TAG, "Google Play Services Credential Provider unavailable", e)
                 onError(
-                    "Google Play Services is required for Google Sign-In. Update Google Play Services or sign in with Email."
+                    "Google Play Services আপডেট প্রয়োজন অথবা সরাসরি নিচের 'ইমেইল দিয়ে লগইন' ফর্ম ব্যবহার করুন।"
                 )
             } catch (t: Throwable) {
                 Log.e(TAG, "Google Sign-In failed", t)
-                onError(t.localizedMessage ?: "Google Sign-In failed. Please try again.")
+                val msg = t.localizedMessage.orEmpty()
+                val causeMsg = t.cause?.localizedMessage.orEmpty()
+                val fullErr = "$msg $causeMsg ${t.javaClass.simpleName}"
+                val isDeveloperError = fullErr.contains("10") ||
+                    fullErr.contains("DEVELOPER_ERROR", ignoreCase = true) ||
+                    fullErr.contains("GetCredentialCustomException", ignoreCase = true) ||
+                    fullErr.contains("ProviderException", ignoreCase = true) ||
+                    fullErr.contains("certificate", ignoreCase = true)
+
+                val userFriendlyMessage = if (isDeveloperError) {
+                    "Google সাইন-ইন কনফিগারেশন ত্রুটি (Code 10):\n" +
+                    "Firebase Console-এ আপনার অ্যাপের সাইনিং SHA-1 যুক্ত করতে হবে।\n" +
+                    "Debug SHA-1: 5C:B7:4B:A2:3B:BF:91:FF:73:AB:93:74:C8:A2:2C:43:F1:31:26:85\n\n" +
+                    "💡 টিপস: আপনি নিচের 'ইমেইল দিয়ে লগইন' বা 'নতুন অ্যাকাউন্ট' দিয়ে কোনো কনফিগারেশন ছাড়াই সরাসরি লগইন করতে পারেন।"
+                } else {
+                    "Google সাইন-ইন ব্যর্থ হয়েছে (${t.localizedMessage ?: "ত্রুটি"})। নিচের ইমেইল/পাসওয়ার্ড দিয়ে সহজেই লগইন করুন।"
+                }
+                onError(userFriendlyMessage)
             }
         }
     }

@@ -154,6 +154,32 @@ fun VisitorAuthGateCard(
                 testTagName = "contributor_google_signin_btn"
             )
 
+            if (!errorMsg.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = RoseAlert.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, RoseAlert.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.Info, contentDescription = null, tint = RoseAlert, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = tr(lang, "সাইন-ইন নোটিশ", "Sign In Notice"),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = RoseAlert
+                            )
+                        }
+                        Text(
+                            text = errorMsg!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
+
             // Divider
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -162,7 +188,7 @@ fun VisitorAuthGateCard(
             ) {
                 HorizontalDivider(modifier = Modifier.weight(1f), color = OutlineSoft)
                 Text(
-                    text = tr(lang, "অথবা ইমেইল দিয়ে", "OR WITH EMAIL"),
+                    text = tr(lang, "অথবা সরাসরি ইমেইল দিয়ে", "OR WITH EMAIL"),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary
                 )

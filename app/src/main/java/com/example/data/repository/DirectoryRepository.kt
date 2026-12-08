@@ -371,6 +371,8 @@ class DirectoryRepository(context: Context) {
         experienceYears: Int,
         photoUrl: String,
         bio: String,
+        availabilityMode: String = "OFFLINE",
+        isOfflineAvailable: Boolean = true,
         editingId: String? = null
     ): Result<DoctorEntity> {
         val contributor = requireContributor().getOrElse { return Result.failure(it) }
@@ -387,6 +389,9 @@ class DirectoryRepository(context: Context) {
         }
 
         val targetId = editingId?.trim()?.takeIf { it.isNotBlank() } ?: newVisitorId("vdoc")
+        val cleanMode = if (availabilityMode.equals("ONLINE", ignoreCase = true)) "ONLINE" else "OFFLINE"
+        val offlineFlag = (cleanMode == "OFFLINE" && isOfflineAvailable)
+
         val entity = DoctorEntity(
             id = targetId,
             userId = contributor.uid,
@@ -409,6 +414,8 @@ class DirectoryRepository(context: Context) {
             isActive = true,
             isFeatured = false,
             isDemoData = false,
+            isOfflineAvailable = offlineFlag,
+            availabilityMode = cleanMode,
             submittedByUid = contributor.uid,
             updatedAt = System.currentTimeMillis()
         )
