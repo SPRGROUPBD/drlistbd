@@ -120,16 +120,16 @@ class HybridAdSystemTest {
         )
     }
 
-    // 1. Strictly ZERO third-party ad network SDKs bundled in the APK
+    // 1. Required AdMob & Unity Ads SDKs are bundled while unused Start.io SDK remains absent
     @Test
-    fun verifyZeroThirdPartyAdNetworkSdksBundled() {
+    fun verifyRequiredAdNetworkSdksBundled() {
         val admobLoaded = runCatching { Class.forName("com.google.android.gms.ads.MobileAds") }.isSuccess
         val startIoLoaded = runCatching { Class.forName("com.startapp.sdk.adsbase.StartAppSDK") }.isSuccess
         val unityLoaded = runCatching { Class.forName("com.unity3d.ads.UnityAds") }.isSuccess
 
-        assertFalse("Google AdMob SDK must be absent", admobLoaded)
+        assertTrue("Google AdMob SDK must be bundled", admobLoaded)
         assertFalse("Start.io SDK must be absent", startIoLoaded)
-        assertFalse("Unity Ads SDK must be absent", unityLoaded)
+        assertTrue("Unity Ads SDK must be bundled", unityLoaded)
     }
 
     // 2. Default AdConfig keeps all network/ad flags disabled safely

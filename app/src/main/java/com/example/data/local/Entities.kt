@@ -275,17 +275,17 @@ data class ProfileChangeRequestEntity(
 @Entity(tableName = "ad_config")
 data class AdConfigEntity(
     @PrimaryKey val id: String = "global",
-    val adsEnabled: Boolean = true,
-    // Legacy network fields are retained only for Room schema compatibility; no third-party SDKs are used.
-    val activeNetwork: String = "UNITY_ADS",
-    val testMode: Boolean = false,
-    val bannerEnabled: Boolean = true,
-    val appOpenEnabled: Boolean = true,
-    val nativeBannerEnabled: Boolean = true,
-    val rewardedEnabled: Boolean = true,
+    val adsEnabled: Boolean = false,
+    // Legacy network fields are retained only for Room schema compatibility; live AdMob & Unity Ads use AdMobRemoteConfig.
+    val activeNetwork: String = "SPONSORS_ONLY",
+    val testMode: Boolean = true,
+    val bannerEnabled: Boolean = false,
+    val appOpenEnabled: Boolean = false,
+    val nativeBannerEnabled: Boolean = false,
+    val rewardedEnabled: Boolean = false,
     val nativeAdInterval: Int = 3,
     val appOpenCooldownSeconds: Int = 120,
-    val unityGameId: String = "6228509",
+    val unityGameId: String = "",
     val unityBannerPlacement: String = "Banner_Android",
     val unityAppOpenPlacement: String = "Interstitial_Android",
     val unityNativeBannerPlacement: String = "Banner_Android",

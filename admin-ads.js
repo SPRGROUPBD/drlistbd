@@ -26,6 +26,9 @@ const ADMOB_OFFICIAL_TEST_IDS = {
   rewardedUnitId: "ca-app-pub-3940256099942544/5224354917"
 };
 
+const UNITY_DEFAULT_GAME_ID = "6228509";
+const UNITY_DEFAULT_BANNER_PLACEMENT = "Banner_Android";
+const UNITY_DEFAULT_INTERSTITIAL_PLACEMENT = "Interstitial_Android";
 const UNITY_DEFAULT_REWARDED_PLACEMENT = "Rewarded_Android";
 
 const ROTATION_QUEUE_LABELS = [
@@ -57,15 +60,24 @@ let adState = {
     rewardedEnabled: true,
     rewardedUnitId: ADMOB_OFFICIAL_TEST_IDS.rewardedUnitId,
     placements: {},
-    unityEnabled: false,
+    unityEnabled: true,
     unityTestMode: true,
-    unityGameId: "",
+    unityGameId: UNITY_DEFAULT_GAME_ID,
+    unityBannerEnabled: true,
+    unityNativeEnabled: true,
+    unityInterstitialEnabled: true,
     unityRewardedEnabled: true,
+    unityBannerPlacementId: UNITY_DEFAULT_BANNER_PLACEMENT,
+    unityInterstitialPlacementId: UNITY_DEFAULT_INTERSTITIAL_PLACEMENT,
     unityRewardedPlacementId: UNITY_DEFAULT_REWARDED_PLACEMENT,
     unityPlacementsManaged: false,
     unityPlacements: {},
     doctorClickRewardEnabled: true,
+    bannerNetworkPriority: "ADMOB_FIRST",
+    nativeNetworkPriority: "ADMOB_FIRST",
     rewardedNetworkPriority: "ADMOB_FIRST",
+    allNativePriorityMode: "SPECIFIC_FIRST",
+    fallbackOnErrorEnabled: true,
     rewardedCooldownSec: 0
   },
   payments: {},
@@ -2482,22 +2494,50 @@ function exportAdReportsCsv() {
 }
 
 const ADMOB_PLACEMENT_OPTIONS = [
-  { key: "BOTTOM_ALL_SCREENS", format: "BANNER", label: "Bottom Banner — All Screens" },
-  { key: "ALL_NATIVE_LISTS", format: "NATIVE", label: "All Native Lists (Doctors, Hospitals, Diagnostics, Popular Doctors & Favorites)" },
-  { key: "DOCTOR_LIST", format: "NATIVE", label: "Doctor List & Home Popular Doctors (জনপ্রিয় ডাক্তারবৃন্দ)" },
-  { key: "HOSPITAL_LIST", format: "NATIVE", label: "Hospital List (হাসপাতাল)" },
-  { key: "DIAGNOSTIC_LIST", format: "NATIVE", label: "Diagnostic Center List (ডায়াগনস্টিক)" },
-  { key: "FAVORITE_LIST", format: "NATIVE", label: "Favorite List (প্রিয় তালিকা)" },
-  { key: "DOCTOR_CLICK_REWARDED", format: "REWARDED", label: "Doctor Profile Click — Rewarded Video Ad" }
+  { key: "ALL_NATIVE_LISTS", format: "NATIVE", group: "All Native Lists", label: "All Native Lists (Doctors, Hospitals, Diagnostics, Popular Doctors & Favorites)" },
+  { key: "DOCTOR_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Doctor List & Home Popular Doctors (জনপ্রিয় ডাক্তারবৃন্দ)" },
+  { key: "HOSPITAL_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Hospital List (হাসপাতাল)" },
+  { key: "DIAGNOSTIC_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Diagnostic Center List (ডায়াগনস্টিক)" },
+  { key: "FAVORITE_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Favorite List (প্রিয় তালিকা)" },
+  { key: "BOTTOM_ALL_SCREENS", format: "BANNER", group: "Other Placements", label: "Bottom Banner — All Screens" },
+  { key: "DOCTOR_CLICK_REWARDED", format: "REWARDED", group: "Other Placements", label: "Doctor Profile — Rewarded Ad" }
 ];
 
+const UNITY_PLACEMENT_OPTIONS = [
+  { key: "ALL_NATIVE_LISTS", format: "NATIVE", group: "All Native Lists", label: "All Native Lists (Doctors, Hospitals, Diagnostics, Popular Doctors & Favorites)" },
+  { key: "DOCTOR_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Doctor List & Home Popular Doctors (জনপ্রিয় ডাক্তারবৃন্দ)" },
+  { key: "HOSPITAL_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Hospital List (হাসপাতাল)" },
+  { key: "DIAGNOSTIC_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Diagnostic Center List (ডায়াগনস্টিক)" },
+  { key: "FAVORITE_LIST", format: "NATIVE", group: "Individual Native Lists", label: "Favorite List (প্রিয় তালিকা)" },
+  { key: "BOTTOM_ALL_SCREENS", format: "BANNER", group: "Other Placements", label: "Bottom Banner — All Screens" },
+  { key: "DOCTOR_CLICK_REWARDED", format: "REWARDED", group: "Other Placements", label: "Doctor Profile — Rewarded Ad" },
+  { key: "DOCTOR_CLICK_REWARDED", format: "INTERSTITIAL", group: "Other Placements", label: "Doctor Profile — Interstitial / Fallback Ad" }
+];
+
+function buildGroupedPlacementOptionsHtml(options, selectedKey) {
+  const groups = ["All Native Lists", "Individual Native Lists", "Other Placements"];
+  const groupedHtml = groups.map(grp => {
+    const items = options.filter(o => o.group === grp);
+    if (!items.length) return "";
+    return `<optgroup label="${esc(grp)}">${items.map(p => `<option value="${esc(p.key)}" ${selectedKey === p.key ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</optgroup>`;
+  }).join("");
+  return groupedHtml || options.map(p => `<option value="${esc(p.key)}" ${selectedKey === p.key ? "selected" : ""}>${esc(p.label)}</option>`).join("");
+}
+
 function admobPlacementLabel(key) {
-  const found = ADMOB_PLACEMENT_OPTIONS.find(p => p.key === key);
+  const found = UNITY_PLACEMENT_OPTIONS.find(p => p.key === key) || ADMOB_PLACEMENT_OPTIONS.find(p => p.key === key);
   return found ? found.label : (key || "—");
 }
 
 function isOfficialTestAdMobUnitId(unitId) {
   return String(unitId || "").trim().startsWith("ca-app-pub-3940256099942544/");
+}
+
+function defaultUnityPlacementIdForFormat(format) {
+  const f = String(format || "REWARDED").toUpperCase();
+  if (f === "BANNER" || f === "NATIVE") return UNITY_DEFAULT_BANNER_PLACEMENT;
+  if (f === "INTERSTITIAL") return UNITY_DEFAULT_INTERSTITIAL_PLACEMENT;
+  return UNITY_DEFAULT_REWARDED_PLACEMENT;
 }
 
 function syncAdMobPrimaryFieldsFromPlacements(admobObj, markManaged = true, clearedNative = false, clearedRewarded = false) {
@@ -2513,7 +2553,14 @@ function syncAdMobPrimaryFieldsFromPlacements(admobObj, markManaged = true, clea
 
   const unityPlacementsMap = admobObj.unityPlacements && typeof admobObj.unityPlacements === "object" ? admobObj.unityPlacements : {};
   const allUnityList = Object.values(unityPlacementsMap).filter(p => p && typeof p === "object");
-  const activeUnity = allUnityList.find(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE" && String(p.placementId || "").trim());
+  const activeUnityList = allUnityList.filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE" && String(p.placementId || "").trim());
+  const activeUnityBanner = activeUnityList.find(p => String(p.adFormat || "").toUpperCase() === "BANNER");
+  const activeUnityNative = activeUnityList.find(p => String(p.adFormat || "").toUpperCase() === "NATIVE");
+  const activeUnityInterstitial = activeUnityList.find(p => String(p.adFormat || "").toUpperCase() === "INTERSTITIAL");
+  const activeUnityRewarded = activeUnityList.find(p => {
+    const fmt = String(p.adFormat || "REWARDED").toUpperCase();
+    return fmt === "REWARDED" || !p.adFormat;
+  });
   const isUnityManaged = Boolean(admobObj.unityPlacementsManaged) || allUnityList.length > 0;
 
   return {
@@ -2527,12 +2574,23 @@ function syncAdMobPrimaryFieldsFromPlacements(admobObj, markManaged = true, clea
     rewardedUnitId: firstRewarded ? String(firstRewarded.adUnitId).trim() : (hasAnyRewardedRecord || clearedRewarded ? "" : String(admobObj.rewardedUnitId || "").trim()),
     unityPlacements: unityPlacementsMap,
     unityPlacementsManaged: isUnityManaged,
-    unityRewardedPlacementId: activeUnity ? String(activeUnity.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityRewardedPlacementId || UNITY_DEFAULT_REWARDED_PLACEMENT).trim()),
+    unityBannerPlacementId: activeUnityBanner ? String(activeUnityBanner.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityBannerPlacementId || UNITY_DEFAULT_BANNER_PLACEMENT).trim()),
+    unityNativePlacementId: activeUnityNative ? String(activeUnityNative.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityNativePlacementId || UNITY_DEFAULT_BANNER_PLACEMENT).trim()),
+    unityInterstitialPlacementId: activeUnityInterstitial ? String(activeUnityInterstitial.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityInterstitialPlacementId || UNITY_DEFAULT_INTERSTITIAL_PLACEMENT).trim()),
+    unityRewardedPlacementId: activeUnityRewarded ? String(activeUnityRewarded.placementId).trim() : (isUnityManaged ? "" : String(admobObj.unityRewardedPlacementId || UNITY_DEFAULT_REWARDED_PLACEMENT).trim()),
+    bannerNetworkPriority: String(admobObj.bannerNetworkPriority || "ADMOB_FIRST").toUpperCase(),
+    nativeNetworkPriority: String(admobObj.nativeNetworkPriority || "ADMOB_FIRST").toUpperCase(),
+    rewardedNetworkPriority: String(admobObj.rewardedNetworkPriority || "ADMOB_FIRST").toUpperCase(),
+    allNativePriorityMode: String(admobObj.allNativePriorityMode || "SPECIFIC_FIRST").toUpperCase(),
+    fallbackOnErrorEnabled: admobObj.fallbackOnErrorEnabled !== false,
     updatedAt: Date.now()
   };
 }
 
-// 14B. DEDICATED GOOGLE ADMOB & UNITY ADS MANAGEMENT (BANNER, NATIVE, REWARDED)
+let admobTableFilter = "ALL";
+let unityTableFilter = "ALL";
+
+// 14B. AD NETWORK PLACEMENT MANAGEMENT (GOOGLE ADMOB + UNITY ADS MONETIZATION)
 function renderAdMobManagement() {
   const am = adState.admob || {};
   const placementsList = Object.entries(am.placements || {})
@@ -2546,40 +2604,82 @@ function renderAdMobManagement() {
 
   const ed = editing.type === "admob_placement" ? editing.item : null;
   const ued = editing.type === "unity_placement" ? editing.item : null;
-  const selectedFormat = (ed && ed.adFormat) || "BANNER";
+  const selectedFormat = ((ed && ed.adFormat) || "BANNER").toUpperCase();
   const formatPlacements = ADMOB_PLACEMENT_OPTIONS.filter(p => p.format === selectedFormat);
+
+  const selectedUnityFormat = ((ued && ued.adFormat) || "BANNER").toUpperCase();
+  const unityFormatPlacements = UNITY_PLACEMENT_OPTIONS.filter(p => p.format === selectedUnityFormat);
 
   const activePlacements = placementsList.filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE");
   const activeCount = activePlacements.length;
   const activeBannerCount = activePlacements.filter(p => String(p.adFormat || "").toUpperCase() === "BANNER").length;
   const activeNativeCount = activePlacements.filter(p => String(p.adFormat || "").toUpperCase() === "NATIVE").length;
   const activeRewardedCount = activePlacements.filter(p => String(p.adFormat || "").toUpperCase() === "REWARDED").length;
-  const activeUnityCount = unityPlacementsList.filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE").length;
+
+  const activeUnityList = unityPlacementsList.filter(p => String(p.status || "ACTIVE").toUpperCase() === "ACTIVE");
+  const activeUnityCount = activeUnityList.length;
+  const activeUnityBannerCount = activeUnityList.filter(p => String(p.adFormat || "").toUpperCase() === "BANNER").length;
+  const activeUnityNativeCount = activeUnityList.filter(p => String(p.adFormat || "").toUpperCase() === "NATIVE").length;
+  const activeUnityInterstitialCount = activeUnityList.filter(p => String(p.adFormat || "").toUpperCase() === "INTERSTITIAL").length;
+  const activeUnityRewardedCount = activeUnityList.filter(p => !p.adFormat || String(p.adFormat || "").toUpperCase() === "REWARDED").length;
+
   const priorityVal = String(am.rewardedNetworkPriority || "ADMOB_FIRST").toUpperCase();
+  const bannerPriorityVal = String(am.bannerNetworkPriority || "ADMOB_FIRST").toUpperCase();
+  const nativePriorityVal = String(am.nativeNetworkPriority || "ADMOB_FIRST").toUpperCase();
+  const allNativePriorityVal = String(am.allNativePriorityMode || "SPECIFIC_FIRST").toUpperCase();
+  const fallbackOnErr = am.fallbackOnErrorEnabled !== false;
+  const effectiveUnityGameId = String(am.unityGameId !== undefined ? am.unityGameId : UNITY_DEFAULT_GAME_ID).trim();
+
+  const filteredAdMobRows = admobTableFilter === "ALL"
+    ? placementsList
+    : placementsList.filter(p => String(p.adFormat || "BANNER").toUpperCase() === admobTableFilter);
+
+  const filteredUnityRows = unityTableFilter === "ALL"
+    ? unityPlacementsList
+    : unityPlacementsList.filter(p => String(p.adFormat || "REWARDED").toUpperCase() === unityTableFilter);
 
   return `
     <div class="space-y-5">
+      <!-- Page Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-indigo-950 text-white p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-teal-200 mb-1.5">
+            <span>Live RTDB Sync</span> &bull; <span>AdMob + Unity Ads</span>
+          </div>
+          <h2 class="text-lg font-extrabold tracking-tight">Ad Network Placement Management</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Manage AdMob and Unity Ads placements from one dashboard. Saved configurations sync live to the Android app.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="addOfficialAdMobTestPlacements()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+            + Add Official AdMob Test IDs
+          </button>
+          <button type="button" onclick="addDefaultUnity6228509Placements()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold">
+            + Add Unity 6228509 Placements
+          </button>
+        </div>
+      </div>
+
       <!-- Live Sync Summary Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-[11px] text-slate-500 font-semibold">AdMob Status</div>
+          <div class="text-[11px] text-slate-500 font-semibold">Google AdMob</div>
           <div class="text-lg font-extrabold mt-0.5 ${am.enabled !== false ? "text-emerald-700" : "text-rose-700"}">${am.enabled !== false ? "ENABLED" : "DISABLED"}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${am.testMode === true ? "Force Test Mode ON" : "Live Placements Active"}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${activeBannerCount} B / ${activeNativeCount} N / ${activeRewardedCount} R &bull; ${am.testMode === true ? "Test ON" : "Live IDs"}</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-[11px] text-slate-500 font-semibold">Banner &amp; Native IDs</div>
-          <div class="text-lg font-extrabold text-sky-700 mt-0.5">${activeBannerCount} B / ${activeNativeCount} N</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${am.bannerEnabled !== false ? "Banner On" : "Banner Off"} &bull; ${am.nativeEnabled !== false ? "Native On" : "Native Off"}</div>
+          <div class="text-[11px] text-slate-500 font-semibold">Unity Ads Monetization</div>
+          <div class="text-lg font-extrabold mt-0.5 ${am.unityEnabled === true && effectiveUnityGameId ? "text-indigo-700" : "text-slate-500"}">${am.unityEnabled === true ? (activeUnityCount + " Active") : "OFF"}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${effectiveUnityGameId ? ("Game ID: " + esc(effectiveUnityGameId)) : "No Game ID"} &bull; ${am.unityTestMode !== false ? "Test ON" : "Live"}</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-[11px] text-slate-500 font-semibold">AdMob Rewarded IDs</div>
-          <div class="text-lg font-extrabold text-purple-700 mt-0.5">${activeRewardedCount}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${am.rewardedEnabled !== false ? "Doctor Click Reward On" : "AdMob Reward Paused"}</div>
+          <div class="text-[11px] text-slate-500 font-semibold">Unity Format Breakdown</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-1">${activeUnityBannerCount}B &bull; ${activeUnityNativeCount}N &bull; ${activeUnityInterstitialCount}I &bull; ${activeUnityRewardedCount}R</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Banner, Native Slot, Interstitial, Rewarded</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-[11px] text-slate-500 font-semibold">Unity Ads Rewarded</div>
-          <div class="text-lg font-extrabold mt-0.5 ${am.unityEnabled === true && am.unityGameId ? "text-emerald-700" : "text-slate-500"}">${am.unityEnabled === true ? (activeUnityCount + " Active") : "OFF"}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${am.unityGameId ? ("Game ID: " + esc(am.unityGameId)) : "No Game ID set"}</div>
+          <div class="text-[11px] text-slate-500 font-semibold">Network Waterfall &amp; Fallback</div>
+          <div class="text-xs font-extrabold text-teal-700 mt-1">B: ${esc(bannerPriorityVal)} &bull; N: ${esc(nativePriorityVal)}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">R: ${esc(priorityVal)} &bull; Fallback: ${fallbackOnErr ? "ON" : "OFF"}</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="text-[11px] text-slate-500 font-semibold">Last Synced</div>
@@ -2588,17 +2688,12 @@ function renderAdMobManagement() {
         </div>
       </div>
 
-      <!-- Section 1: AdMob App ID, Doctor Click Rewarded Flow & Live Sync Control -->
+      <!-- Network-wise Priority, All Native Lists Priority & Fallback Control -->
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="font-bold text-base text-slate-900">1. Google AdMob App ID &amp; Doctor Click Rewarded Ad Flow</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Configure AdMob App ID, Banner/Native/Rewarded toggles, and Doctor Profile Click rewarded ad routing. Changes sync automatically to the Android app within 10 seconds.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="addOfficialAdMobTestPlacements()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">
-              + Add Official Google Test IDs (Banner, Native &amp; Rewarded)
-            </button>
+            <h3 class="font-bold text-base text-slate-900">Network-Wise Priority, All Native Lists &amp; Fallback Routing</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Configure AdMob App ID, format toggles, per-format Network Waterfall Priority (AdMob ↔ Unity Ads fallback on load error), and All Native Lists priority resolution.</p>
           </div>
         </div>
 
@@ -2614,14 +2709,14 @@ function renderAdMobManagement() {
             </label>
           </div>
           <div class="lg:col-span-2">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer" title="When checked, overrides your custom AdMob Placement IDs with Google's official Test IDs">
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer" title="When checked, overrides custom AdMob Placement IDs with Google official Test IDs">
               <span class="text-xs font-bold text-amber-900">Force Test</span>
               <input type="checkbox" id="am_test_mode" ${am.testMode === true ? "checked" : ""} />
             </label>
           </div>
           <div class="lg:col-span-3 flex gap-2">
             <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
-              Save AdMob &amp; Flow
+              Save Routing &amp; AdMob
             </button>
             ${am.appId ? `<button type="button" onclick="deleteAdMobAppId()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Delete</button>` : ""}
           </div>
@@ -2641,11 +2736,11 @@ function renderAdMobManagement() {
             </label>
           </div>
 
-          <!-- Doctor Click Rewarded Ad Flow Controls -->
+          <!-- Network Priority, All Native Lists Priority & Fallback Controls -->
           <div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 items-end">
             <div class="md:col-span-4">
               <label class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-indigo-200 cursor-pointer">
-                <span class="text-xs font-bold text-indigo-950">Doctor Click → Rewarded Ad → Profile</span>
+                <span class="text-xs font-bold text-indigo-950">Doctor Click → Rewarded / Interstitial</span>
                 <input type="checkbox" id="am_doctor_click_reward" ${am.doctorClickRewardEnabled !== false ? "checked" : ""} />
               </label>
             </div>
@@ -2662,51 +2757,84 @@ function renderAdMobManagement() {
               <label class="block text-[11px] font-bold text-indigo-900 mb-1">Cooldown (Seconds, 0 = Every Click)</label>
               <input id="am_rewarded_cooldown" type="number" min="0" max="86400" class="input text-xs" value="${esc(Number(am.rewardedCooldownSec || 0))}" />
             </div>
+
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-indigo-900 mb-1">Banner Network Priority</label>
+              <select id="am_banner_priority" class="input text-xs">
+                <option value="ADMOB_FIRST" ${bannerPriorityVal === "ADMOB_FIRST" ? "selected" : ""}>AdMob First → Unity Fallback</option>
+                <option value="UNITY_FIRST" ${bannerPriorityVal === "UNITY_FIRST" ? "selected" : ""}>Unity First → AdMob Fallback</option>
+                <option value="ADMOB_ONLY" ${bannerPriorityVal === "ADMOB_ONLY" ? "selected" : ""}>AdMob Banner Only</option>
+                <option value="UNITY_ONLY" ${bannerPriorityVal === "UNITY_ONLY" ? "selected" : ""}>Unity Banner Only</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-indigo-900 mb-1">In-List Native Slot Network Priority</label>
+              <select id="am_native_priority" class="input text-xs">
+                <option value="ADMOB_FIRST" ${nativePriorityVal === "ADMOB_FIRST" ? "selected" : ""}>AdMob Native → Unity Fallback</option>
+                <option value="UNITY_FIRST" ${nativePriorityVal === "UNITY_FIRST" ? "selected" : ""}>Unity Banner Slot → AdMob Native</option>
+                <option value="ADMOB_ONLY" ${nativePriorityVal === "ADMOB_ONLY" ? "selected" : ""}>AdMob Native Only</option>
+                <option value="UNITY_ONLY" ${nativePriorityVal === "UNITY_ONLY" ? "selected" : ""}>Unity Native Slot Only</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-indigo-900 mb-1">All Native Lists Priority Rule</label>
+              <select id="am_all_native_priority" class="input text-xs">
+                <option value="SPECIFIC_FIRST" ${allNativePriorityVal === "SPECIFIC_FIRST" ? "selected" : ""}>Specific Screen Overrides All Lists</option>
+                <option value="ALL_NATIVE_FIRST" ${allNativePriorityVal === "ALL_NATIVE_FIRST" ? "selected" : ""}>All Native Lists Master Priority</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-indigo-200 cursor-pointer">
+                <span class="text-xs font-bold text-indigo-950">Auto Fallback on Error</span>
+                <input type="checkbox" id="am_fallback_on_error" ${fallbackOnErr ? "checked" : ""} />
+              </label>
+            </div>
           </div>
         </form>
 
         <div class="p-3 rounded-xl ${am.testMode === true ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"} border text-xs">
           ${am.testMode === true
-            ? "<b>Force Test Mode is ON:</b> Android app is currently serving Google Official Test Banner, Native &amp; Rewarded ads. Uncheck <b>Force Test</b> or save any Placement ID below to use your configured Placement IDs."
-            : `<b>Live Placement Mode is ACTIVE:</b> Android app automatically syncs and renders the <b>${activeCount}</b> active AdMob Placement ID(s) and <b>${activeUnityCount}</b> active Unity Placement ID(s) below.`
+            ? "<b>AdMob Test Mode is ON:</b> Android app serves Google Official Test IDs for AdMob slots. Uncheck <b>Force Test</b> or save any AdMob Placement ID below to use live IDs."
+            : `<b>Live Placement Sync ACTIVE:</b> <b>${activeCount}</b> active AdMob placement(s) &amp; <b>${activeUnityCount}</b> active Unity placement(s) syncing live with ${fallbackOnErr ? "<b>Auto Network Fallback ON</b>" : "Auto Fallback OFF"}.`
           }
         </div>
       </div>
 
-      <!-- Section 2: Add / Edit AdMob Placement ID (Banner / Native / Rewarded) + Live Table -->
+      <!-- SECTION 1: ADD / EDIT ADMOB PLACEMENT ID -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
-          <h3 class="font-bold text-base mb-1">${ed ? "Edit AdMob Placement ID" : "2. Add AdMob Placement ID"}</h3>
-          <p class="text-xs text-slate-500 mb-3">Configure Banner, Native, or Rewarded Ad Unit IDs (uses <code class="px-1 bg-slate-100 rounded">/</code>). Saved IDs sync live to the Android app.</p>
+          <h3 class="font-bold text-base mb-1">${ed ? "Edit AdMob Placement ID" : "1. Add AdMob Placement ID"}</h3>
+          <p class="text-xs text-slate-500 mb-3">Configure AdMob Banner, Native, or Rewarded Ad Unit IDs (uses <code class="px-1 bg-slate-100 rounded">/</code>). Saved IDs sync live to the Android app.</p>
 
           <form onsubmit="submitAdMobPlacement(event)" class="space-y-3">
             <input type="hidden" id="amp_id" value="${esc(ed ? ed.id : "")}" />
 
             <div>
-              <label class="block text-xs font-semibold mb-1">Placement Label *</label>
+              <label class="block text-xs font-semibold mb-1">1. Placement Label *</label>
               <input id="amp_label" required class="input" placeholder="e.g., Doctor Click Rewarded / Bottom Banner" value="${esc(ed ? ed.label : "")}" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold mb-1">Ad Format *</label>
+              <label class="block text-xs font-semibold mb-1">2. Ad Format *</label>
               <select id="amp_format" required class="input" onchange="onAdMobFormatChange()">
                 <option value="BANNER" ${selectedFormat === "BANNER" ? "selected" : ""}>Banner Ad (Bottom Bar)</option>
-                <option value="NATIVE" ${selectedFormat === "NATIVE" ? "selected" : ""}>Native Ad (300x100 In-List)</option>
+                <option value="NATIVE" ${selectedFormat === "NATIVE" ? "selected" : ""}>Native Ad (300×100 In-List)</option>
                 <option value="REWARDED" ${selectedFormat === "REWARDED" ? "selected" : ""}>Rewarded Ad (Doctor Profile Click)</option>
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold mb-1">Target App Placement *</label>
+              <label class="block text-xs font-semibold mb-1">3. Target App Placement *</label>
               <select id="amp_placement" required class="input">
-                ${formatPlacements.map(p => `<option value="${p.key}" ${ed && ed.placement === p.key ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+                ${buildGroupedPlacementOptionsHtml(formatPlacements, ed ? ed.placement : (formatPlacements[0]?.key || ""))}
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold mb-1">AdMob Placement / Ad Unit ID *</label>
+              <label class="block text-xs font-semibold mb-1">4. AdMob Placement / Ad Unit ID *</label>
               <input id="amp_unit_id" required class="input font-mono text-xs" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY" value="${esc(ed ? ed.adUnitId : "")}" />
-              <div class="flex flex-wrap gap-1.5 mt-1.5">
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="text-[10px] font-bold text-slate-500 mr-1">5. Test Ads:</span>
                 <button type="button" onclick="fillSingleTestUnitId('BANNER')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-semibold text-slate-700">Test Banner</button>
                 <button type="button" onclick="fillSingleTestUnitId('NATIVE')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-semibold text-slate-700">Test Native</button>
                 <button type="button" onclick="fillSingleTestUnitId('REWARDED')" class="px-2 py-0.5 rounded bg-purple-100 hover:bg-purple-200 text-[10px] font-semibold text-purple-800">Test Rewarded</button>
@@ -2714,7 +2842,7 @@ function renderAdMobManagement() {
             </div>
 
             <div>
-              <label class="block text-xs font-semibold mb-1">Status</label>
+              <label class="block text-xs font-semibold mb-1">6. Status</label>
               <select id="amp_status" class="input">
                 <option value="ACTIVE" ${!ed || String(ed.status || "ACTIVE").toUpperCase() === "ACTIVE" ? "selected" : ""}>ACTIVE (Live in App)</option>
                 <option value="INACTIVE" ${ed && String(ed.status || "").toUpperCase() === "INACTIVE" ? "selected" : ""}>INACTIVE (Hidden)</option>
@@ -2723,7 +2851,7 @@ function renderAdMobManagement() {
 
             <div class="flex gap-2 pt-1">
               <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
-                ${ed ? "Update Placement ID" : "Add Placement ID"}
+                ${ed ? "Update Placement ID" : "7. Add Placement ID"}
               </button>
               ${ed ? `<button type="button" onclick="editing={};renderTab()" class="px-3 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold">Cancel</button>` : ""}
             </div>
@@ -2734,29 +2862,34 @@ function renderAdMobManagement() {
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="font-bold text-base">AdMob Placement IDs (${placementsList.length})</h3>
-              <p class="text-xs text-slate-500">Add, edit, activate/deactivate, or delete Banner, Native, or Rewarded placement IDs.</p>
+              <p class="text-xs text-slate-500">Supports multiple rotated Ad Unit IDs, duplicate validation &amp; individual enable/disable.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${activeCount} Active</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${["ALL", "BANNER", "NATIVE", "REWARDED"].map(f => `
+                <button type="button" onclick="admobTableFilter='${f}';renderTab()" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${admobTableFilter === f ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${f}</button>
+              `).join("")}
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${activeCount} Active</span>
+            </div>
           </div>
 
           <table class="w-full text-xs">
             <thead>
               <tr class="text-left text-slate-500 border-b">
                 <th class="py-2 pr-3">Label &amp; Format</th>
-                <th class="py-2 pr-3">Placement</th>
-                <th class="py-2 pr-3">Ad Unit / Placement ID</th>
+                <th class="py-2 pr-3">Target Placement</th>
+                <th class="py-2 pr-3">Ad Unit ID</th>
                 <th class="py-2 pr-3">Status</th>
                 <th class="py-2">Actions</th>
               </tr>
             </thead>
             <tbody>
-              ${placementsList.length === 0 ? `
+              ${filteredAdMobRows.length === 0 ? `
                 <tr>
                   <td colspan="5" class="py-8 text-center text-slate-400">
-                    No AdMob Placement IDs added yet. Add a Banner, Native, or Rewarded Placement ID on the left, or click <b>+ Add Official Google Test IDs</b> above.
+                    No AdMob Placement IDs in this filter. Add a Banner, Native, or Rewarded Placement ID on the left.
                   </td>
                 </tr>
-              ` : placementsList.map(p => {
+              ` : filteredAdMobRows.map(p => {
                 const isAct = String(p.status || "ACTIVE").toUpperCase() === "ACTIVE";
                 const isTest = isOfficialTestAdMobUnitId(p.adUnitId);
                 const fmtUpper = String(p.adFormat || "BANNER").toUpperCase();
@@ -2777,7 +2910,7 @@ function renderAdMobManagement() {
                     <td class="py-2.5 pr-3">${adStatusPill(isAct ? "ACTIVE" : "INACTIVE")}</td>
                     <td class="py-2.5 whitespace-nowrap space-x-1">
                       <button type="button" onclick="editAdMobPlacement('${esc(p.id)}')" class="px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold">Edit</button>
-                      <button type="button" onclick="toggleAdMobPlacementStatus('${esc(p.id)}')" class="px-2 py-1 rounded ${isAct ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"} font-semibold">${isAct ? "Deactivate" : "Activate"}</button>
+                      <button type="button" onclick="toggleAdMobPlacementStatus('${esc(p.id)}')" class="px-2 py-1 rounded ${isAct ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"} font-semibold">${isAct ? "Disable" : "Enable"}</button>
                       <button type="button" onclick="deleteAdMobPlacement('${esc(p.id)}')" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-semibold">Delete</button>
                     </td>
                   </tr>
@@ -2788,22 +2921,25 @@ function renderAdMobManagement() {
         </div>
       </div>
 
-      <!-- Section 3: Unity Ads Game ID & Rewarded Placement IDs CRUD -->
+      <!-- SECTION 2: UNITY ADS SETUP & PLACEMENT IDs (BANNER, NATIVE SLOT, INTERSTITIAL & REWARDED) -->
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="font-bold text-base text-slate-900">3. Unity Ads Setup &amp; Rewarded Placement IDs</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Enter your Unity Ads Android Game ID and Rewarded Placement IDs (e.g. <code class="px-1 bg-slate-100 rounded">Rewarded_Android</code>). Doctor profile clicks automatically play Unity Rewarded Ads according to your Network Priority above.</p>
+            <h3 class="font-bold text-base text-slate-900">2. Unity Ads Setup &amp; Placement IDs</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Configure Unity Ads Banner, Native Slot (300×100 via Unity Banner integration), Interstitial, and Rewarded Ad Placement IDs. Game ID default: <code class="px-1 bg-slate-100 rounded font-bold">${UNITY_DEFAULT_GAME_ID}</code>. Saved configurations sync live to the Android app.</p>
           </div>
-          <button type="button" onclick="addDefaultUnityRewardedPlacement()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
-            + Add Default Rewarded_Android
+          <button type="button" onclick="addDefaultUnity6228509Placements()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+            + Add Default 6228509 Placements (Banner, Interstitial &amp; Rewarded)
           </button>
         </div>
 
         <form onsubmit="saveUnityAdsConfig(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           <div class="lg:col-span-4">
-            <label class="block text-xs font-semibold mb-1">Unity Ads Android Game ID *</label>
-            <input id="unity_game_id" class="input font-mono text-xs" placeholder="e.g., 5678910" value="${esc(am.unityGameId || "")}" />
+            <label class="block text-xs font-semibold mb-1">Unity Game ID * <span class="text-slate-400 font-normal">(Android)</span></label>
+            <div class="flex gap-1.5">
+              <input id="unity_game_id" class="input font-mono text-xs flex-1" placeholder="6228509" value="${esc(effectiveUnityGameId)}" />
+              <button type="button" onclick="document.getElementById('unity_game_id').value='${UNITY_DEFAULT_GAME_ID}'" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 whitespace-nowrap">Use ${UNITY_DEFAULT_GAME_ID}</button>
+            </div>
           </div>
           <div class="lg:col-span-2">
             <label class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
@@ -2819,75 +2955,137 @@ function renderAdMobManagement() {
           </div>
           <div class="lg:col-span-3 flex gap-2">
             <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-              ${am.unityGameId ? "Update Unity Config" : "Save Unity Config"}
+              ${effectiveUnityGameId ? "Update Unity Config" : "Save Unity Config"}
             </button>
-            ${am.unityGameId ? `<button type="button" onclick="deleteUnityGameId()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Delete</button>` : ""}
+            ${effectiveUnityGameId ? `<button type="button" onclick="deleteUnityGameId()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Delete</button>` : ""}
+          </div>
+
+          <div class="lg:col-span-12 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-800">Unity Banner</span>
+              <input type="checkbox" id="unity_banner_enabled" ${am.unityBannerEnabled !== false ? "checked" : ""} />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-800">Unity Native Slot</span>
+              <input type="checkbox" id="unity_native_enabled" ${am.unityNativeEnabled !== false ? "checked" : ""} />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+              <span class="text-xs font-semibold text-amber-900">Unity Interstitial</span>
+              <input type="checkbox" id="unity_interstitial_enabled" ${am.unityInterstitialEnabled !== false ? "checked" : ""} />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 cursor-pointer">
+              <span class="text-xs font-semibold text-purple-900">Unity Rewarded</span>
+              <input type="checkbox" id="unity_rewarded_enabled" ${am.unityRewardedEnabled !== false ? "checked" : ""} />
+            </label>
           </div>
         </form>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-3 border-t border-slate-100">
           <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 h-fit">
-            <h4 class="font-bold text-sm mb-1">${ued ? "Edit Unity Placement ID" : "Add Unity Rewarded Placement ID"}</h4>
-            <p class="text-[11px] text-slate-500 mb-3">Add your Unity Dashboard Ad Unit / Placement ID (default: <code class="px-1 bg-white rounded">Rewarded_Android</code>).</p>
+            <h4 class="font-bold text-sm mb-1">${ued ? "Edit Unity Placement ID" : "Add Unity Placement ID"}</h4>
+            <p class="text-[11px] text-slate-500 mb-3">Configure <code class="px-1 bg-white rounded">Banner_Android</code>, <code class="px-1 bg-white rounded">Interstitial_Android</code>, or <code class="px-1 bg-white rounded">Rewarded_Android</code> with target app slots.</p>
+
             <form onsubmit="submitUnityPlacement(event)" class="space-y-3">
               <input type="hidden" id="up_id" value="${esc(ued ? ued.id : "")}" />
+
               <div>
-                <label class="block text-xs font-semibold mb-1">Label *</label>
-                <input id="up_label" required class="input bg-white" placeholder="e.g., Doctor Click Unity Rewarded" value="${esc(ued ? ued.label : "")}" />
+                <label class="block text-xs font-semibold mb-1">1. Placement Label *</label>
+                <input id="up_label" required class="input bg-white" placeholder="e.g., Unity Bottom Banner / Doctor Rewarded" value="${esc(ued ? ued.label : "")}" />
               </div>
+
               <div>
-                <label class="block text-xs font-semibold mb-1">Unity Placement / Ad Unit ID *</label>
-                <input id="up_placement_id" required class="input bg-white font-mono text-xs" placeholder="Rewarded_Android" value="${esc(ued ? ued.placementId : "")}" />
+                <label class="block text-xs font-semibold mb-1">2. Ad Format *</label>
+                <select id="up_format" required class="input bg-white" onchange="onUnityFormatChange()">
+                  <option value="BANNER" ${selectedUnityFormat === "BANNER" ? "selected" : ""}>Banner Ad (Bottom Bar)</option>
+                  <option value="NATIVE" ${selectedUnityFormat === "NATIVE" ? "selected" : ""}>Native Ad (300×100 In-List — Unity Banner Slot)</option>
+                  <option value="REWARDED" ${selectedUnityFormat === "REWARDED" ? "selected" : ""}>Rewarded Ad (Doctor Profile Click)</option>
+                  <option value="INTERSTITIAL" ${selectedUnityFormat === "INTERSTITIAL" ? "selected" : ""}>Interstitial Ad (Interstitial_Android)</option>
+                </select>
               </div>
+
               <div>
-                <label class="block text-xs font-semibold mb-1">Status</label>
+                <label class="block text-xs font-semibold mb-1">3. Target App Placement *</label>
+                <select id="up_placement" required class="input bg-white">
+                  ${buildGroupedPlacementOptionsHtml(unityFormatPlacements, ued ? ued.placement : (unityFormatPlacements[0]?.key || ""))}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">4. Unity Placement / Ad Unit ID *</label>
+                <input id="up_placement_id" required class="input bg-white font-mono text-xs" placeholder="Banner_Android / Rewarded_Android / Interstitial_Android" value="${esc(ued ? ued.placementId : defaultUnityPlacementIdForFormat(selectedUnityFormat))}" />
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="text-[10px] font-bold text-slate-500 mr-1">5. Presets:</span>
+                  <button type="button" onclick="fillSingleUnityPlacementPreset('BANNER')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-semibold text-slate-700">Banner_Android</button>
+                  <button type="button" onclick="fillSingleUnityPlacementPreset('NATIVE')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-semibold text-slate-700">Native (300×100)</button>
+                  <button type="button" onclick="fillSingleUnityPlacementPreset('INTERSTITIAL')" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-[10px] font-semibold text-amber-800">Interstitial_Android</button>
+                  <button type="button" onclick="fillSingleUnityPlacementPreset('REWARDED')" class="px-2 py-0.5 rounded bg-purple-100 hover:bg-purple-200 text-[10px] font-semibold text-purple-800">Rewarded_Android</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">6. Status</label>
                 <select id="up_status" class="input bg-white">
                   <option value="ACTIVE" ${!ued || String(ued.status || "ACTIVE").toUpperCase() === "ACTIVE" ? "selected" : ""}>ACTIVE (Live in App)</option>
                   <option value="INACTIVE" ${ued && String(ued.status || "").toUpperCase() === "INACTIVE" ? "selected" : ""}>INACTIVE (Hidden)</option>
                 </select>
               </div>
-              <div class="flex gap-2">
-                <button type="submit" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-                  ${ued ? "Update Unity Placement" : "Add Unity Placement"}
+
+              <div class="flex gap-2 pt-1">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                  ${ued ? "Update Unity Placement" : "7. Add Unity Placement"}
                 </button>
-                ${ued ? `<button type="button" onclick="editing={};renderTab()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">Cancel</button>` : ""}
+                ${ued ? `<button type="button" onclick="editing={};renderTab()" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">Cancel</button>` : ""}
               </div>
             </form>
           </div>
 
           <div class="lg:col-span-2 overflow-x-auto">
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="font-bold text-sm text-slate-900">Unity Rewarded Placements (${unityPlacementsList.length})</h4>
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">${activeUnityCount} Active</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="font-bold text-sm text-slate-900">Unity Ads Placements (${unityPlacementsList.length})</h4>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${["ALL", "BANNER", "NATIVE", "INTERSTITIAL", "REWARDED"].map(f => `
+                  <button type="button" onclick="unityTableFilter='${f}';renderTab()" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${unityTableFilter === f ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${f}</button>
+                `).join("")}
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">${activeUnityCount} Active</span>
+              </div>
             </div>
             <table class="w-full text-xs">
               <thead>
                 <tr class="text-left text-slate-500 border-b">
-                  <th class="py-2 pr-3">Label</th>
+                  <th class="py-2 pr-3">Label &amp; Format</th>
+                  <th class="py-2 pr-3">Target App Placement</th>
                   <th class="py-2 pr-3">Unity Placement ID</th>
-                  <th class="py-2 pr-3">Target</th>
                   <th class="py-2 pr-3">Status</th>
                   <th class="py-2">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                ${unityPlacementsList.length === 0 ? `
+                ${filteredUnityRows.length === 0 ? `
                   <tr>
                     <td colspan="5" class="py-6 text-center text-slate-400">
-                      No Unity Rewarded Placements added yet. Add <code class="px-1 bg-slate-100 rounded">Rewarded_Android</code> on the left or click <b>+ Add Default Rewarded_Android</b>.
+                      No Unity Placements in this filter. Add <code class="px-1 bg-slate-100 rounded">Banner_Android</code>, <code class="px-1 bg-slate-100 rounded">Interstitial_Android</code>, or <code class="px-1 bg-slate-100 rounded">Rewarded_Android</code> on the left, or click <b>+ Add Default 6228509 Placements</b>.
                     </td>
                   </tr>
-                ` : unityPlacementsList.map(up => {
+                ` : filteredUnityRows.map(up => {
                   const isAct = String(up.status || "ACTIVE").toUpperCase() === "ACTIVE";
+                  const uFmt = String(up.adFormat || "REWARDED").toUpperCase();
+                  const uBadgeCls = uFmt === "BANNER"
+                    ? "bg-sky-100 text-sky-800"
+                    : (uFmt === "INTERSTITIAL"
+                      ? "bg-amber-100 text-amber-800"
+                      : (uFmt === "NATIVE" ? "bg-teal-100 text-teal-800" : "bg-purple-100 text-purple-800"));
                   return `
                     <tr class="border-b border-slate-100 hover:bg-slate-50/70">
-                      <td class="py-2.5 pr-3 font-bold text-slate-900">${esc(up.label || "Unity Rewarded")}</td>
+                      <td class="py-2.5 pr-3">
+                        <div class="font-bold text-slate-900">${esc(up.label || "Unity Placement")}</div>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded ${uBadgeCls} text-[10px] font-bold">${esc(uFmt)}</span>
+                      </td>
+                      <td class="py-2.5 pr-3 text-slate-700">${esc(admobPlacementLabel(up.placement || (uFmt === "BANNER" ? "BOTTOM_ALL_SCREENS" : "DOCTOR_CLICK_REWARDED")))}</td>
                       <td class="py-2.5 pr-3 font-mono text-[11px] text-slate-800">${esc(up.placementId)}</td>
-                      <td class="py-2.5 pr-3 text-slate-600">Doctor Profile Click</td>
                       <td class="py-2.5 pr-3">${adStatusPill(isAct ? "ACTIVE" : "INACTIVE")}</td>
                       <td class="py-2.5 whitespace-nowrap space-x-1">
                         <button type="button" onclick="editUnityPlacement('${esc(up.id)}')" class="px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold">Edit</button>
-                        <button type="button" onclick="toggleUnityPlacementStatus('${esc(up.id)}')" class="px-2 py-1 rounded ${isAct ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"} font-semibold">${isAct ? "Deactivate" : "Activate"}</button>
+                        <button type="button" onclick="toggleUnityPlacementStatus('${esc(up.id)}')" class="px-2 py-1 rounded ${isAct ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"} font-semibold">${isAct ? "Disable" : "Enable"}</button>
                         <button type="button" onclick="deleteUnityPlacement('${esc(up.id)}')" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-semibold">Delete</button>
                       </td>
                     </tr>
@@ -2919,7 +3117,45 @@ function onAdMobFormatChange() {
   const sel = document.getElementById("amp_placement");
   if (!sel) return;
   const opts = ADMOB_PLACEMENT_OPTIONS.filter(p => p.format === fmt);
-  sel.innerHTML = opts.map(p => `<option value="${p.key}">${esc(p.label)}</option>`).join("");
+  sel.innerHTML = buildGroupedPlacementOptionsHtml(opts, opts[0]?.key || "");
+}
+
+function onUnityFormatChange() {
+  const fmt = (document.getElementById("up_format")?.value || "BANNER").toUpperCase();
+  const sel = document.getElementById("up_placement");
+  const idEl = document.getElementById("up_placement_id");
+  const isEditing = Boolean((document.getElementById("up_id")?.value || "").trim());
+  if (sel) {
+    const opts = UNITY_PLACEMENT_OPTIONS.filter(p => p.format === fmt);
+    sel.innerHTML = buildGroupedPlacementOptionsHtml(opts, opts[0]?.key || "");
+  }
+  if (idEl && !isEditing) {
+    const cur = idEl.value.trim();
+    if (!cur || cur === UNITY_DEFAULT_BANNER_PLACEMENT || cur === UNITY_DEFAULT_INTERSTITIAL_PLACEMENT || cur === UNITY_DEFAULT_REWARDED_PLACEMENT) {
+      idEl.value = defaultUnityPlacementIdForFormat(fmt);
+    }
+  }
+}
+
+function fillSingleUnityPlacementPreset(format) {
+  const fmtUpper = String(format || "BANNER").toUpperCase();
+  const fmtEl = document.getElementById("up_format");
+  const idEl = document.getElementById("up_placement_id");
+  const labelEl = document.getElementById("up_label");
+  if (fmtEl) {
+    fmtEl.value = fmtUpper;
+    onUnityFormatChange();
+  }
+  if (idEl) {
+    idEl.value = defaultUnityPlacementIdForFormat(fmtUpper);
+  }
+  if (labelEl && !labelEl.value.trim()) {
+    labelEl.value = fmtUpper === "BANNER"
+      ? "Unity Bottom Banner (6228509)"
+      : (fmtUpper === "NATIVE"
+        ? "Unity In-List Slot (All Lists)"
+        : (fmtUpper === "INTERSTITIAL" ? "Unity Doctor Interstitial" : "Unity Doctor Click Rewarded"));
+  }
 }
 
 function fillSingleTestUnitId(format) {
@@ -2956,6 +3192,11 @@ async function saveAdMobAppConfig(e) {
     }
     const cooldownVal = Math.max(0, Math.min(86400, parseInt(document.getElementById("am_rewarded_cooldown")?.value || "0", 10) || 0));
     const priorityVal = (document.getElementById("am_rewarded_priority")?.value || "ADMOB_FIRST").toUpperCase();
+    const bannerPriorityVal = (document.getElementById("am_banner_priority")?.value || "ADMOB_FIRST").toUpperCase();
+    const nativePriorityVal = (document.getElementById("am_native_priority")?.value || "ADMOB_FIRST").toUpperCase();
+    const allNativePriorityVal = (document.getElementById("am_all_native_priority")?.value || "SPECIFIC_FIRST").toUpperCase();
+    const fallbackOnErr = Boolean(document.getElementById("am_fallback_on_error")?.checked);
+
     const updated = syncAdMobPrimaryFieldsFromPlacements({
       ...(adState.admob || {}),
       enabled: Boolean(document.getElementById("am_enabled")?.checked),
@@ -2966,13 +3207,17 @@ async function saveAdMobAppConfig(e) {
       rewardedEnabled: Boolean(document.getElementById("am_rewarded_enabled")?.checked),
       doctorClickRewardEnabled: Boolean(document.getElementById("am_doctor_click_reward")?.checked),
       rewardedNetworkPriority: priorityVal,
+      bannerNetworkPriority: bannerPriorityVal,
+      nativeNetworkPriority: nativePriorityVal,
+      allNativePriorityMode: allNativePriorityVal,
+      fallbackOnErrorEnabled: fallbackOnErr,
       rewardedCooldownSec: cooldownVal
     }, false);
     await rtdbAdPut("advertising/admob", updated);
     adState.admob = updated;
     updateAdNavBadges();
-    await writeAuditLog("UPDATE_ADMOB_APP_CONFIG", "ADMOB", "admob", `Saved AdMob config (appId=${appId || "cleared"}, rewardFlow=${updated.doctorClickRewardEnabled}, priority=${priorityVal})`);
-    toast("AdMob & Doctor Click Rewarded settings saved and synced!");
+    await writeAuditLog("UPDATE_ADMOB_APP_CONFIG", "ADMOB", "admob", `Saved routing & AdMob config (appId=${appId || "cleared"}, bannerPrio=${bannerPriorityVal}, nativePrio=${nativePriorityVal}, rewardedPrio=${priorityVal})`);
+    toast("Network routing & AdMob settings saved and synced!");
     renderTab();
   } catch (err) {
     console.error("saveAdMobAppConfig error:", err);
@@ -3018,8 +3263,18 @@ async function submitAdMobPlacement(e) {
       return alert("Invalid AdMob Placement / Ad Unit ID format. Expected: ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY");
     }
 
-    const now = Date.now();
     const oldPlacements = { ...((adState.admob && adState.admob.placements) || {}) };
+    const duplicate = Object.values(oldPlacements).find(p =>
+      p && p.id !== id &&
+      String(p.adFormat || "").toUpperCase() === adFormat &&
+      String(p.placement || "").toUpperCase() === placement &&
+      String(p.adUnitId || "").trim() === adUnitId
+    );
+    if (duplicate) {
+      return alert(`Duplicate AdMob Placement detected: "${duplicate.label}" already uses ${adUnitId} for ${admobPlacementLabel(placement)}.`);
+    }
+
+    const now = Date.now();
     const prev = oldPlacements[id] || {};
     oldPlacements[id] = {
       id,
@@ -3172,30 +3427,55 @@ async function addOfficialAdMobTestPlacements() {
   }
 }
 
-// UNITY ADS MANAGEMENT HANDLERS (Game ID + Rewarded Placements CRUD)
+// UNITY ADS MANAGEMENT HANDLERS (Game ID 6228509 + Banner, Native Slot, Interstitial & Rewarded CRUD)
 async function saveUnityAdsConfig(e) {
   e.preventDefault();
   try {
     const unityGameId = (document.getElementById("unity_game_id")?.value || "").replace(/\s+/g, "");
     const unityEnabled = Boolean(document.getElementById("unity_enabled")?.checked);
     const unityTestMode = Boolean(document.getElementById("unity_test_mode")?.checked);
+    const unityBannerEnabled = Boolean(document.getElementById("unity_banner_enabled")?.checked);
+    const unityNativeEnabled = Boolean(document.getElementById("unity_native_enabled")?.checked);
+    const unityInterstitialEnabled = Boolean(document.getElementById("unity_interstitial_enabled")?.checked);
+    const unityRewardedEnabled = Boolean(document.getElementById("unity_rewarded_enabled")?.checked);
+
     if (unityEnabled && !unityGameId) {
-      return alert("Please enter your Unity Ads Android Game ID before enabling Unity Ads.");
+      return alert("Please enter your Unity Ads Android Game ID (e.g. 6228509) before enabling Unity Ads.");
     }
     if (unityGameId && !/^[A-Za-z0-9_-]{3,30}$/.test(unityGameId)) {
-      return alert("Invalid Unity Game ID format (expected numeric/alphanumeric Game ID from Unity Dashboard, e.g. 5678910).");
+      return alert("Invalid Unity Game ID format (expected numeric/alphanumeric Game ID from Unity Dashboard, e.g. 6228509).");
     }
     const oldUnityPlacements = { ...((adState.admob && adState.admob.unityPlacements) || {}) };
     if (unityGameId && Object.keys(oldUnityPlacements).length === 0) {
       const now = Date.now();
+      oldUnityPlacements["up_default_banner"] = {
+        id: "up_default_banner",
+        label: "Unity Bottom Banner (Banner_Android)",
+        adFormat: "BANNER",
+        placement: "BOTTOM_ALL_SCREENS",
+        placementId: UNITY_DEFAULT_BANNER_PLACEMENT,
+        status: "ACTIVE",
+        createdAt: now,
+        updatedAt: now
+      };
+      oldUnityPlacements["up_default_interstitial"] = {
+        id: "up_default_interstitial",
+        label: "Unity Doctor Interstitial (Interstitial_Android)",
+        adFormat: "INTERSTITIAL",
+        placement: "DOCTOR_CLICK_REWARDED",
+        placementId: UNITY_DEFAULT_INTERSTITIAL_PLACEMENT,
+        status: "ACTIVE",
+        createdAt: now + 1,
+        updatedAt: now
+      };
       oldUnityPlacements["up_default_rewarded"] = {
         id: "up_default_rewarded",
-        label: "Doctor Click Unity Rewarded",
+        label: "Unity Doctor Rewarded (Rewarded_Android)",
         adFormat: "REWARDED",
         placement: "DOCTOR_CLICK_REWARDED",
         placementId: UNITY_DEFAULT_REWARDED_PLACEMENT,
         status: "ACTIVE",
-        createdAt: now,
+        createdAt: now + 2,
         updatedAt: now
       };
     }
@@ -3204,14 +3484,17 @@ async function saveUnityAdsConfig(e) {
       unityEnabled,
       unityTestMode,
       unityGameId,
-      unityRewardedEnabled: true,
+      unityBannerEnabled,
+      unityNativeEnabled,
+      unityInterstitialEnabled,
+      unityRewardedEnabled,
       unityPlacements: oldUnityPlacements
     }, false);
     await rtdbAdPut("advertising/admob", updated);
     adState.admob = updated;
     updateAdNavBadges();
     await writeAuditLog("UPDATE_UNITY_ADS_CONFIG", "UNITY_ADS", "admob", `Saved Unity Ads config (gameId=${unityGameId || "cleared"}, enabled=${unityEnabled}, testMode=${unityTestMode})`);
-    toast("Unity Ads Game ID & settings saved and synced!");
+    toast("Unity Ads Game ID & format settings saved and synced!");
     renderTab();
   } catch (err) {
     console.error("saveUnityAdsConfig error:", err);
@@ -3244,19 +3527,32 @@ async function submitUnityPlacement(e) {
   try {
     const id = (document.getElementById("up_id")?.value || "").trim() || uid("up");
     const label = (document.getElementById("up_label")?.value || "").trim();
+    const adFormat = (document.getElementById("up_format")?.value || "REWARDED").toUpperCase();
+    const defaultPl = adFormat === "BANNER" ? "BOTTOM_ALL_SCREENS" : (adFormat === "NATIVE" ? "ALL_NATIVE_LISTS" : "DOCTOR_CLICK_REWARDED");
+    const placement = (document.getElementById("up_placement")?.value || defaultPl).toUpperCase();
     const placementId = (document.getElementById("up_placement_id")?.value || "").trim();
     const status = (document.getElementById("up_status")?.value || "ACTIVE").toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE";
     if (label.length < 2) return alert("Placement label is required.");
-    if (!placementId) return alert("Unity Placement / Ad Unit ID is required (e.g. Rewarded_Android).");
+    if (!placementId) return alert("Unity Placement / Ad Unit ID is required (e.g. Banner_Android, Interstitial_Android, Rewarded_Android).");
+
+    const oldMap = { ...((adState.admob && adState.admob.unityPlacements) || {}) };
+    const duplicate = Object.values(oldMap).find(p =>
+      p && p.id !== id &&
+      String(p.adFormat || "REWARDED").toUpperCase() === adFormat &&
+      String(p.placement || "DOCTOR_CLICK_REWARDED").toUpperCase() === placement &&
+      String(p.placementId || "").trim() === placementId
+    );
+    if (duplicate) {
+      return alert(`Duplicate Unity Placement detected: "${duplicate.label}" already uses "${placementId}" for ${admobPlacementLabel(placement)}.`);
+    }
 
     const now = Date.now();
-    const oldMap = { ...((adState.admob && adState.admob.unityPlacements) || {}) };
     const prev = oldMap[id] || {};
     oldMap[id] = {
       id,
       label,
-      adFormat: "REWARDED",
-      placement: "DOCTOR_CLICK_REWARDED",
+      adFormat,
+      placement,
       placementId,
       status,
       createdAt: prev.createdAt || now,
@@ -3264,7 +3560,12 @@ async function submitUnityPlacement(e) {
     };
     const nextAdMob = syncAdMobPrimaryFieldsFromPlacements({
       ...(adState.admob || {}),
-      unityRewardedEnabled: true,
+      unityEnabled: true,
+      unityGameId: (adState.admob && adState.admob.unityGameId) || UNITY_DEFAULT_GAME_ID,
+      unityBannerEnabled: adFormat === "BANNER" ? true : (adState.admob?.unityBannerEnabled !== false),
+      unityNativeEnabled: adFormat === "NATIVE" ? true : (adState.admob?.unityNativeEnabled !== false),
+      unityInterstitialEnabled: adFormat === "INTERSTITIAL" ? true : (adState.admob?.unityInterstitialEnabled !== false),
+      unityRewardedEnabled: adFormat === "REWARDED" ? true : (adState.admob?.unityRewardedEnabled !== false),
       unityPlacementsManaged: true,
       unityPlacements: oldMap
     }, false);
@@ -3272,8 +3573,8 @@ async function submitUnityPlacement(e) {
     adState.admob = nextAdMob;
     editing = {};
     updateAdNavBadges();
-    await writeAuditLog("SAVE_UNITY_PLACEMENT", "UNITY_ADS", id, `Saved Unity Rewarded placement "${label}" -> ${placementId}`);
-    toast("Unity Rewarded Placement ID saved & synced!");
+    await writeAuditLog("SAVE_UNITY_PLACEMENT", "UNITY_ADS", id, `Saved Unity ${adFormat} placement "${label}" (${placement}) -> ${placementId}`);
+    toast(`Unity ${adFormat} Placement ID saved & synced!`);
     renderTab();
   } catch (err) {
     console.error("submitUnityPlacement error:", err);
@@ -3286,6 +3587,7 @@ function editUnityPlacement(id) {
   if (!item) return;
   editing = { type: "unity_placement", item: { id, ...item } };
   renderTab();
+  window.scrollTo({ top: document.body.scrollHeight * 0.45, behavior: "smooth" });
 }
 
 async function toggleUnityPlacementStatus(id) {
@@ -3317,7 +3619,7 @@ async function deleteUnityPlacement(id) {
     const oldMap = { ...((adState.admob && adState.admob.unityPlacements) || {}) };
     const item = oldMap[id];
     if (!item) return;
-    if (!confirm(`Delete Unity Rewarded placement "${item.label}" (${item.placementId})?`)) return;
+    if (!confirm(`Delete Unity placement "${item.label}" (${item.placementId})?`)) return;
     delete oldMap[id];
     const nextAdMob = syncAdMobPrimaryFieldsFromPlacements({
       ...(adState.admob || {}),
@@ -3337,22 +3639,57 @@ async function deleteUnityPlacement(id) {
   }
 }
 
-async function addDefaultUnityRewardedPlacement() {
+async function addDefaultUnity6228509Placements() {
   try {
     const now = Date.now();
     const oldMap = { ...((adState.admob && adState.admob.unityPlacements) || {}) };
+    oldMap["up_default_banner"] = {
+      id: "up_default_banner",
+      label: "Unity Bottom Banner (Banner_Android)",
+      adFormat: "BANNER",
+      placement: "BOTTOM_ALL_SCREENS",
+      placementId: UNITY_DEFAULT_BANNER_PLACEMENT,
+      status: "ACTIVE",
+      createdAt: oldMap["up_default_banner"]?.createdAt || now,
+      updatedAt: now
+    };
+    oldMap["up_default_native_slot"] = {
+      id: "up_default_native_slot",
+      label: "Unity In-List Slot (All Lists)",
+      adFormat: "NATIVE",
+      placement: "ALL_NATIVE_LISTS",
+      placementId: UNITY_DEFAULT_BANNER_PLACEMENT,
+      status: "ACTIVE",
+      createdAt: oldMap["up_default_native_slot"]?.createdAt || (now + 1),
+      updatedAt: now
+    };
+    oldMap["up_default_interstitial"] = {
+      id: "up_default_interstitial",
+      label: "Unity Doctor Interstitial (Interstitial_Android)",
+      adFormat: "INTERSTITIAL",
+      placement: "DOCTOR_CLICK_REWARDED",
+      placementId: UNITY_DEFAULT_INTERSTITIAL_PLACEMENT,
+      status: "ACTIVE",
+      createdAt: oldMap["up_default_interstitial"]?.createdAt || (now + 2),
+      updatedAt: now
+    };
     oldMap["up_default_rewarded"] = {
       id: "up_default_rewarded",
-      label: "Doctor Click Unity Rewarded",
+      label: "Unity Doctor Rewarded (Rewarded_Android)",
       adFormat: "REWARDED",
       placement: "DOCTOR_CLICK_REWARDED",
       placementId: UNITY_DEFAULT_REWARDED_PLACEMENT,
       status: "ACTIVE",
-      createdAt: oldMap["up_default_rewarded"]?.createdAt || now,
+      createdAt: oldMap["up_default_rewarded"]?.createdAt || (now + 3),
       updatedAt: now
     };
     const nextAdMob = syncAdMobPrimaryFieldsFromPlacements({
       ...(adState.admob || {}),
+      unityEnabled: true,
+      unityGameId: (adState.admob && adState.admob.unityGameId) || UNITY_DEFAULT_GAME_ID,
+      unityBannerEnabled: true,
+      unityNativeEnabled: true,
+      unityInterstitialEnabled: true,
       unityRewardedEnabled: true,
       unityPlacementsManaged: true,
       unityPlacements: oldMap
@@ -3360,13 +3697,15 @@ async function addDefaultUnityRewardedPlacement() {
     await rtdbAdPut("advertising/admob", nextAdMob);
     adState.admob = nextAdMob;
     updateAdNavBadges();
-    toast("Default Unity placement (Rewarded_Android) added!");
+    await writeAuditLog("ADD_UNITY_DEFAULT_6228509", "UNITY_ADS", "admob", "Added Unity Ads 6228509 default Banner_Android, Native Slot, Interstitial_Android & Rewarded_Android placements");
+    toast("Unity Ads Game ID 6228509 & default placements added!");
     renderTab();
   } catch (err) {
-    console.error("addDefaultUnityRewardedPlacement error:", err);
-    alert("Failed to add default Unity placement: " + (err && err.message ? err.message : err));
+    console.error("addDefaultUnity6228509Placements error:", err);
+    alert("Failed to add default Unity placements: " + (err && err.message ? err.message : err));
   }
 }
+const addDefaultUnityRewardedPlacement = addDefaultUnity6228509Placements;
 
 // 15. ADVERTISEMENT SETTINGS
 function renderAdSettings() {

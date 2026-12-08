@@ -116,12 +116,14 @@ object RewardedAdManager {
             preloadedAdMobUnitId = ""
         }
 
-        val unityIds = config.activeUnityRewardedPlacementIds()
-        if (unityIds.isNotEmpty() && config.unityGameId.isNotBlank()) {
-            val targetPlacement = unityIds.first()
+        val unityRewardedIds = config.activeUnityRewardedPlacementIds()
+        val unityInterstitialIds = config.activeUnityInterstitialPlacementIds()
+        val unityPreloadTarget = unityRewardedIds.firstOrNull() ?: unityInterstitialIds.firstOrNull()
+        if (!unityPreloadTarget.isNullOrBlank() && config.unityGameId.isNotBlank()) {
             ensureUnityInitialized(appContext, config.unityGameId, config.unityTestMode) { ready ->
                 if (ready) {
-                    preloadUnityRewarded(targetPlacement)
+                    unityRewardedIds.firstOrNull()?.let { preloadUnityRewarded(it) }
+                    unityInterstitialIds.firstOrNull()?.let { preloadUnityRewarded(it) }
                 }
             }
         }
@@ -181,7 +183,9 @@ object RewardedAdManager {
         }
 
         val admobIds = config.activeRewardedUnitIds()
-        val unityIds = config.activeUnityRewardedPlacementIds()
+        val unityRewardedIds = config.activeUnityRewardedPlacementIds()
+        val unityInterstitialIds = config.activeUnityInterstitialPlacementIds()
+        val unityIds = (unityRewardedIds + unityInterstitialIds).distinct()
         val networkOrder = buildNetworkOrder(
             priority = config.rewardedNetworkPriority,
             hasAdMob = admobIds.isNotEmpty(),
@@ -215,11 +219,18 @@ object RewardedAdManager {
                             preloadAdMobRewarded(activity.applicationContext, unitId)
                             finishIncomplete()
                         },
-                        onUnavailable = { tryNext(index + 1) }
+                        onUnavailable = {
+                            if (config.fallbackOnErrorEnabled) {
+                                tryNext(index + 1)
+                            } else {
+                                finishUnlocked()
+                            }
+                        }
                     )
                 }
                 NetworkType.UNITY -> {
                     val placementId = pickNextUnityPlacementId(unityIds)
+                    val isInterstitialFallback = placementId in unityInterstitialIds && placementId !in unityRewardedIds
                     attemptUnityRewarded(
                         activity = activity,
                         gameId = config.unityGameId,
@@ -233,9 +244,42 @@ object RewardedAdManager {
                         },
                         onClosedWithoutReward = {
                             preloadUnityRewarded(placementId)
-                            finishIncomplete()
+                            if (isInterstitialFallback) {
+                                lastRewardShownElapsedMs = SystemClock.elapsedRealtime()
+                                finishUnlocked()
+                            } else {
+                                finishIncomplete()
+                            }
                         },
-                        onUnavailable = { tryNext(index + 1) }
+                        onUnavailable = {
+                            val altUnityId = unityInterstitialIds.firstOrNull { it != placementId }
+                            if (altUnityId != null) {
+                                attemptUnityRewarded(
+                                    activity = activity,
+                                    gameId = config.unityGameId,
+                                    testMode = config.unityTestMode,
+                                    placementId = altUnityId,
+                                    onAdOpening = { postToMain { onAdOpening() } },
+                                    onRewardEarnedAndClosed = {
+                                        lastRewardShownElapsedMs = SystemClock.elapsedRealtime()
+                                        preloadUnityRewarded(altUnityId)
+                                        finishUnlocked()
+                                    },
+                                    onClosedWithoutReward = {
+                                        lastRewardShownElapsedMs = SystemClock.elapsedRealtime()
+                                        preloadUnityRewarded(altUnityId)
+                                        finishUnlocked()
+                                    },
+                                    onUnavailable = {
+                                        if (config.fallbackOnErrorEnabled) tryNext(index + 1) else finishUnlocked()
+                                    }
+                                )
+                            } else if (config.fallbackOnErrorEnabled) {
+                                tryNext(index + 1)
+                            } else {
+                                finishUnlocked()
+                            }
+                        }
                     )
                 }
             }
@@ -488,73 +532,18 @@ object RewardedAdManager {
         testMode: Boolean,
         onResult: (Boolean) -> Unit
     ) {
-        val cleanGameId = gameId.trim()
-        if (cleanGameId.isBlank()) {
-            postToMain { onResult(false) }
-            return
-        }
-
-        var shouldStartInit = false
-        synchronized(lock) {
-            if (UnityAds.isInitialized && unityInitializedGameId == cleanGameId && unityInitializedTestMode == testMode) {
-                postToMain { onResult(true) }
-                return
-            }
-            unityInitWaiters.add(onResult)
-            if (!unityInitInProgress) {
-                unityInitInProgress = true
-                shouldStartInit = true
-            }
-        }
-
-        if (!shouldStartInit) return
-
-        postToMain {
-            runCatching {
-                UnityAds.initialize(
-                    context.applicationContext,
-                    cleanGameId,
-                    testMode,
-                    object : IUnityAdsInitializationListener {
-                        override fun onInitializationComplete() {
-                            Log.d(TAG, "Unity Ads initialized (gameId=$cleanGameId, testMode=$testMode)")
-                            val waiters = synchronized(lock) {
-                                unityInitializedGameId = cleanGameId
-                                unityInitializedTestMode = testMode
-                                unityInitInProgress = false
-                                loadedUnityPlacements.clear()
-                                val copy = unityInitWaiters.toList()
-                                unityInitWaiters.clear()
-                                copy
-                            }
-                            postToMain { waiters.forEach { it(true) } }
-                        }
-
-                        override fun onInitializationFailed(
-                            error: UnityAds.UnityAdsInitializationError?,
-                            message: String?
-                        ) {
-                            Log.w(TAG, "Unity Ads init failed: $error - $message")
-                            val waiters = synchronized(lock) {
-                                unityInitInProgress = false
-                                val copy = unityInitWaiters.toList()
-                                unityInitWaiters.clear()
-                                copy
-                            }
-                            postToMain { waiters.forEach { it(false) } }
-                        }
+        UnityAdsInitializer.ensureInitialized(context, gameId, testMode) { ready ->
+            val cleanGameId = gameId.trim()
+            if (ready) {
+                synchronized(lock) {
+                    if (unityInitializedGameId != cleanGameId || unityInitializedTestMode != testMode) {
+                        unityInitializedGameId = cleanGameId
+                        unityInitializedTestMode = testMode
+                        loadedUnityPlacements.clear()
                     }
-                )
-            }.onFailure { err ->
-                Log.w(TAG, "Unity Ads initialize exception: ${err.message}")
-                val waiters = synchronized(lock) {
-                    unityInitInProgress = false
-                    val copy = unityInitWaiters.toList()
-                    unityInitWaiters.clear()
-                    copy
                 }
-                postToMain { waiters.forEach { it(false) } }
             }
+            onResult(ready)
         }
     }
 

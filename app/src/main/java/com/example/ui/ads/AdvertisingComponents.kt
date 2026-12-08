@@ -506,19 +506,47 @@ fun NativeAdSlotOrAdMob(
     val admobNativeUnitId = remember(admobConfig, normPlacement, slotIndex) {
         admobConfig.nativeUnitIdForSlot(normPlacement, slotIndex)
     }
+    val unityNativePlacementId = remember(admobConfig, normPlacement, slotIndex) {
+        admobConfig.unityNativePlacementIdForSlot(normPlacement, slotIndex)
+    }
 
     var admobSlotFailed by remember(admobNativeUnitId, queueKey, slotIndex) { mutableStateOf(false) }
+    var unitySlotFailed by remember(unityNativePlacementId, queueKey, slotIndex) { mutableStateOf(false) }
 
-    // Show Google AdMob Native Ad when no custom native campaign is active, or interleave on alternating 3-card slots
-    val preferAdMobForSlot = placementSettings.adsEnabled &&
-        !admobNativeUnitId.isNullOrBlank() &&
-        !admobSlotFailed &&
+    val nativePriority = remember(admobConfig.nativeNetworkPriority) {
+        RewardedNetworkPriorities.normalize(admobConfig.nativeNetworkPriority)
+    }
+    val allowFallback = admobConfig.fallbackOnErrorEnabled
+
+    val canUseAdMob = !admobNativeUnitId.isNullOrBlank() && !admobSlotFailed
+    val canUseUnity = !unityNativePlacementId.isNullOrBlank() &&
+        admobConfig.unityGameId.isNotBlank() &&
+        !unitySlotFailed
+
+    val selectedNetwork: String? = when (nativePriority) {
+        RewardedNetworkPriorities.ADMOB_ONLY -> if (canUseAdMob) "ADMOB" else null
+        RewardedNetworkPriorities.UNITY_ONLY -> if (canUseUnity) "UNITY" else null
+        RewardedNetworkPriorities.UNITY_FIRST -> when {
+            canUseUnity -> "UNITY"
+            (allowFallback || unityNativePlacementId.isNullOrBlank()) && canUseAdMob -> "ADMOB"
+            else -> null
+        }
+        else -> when { // ADMOB_FIRST
+            canUseAdMob -> "ADMOB"
+            (allowFallback || admobNativeUnitId.isNullOrBlank()) && canUseUnity -> "UNITY"
+            else -> null
+        }
+    }
+
+    // Show network ad when no custom native campaign is active, or interleave on alternating 3-card slots
+    val preferNetworkForSlot = placementSettings.adsEnabled &&
+        selectedNetwork != null &&
         placementEnabled && (
             customNative == null || (activeCustomCount >= 1 && slotIndex % 2 == 1)
             )
 
     when {
-        preferAdMobForSlot && !admobNativeUnitId.isNullOrBlank() -> {
+        preferNetworkForSlot && selectedNetwork == "ADMOB" && !admobNativeUnitId.isNullOrBlank() -> {
             Column(modifier = modifier.fillMaxWidth()) {
                 Spacer(Modifier.height(10.dp))
                 AdMobNativeAdCard(
@@ -526,6 +554,19 @@ fun NativeAdSlotOrAdMob(
                     lang = lang,
                     slotKey = "${queueKey}_$slotIndex",
                     onLoadFailed = { admobSlotFailed = true }
+                )
+            }
+        }
+        preferNetworkForSlot && selectedNetwork == "UNITY" && !unityNativePlacementId.isNullOrBlank() -> {
+            Column(modifier = modifier.fillMaxWidth()) {
+                Spacer(Modifier.height(10.dp))
+                UnityNativeSlotBannerCard(
+                    gameId = admobConfig.unityGameId,
+                    placementId = unityNativePlacementId,
+                    testMode = admobConfig.unityTestMode,
+                    lang = lang,
+                    slotKey = "${queueKey}_$slotIndex",
+                    onLoadFailed = { unitySlotFailed = true }
                 )
             }
         }
@@ -631,10 +672,43 @@ private fun SingleBottomBannerItem(
     modifier: Modifier = Modifier
 ) {
     if (item.isAdMobBanner) {
-        AdMobBannerAdView(
-            adUnitId = item.admobUnitId,
-            modifier = modifier
-        )
+        var admobFailed by remember(item.id, item.admobUnitId) { mutableStateOf(false) }
+        if (!admobFailed) {
+            AdMobBannerAdView(
+                adUnitId = item.admobUnitId,
+                onLoadFailed = { admobFailed = true },
+                modifier = modifier
+            )
+        } else if (item.fallbackOnErrorEnabled &&
+            item.fallbackUnityGameId.isNotBlank() &&
+            item.fallbackUnityPlacementId.isNotBlank()
+        ) {
+            UnityBannerAdView(
+                gameId = item.fallbackUnityGameId,
+                placementId = item.fallbackUnityPlacementId,
+                testMode = item.fallbackUnityTestMode,
+                modifier = modifier
+            )
+        }
+        return
+    }
+
+    if (item.isUnityBanner) {
+        var unityFailed by remember(item.id, item.unityGameId, item.unityPlacementId) { mutableStateOf(false) }
+        if (!unityFailed) {
+            UnityBannerAdView(
+                gameId = item.unityGameId,
+                placementId = item.unityPlacementId,
+                testMode = item.unityTestMode,
+                onLoadFailed = { unityFailed = true },
+                modifier = modifier
+            )
+        } else if (item.fallbackOnErrorEnabled && item.fallbackAdmobUnitId.isNotBlank()) {
+            AdMobBannerAdView(
+                adUnitId = item.fallbackAdmobUnitId,
+                modifier = modifier
+            )
+        }
         return
     }
 

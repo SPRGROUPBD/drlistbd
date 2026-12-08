@@ -351,7 +351,7 @@ data class AdMobPlacementItem(
 data class UnityAdPlacementItem(
     val id: String,
     val label: String = "",
-    val adFormat: String = "REWARDED", // REWARDED
+    val adFormat: String = "REWARDED", // BANNER | NATIVE | INTERSTITIAL | REWARDED
     val placement: String = AdPlacements.DOCTOR_CLICK_REWARDED,
     val placementId: String = "",
     val status: String = AdStatuses.ACTIVE, // ACTIVE | INACTIVE
@@ -376,11 +376,21 @@ object RewardedNetworkPriorities {
     }
 }
 
+object AllNativePriorityModes {
+    const val SPECIFIC_FIRST = "SPECIFIC_FIRST"
+    const val ALL_NATIVE_FIRST = "ALL_NATIVE_FIRST"
+
+    fun normalize(raw: String): String = when (raw.trim().uppercase()) {
+        ALL_NATIVE_FIRST -> ALL_NATIVE_FIRST
+        else -> SPECIFIC_FIRST
+    }
+}
+
 /**
  * Dynamic Google AdMob & Unity Ads Configuration synced from Firebase RTDB (/advertising/admob).
  * Supports unlimited Admin-managed Placement IDs (Add, Edit, Activate/Deactivate, Delete)
- * for AdMob Banner, Native, Rewarded, and Unity Ads Rewarded (triggered on Doctor click before profile),
- * with automatic live sync to the Android app.
+ * for AdMob (Banner, Native, Rewarded) and Unity Ads (Banner, Native Slot, Interstitial, Rewarded),
+ * with per-format Network Waterfall & Automatic Fallback on Error.
  */
 data class AdMobRemoteConfig(
     val enabled: Boolean = true,
@@ -396,17 +406,27 @@ data class AdMobRemoteConfig(
     val nativeExplicitlyCleared: Boolean = false,
     val rewardedExplicitlyCleared: Boolean = false,
     val placements: List<AdMobPlacementItem> = emptyList(),
-    // Unity Ads Remote Configuration (Admin Panel Managed)
-    val unityEnabled: Boolean = false,
+    // Unity Ads Remote Configuration (Admin Panel Managed, Game ID default: 6228509)
+    val unityEnabled: Boolean = true,
     val unityTestMode: Boolean = true,
-    val unityGameId: String = "",
+    val unityGameId: String = DEFAULT_UNITY_GAME_ID,
+    val unityBannerEnabled: Boolean = true,
+    val unityNativeEnabled: Boolean = true,
+    val unityInterstitialEnabled: Boolean = true,
     val unityRewardedEnabled: Boolean = true,
+    val unityBannerPlacementId: String = DEFAULT_UNITY_BANNER_PLACEMENT,
+    val unityNativePlacementId: String = DEFAULT_UNITY_BANNER_PLACEMENT,
+    val unityInterstitialPlacementId: String = DEFAULT_UNITY_INTERSTITIAL_PLACEMENT,
     val unityRewardedPlacementId: String = DEFAULT_UNITY_REWARDED_PLACEMENT,
     val unityPlacementsManaged: Boolean = false,
     val unityPlacements: List<UnityAdPlacementItem> = emptyList(),
-    // Doctor Profile Click Rewarded Ad Flow
+    // Network Priority, All Native Lists Priority & Automatic Error Fallback
     val doctorClickRewardEnabled: Boolean = true,
+    val bannerNetworkPriority: String = RewardedNetworkPriorities.ADMOB_FIRST,
+    val nativeNetworkPriority: String = RewardedNetworkPriorities.ADMOB_FIRST,
     val rewardedNetworkPriority: String = RewardedNetworkPriorities.ADMOB_FIRST,
+    val allNativePriorityMode: String = AllNativePriorityModes.SPECIFIC_FIRST,
+    val fallbackOnErrorEnabled: Boolean = true,
     val rewardedCooldownSec: Int = 0,
     val updatedAt: Long = 0L
 ) {
@@ -415,6 +435,9 @@ data class AdMobRemoteConfig(
         const val DEFAULT_TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
         const val DEFAULT_TEST_NATIVE_ID = "ca-app-pub-3940256099942544/2247696110"
         const val DEFAULT_TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+        const val DEFAULT_UNITY_GAME_ID = "6228509"
+        const val DEFAULT_UNITY_BANNER_PLACEMENT = "Banner_Android"
+        const val DEFAULT_UNITY_INTERSTITIAL_PLACEMENT = "Interstitial_Android"
         const val DEFAULT_UNITY_REWARDED_PLACEMENT = "Rewarded_Android"
     }
 
@@ -445,8 +468,6 @@ data class AdMobRemoteConfig(
             .map { it.adUnitId.trim() }
             .filter { it.isNotBlank() }
             .distinct()
-        if (exactMatches.isNotEmpty()) return exactMatches
-
         val allListsMatches = activeNativePlacements
             .filter {
                 val normP = AdPlacements.normalize(it.placement)
@@ -455,7 +476,14 @@ data class AdMobRemoteConfig(
             .map { it.adUnitId.trim() }
             .filter { it.isNotBlank() }
             .distinct()
-        if (allListsMatches.isNotEmpty()) return allListsMatches
+
+        if (AllNativePriorityModes.normalize(allNativePriorityMode) == AllNativePriorityModes.ALL_NATIVE_FIRST) {
+            if (allListsMatches.isNotEmpty()) return allListsMatches
+            if (exactMatches.isNotEmpty()) return exactMatches
+        } else {
+            if (exactMatches.isNotEmpty()) return exactMatches
+            if (allListsMatches.isNotEmpty()) return allListsMatches
+        }
 
         if (allNativePlacements.isNotEmpty()) return emptyList()
         val legacy = nativeUnitId.trim()
@@ -481,6 +509,71 @@ data class AdMobRemoteConfig(
         return if (rewardedExplicitlyCleared) emptyList() else listOf(DEFAULT_TEST_REWARDED_ID)
     }
 
+    fun activeUnityBannerPlacementIds(): List<String> {
+        if (!unityEnabled || !unityBannerEnabled || unityGameId.isBlank()) return emptyList()
+        val allUnityBanner = unityPlacements.filter {
+            it.adFormat.equals("BANNER", ignoreCase = true)
+        }
+        val activeIds = allUnityBanner
+            .filter { it.isActive }
+            .map { it.placementId.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+        if (activeIds.isNotEmpty()) return activeIds
+        if (allUnityBanner.isNotEmpty() || unityPlacementsManaged) return emptyList()
+        val fallback = unityBannerPlacementId.trim()
+        return if (fallback.isNotBlank()) listOf(fallback) else emptyList()
+    }
+
+    fun activeUnityNativePlacementIdsFor(placementTarget: String): List<String> {
+        if (!unityEnabled || !unityNativeEnabled || unityGameId.isBlank()) return emptyList()
+        val normTarget = AdPlacements.normalize(placementTarget)
+        val allUnityNative = unityPlacements.filter {
+            it.adFormat.equals("NATIVE", ignoreCase = true)
+        }
+        val activeNative = allUnityNative.filter { it.isActive }
+        val exactMatches = activeNative
+            .filter { AdPlacements.normalize(it.placement) == normTarget }
+            .map { it.placementId.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+        val allListsMatches = activeNative
+            .filter {
+                val normP = AdPlacements.normalize(it.placement)
+                normP == AdPlacements.ALL_NATIVE_LISTS || it.placement.isBlank()
+            }
+            .map { it.placementId.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+
+        if (AllNativePriorityModes.normalize(allNativePriorityMode) == AllNativePriorityModes.ALL_NATIVE_FIRST) {
+            if (allListsMatches.isNotEmpty()) return allListsMatches
+            if (exactMatches.isNotEmpty()) return exactMatches
+        } else {
+            if (exactMatches.isNotEmpty()) return exactMatches
+            if (allListsMatches.isNotEmpty()) return allListsMatches
+        }
+        if (allUnityNative.isNotEmpty() || unityPlacementsManaged) return emptyList()
+        val fallback = unityNativePlacementId.trim()
+        return if (fallback.isNotBlank()) listOf(fallback) else emptyList()
+    }
+
+    fun activeUnityInterstitialPlacementIds(): List<String> {
+        if (!unityEnabled || !unityInterstitialEnabled || unityGameId.isBlank()) return emptyList()
+        val allUnityInterstitial = unityPlacements.filter {
+            it.adFormat.equals("INTERSTITIAL", ignoreCase = true)
+        }
+        val activeIds = allUnityInterstitial
+            .filter { it.isActive }
+            .map { it.placementId.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+        if (activeIds.isNotEmpty()) return activeIds
+        if (allUnityInterstitial.isNotEmpty() || unityPlacementsManaged) return emptyList()
+        val fallback = unityInterstitialPlacementId.trim()
+        return if (fallback.isNotBlank()) listOf(fallback) else emptyList()
+    }
+
     fun activeUnityRewardedPlacementIds(): List<String> {
         if (!unityEnabled || !unityRewardedEnabled || unityGameId.isBlank()) return emptyList()
         val allUnityRewarded = unityPlacements.filter {
@@ -503,6 +596,12 @@ data class AdMobRemoteConfig(
         return ids[Math.floorMod(slotIndex.coerceAtLeast(0), ids.size)]
     }
 
+    fun unityNativePlacementIdForSlot(placementTarget: String, slotIndex: Int): String? {
+        val ids = activeUnityNativePlacementIdsFor(placementTarget)
+        if (ids.isEmpty()) return null
+        return ids[Math.floorMod(slotIndex.coerceAtLeast(0), ids.size)]
+    }
+
     val effectiveBannerUnitId: String
         get() = activeBannerUnitIds().firstOrNull().orEmpty()
 
@@ -512,20 +611,28 @@ data class AdMobRemoteConfig(
     val effectiveRewardedUnitId: String
         get() = activeRewardedUnitIds().firstOrNull().orEmpty()
 
+    val effectiveUnityBannerPlacementId: String
+        get() = activeUnityBannerPlacementIds().firstOrNull().orEmpty()
+
+    val effectiveUnityInterstitialPlacementId: String
+        get() = activeUnityInterstitialPlacementIds().firstOrNull().orEmpty()
+
     val effectiveUnityRewardedPlacementId: String
         get() = activeUnityRewardedPlacementIds().firstOrNull().orEmpty()
 
     val isBannerActive: Boolean
-        get() = activeBannerUnitIds().isNotEmpty()
+        get() = activeBannerUnitIds().isNotEmpty() || activeUnityBannerPlacementIds().isNotEmpty()
 
     val isNativeActive: Boolean
-        get() = activeNativeUnitIdsFor(AdPlacements.ALL_NATIVE_LISTS).isNotEmpty()
+        get() = activeNativeUnitIdsFor(AdPlacements.ALL_NATIVE_LISTS).isNotEmpty() ||
+            activeUnityNativePlacementIdsFor(AdPlacements.ALL_NATIVE_LISTS).isNotEmpty()
 
     val isDoctorClickRewardActive: Boolean
         get() {
             if (!doctorClickRewardEnabled) return false
             val hasAdMob = activeRewardedUnitIds().isNotEmpty()
-            val hasUnity = activeUnityRewardedPlacementIds().isNotEmpty()
+            val hasUnity = activeUnityRewardedPlacementIds().isNotEmpty() ||
+                activeUnityInterstitialPlacementIds().isNotEmpty()
             return when (RewardedNetworkPriorities.normalize(rewardedNetworkPriority)) {
                 RewardedNetworkPriorities.ADMOB_ONLY -> hasAdMob
                 RewardedNetworkPriorities.UNITY_ONLY -> hasUnity
@@ -536,7 +643,8 @@ data class AdMobRemoteConfig(
 
 /**
  * Unified display item for the 10-second rotating Bottom Banner slot.
- * Supports Admin Promotional Bottom Banners, Advertiser Bottom Banner campaigns, and Google AdMob Banner Ads.
+ * Supports Admin Promotional Bottom Banners, Advertiser Bottom Banner campaigns,
+ * Google AdMob Banner Ads, and Unity Ads Banner Ads with automatic fallback.
  */
 data class BottomBannerDisplayItem(
     val id: String,
@@ -547,6 +655,15 @@ data class BottomBannerDisplayItem(
     val isAdminPromo: Boolean = false,
     val isAdMobBanner: Boolean = false,
     val admobUnitId: String = "",
+    val isUnityBanner: Boolean = false,
+    val unityGameId: String = "",
+    val unityPlacementId: String = "",
+    val unityTestMode: Boolean = true,
+    val fallbackAdmobUnitId: String = "",
+    val fallbackUnityGameId: String = "",
+    val fallbackUnityPlacementId: String = "",
+    val fallbackUnityTestMode: Boolean = true,
+    val fallbackOnErrorEnabled: Boolean = true,
     val sourceCampaign: AdCampaignItem? = null
 )
 

@@ -1208,13 +1208,19 @@ object AdvertisingRemoteService {
             while (keys.hasNext()) {
                 val id = keys.next()
                 val p = unityPlacementsObj.optJSONObject(id) ?: continue
-                val rawPlacement = p.optString("placement", AdPlacements.DOCTOR_CLICK_REWARDED).trim()
+                val uFmtRaw = p.optString("adFormat", "REWARDED").trim().uppercase().ifBlank { "REWARDED" }
+                val uDefaultPl = when (uFmtRaw) {
+                    "BANNER" -> AdPlacements.BOTTOM_ALL_SCREENS
+                    "NATIVE" -> AdPlacements.ALL_NATIVE_LISTS
+                    else -> AdPlacements.DOCTOR_CLICK_REWARDED
+                }
+                val rawPlacement = p.optString("placement", uDefaultPl).trim()
                 unityPlacementsList.add(
                     UnityAdPlacementItem(
                         id = id,
                         label = p.optString("label", "").trim(),
-                        adFormat = p.optString("adFormat", "REWARDED").trim().uppercase().ifBlank { "REWARDED" },
-                        placement = if (rawPlacement.isBlank()) AdPlacements.DOCTOR_CLICK_REWARDED else AdPlacements.normalize(rawPlacement),
+                        adFormat = uFmtRaw,
+                        placement = if (rawPlacement.isBlank()) uDefaultPl else AdPlacements.normalize(rawPlacement),
                         placementId = p.optString("placementId", "").trim(),
                         status = p.optString("status", AdStatuses.ACTIVE).trim().uppercase(),
                         createdAt = p.optLong("createdAt", 0L),
@@ -1227,6 +1233,10 @@ object AdvertisingRemoteService {
             compareBy<UnityAdPlacementItem> { it.createdAt }.thenBy { it.id }
         )
         val unityPlacementsManaged = obj.optBoolean("unityPlacementsManaged", false) || obj.has("unityPlacements")
+
+        val unityGameId = obj.optString("unityGameId", AdMobRemoteConfig.DEFAULT_UNITY_GAME_ID)
+            .trim()
+            .let { if (obj.has("unityGameId")) it else AdMobRemoteConfig.DEFAULT_UNITY_GAME_ID }
 
         return AdMobRemoteConfig(
             enabled = obj.optBoolean("enabled", true),
@@ -1242,19 +1252,41 @@ object AdvertisingRemoteService {
             nativeExplicitlyCleared = obj.optBoolean("nativeExplicitlyCleared", false),
             rewardedExplicitlyCleared = obj.optBoolean("rewardedExplicitlyCleared", false),
             placements = sortedPlacements,
-            unityEnabled = obj.optBoolean("unityEnabled", false),
+            unityEnabled = obj.optBoolean("unityEnabled", true),
             unityTestMode = obj.optBoolean("unityTestMode", true),
-            unityGameId = obj.optString("unityGameId", "").trim(),
+            unityGameId = unityGameId,
+            unityBannerEnabled = obj.optBoolean("unityBannerEnabled", true),
+            unityNativeEnabled = obj.optBoolean("unityNativeEnabled", true),
+            unityInterstitialEnabled = obj.optBoolean("unityInterstitialEnabled", true),
             unityRewardedEnabled = obj.optBoolean("unityRewardedEnabled", true),
+            unityBannerPlacementId = obj.optString("unityBannerPlacementId", AdMobRemoteConfig.DEFAULT_UNITY_BANNER_PLACEMENT)
+                .trim()
+                .ifBlank { AdMobRemoteConfig.DEFAULT_UNITY_BANNER_PLACEMENT },
+            unityNativePlacementId = obj.optString("unityNativePlacementId", AdMobRemoteConfig.DEFAULT_UNITY_BANNER_PLACEMENT)
+                .trim()
+                .ifBlank { AdMobRemoteConfig.DEFAULT_UNITY_BANNER_PLACEMENT },
+            unityInterstitialPlacementId = obj.optString("unityInterstitialPlacementId", AdMobRemoteConfig.DEFAULT_UNITY_INTERSTITIAL_PLACEMENT)
+                .trim()
+                .ifBlank { AdMobRemoteConfig.DEFAULT_UNITY_INTERSTITIAL_PLACEMENT },
             unityRewardedPlacementId = obj.optString("unityRewardedPlacementId", AdMobRemoteConfig.DEFAULT_UNITY_REWARDED_PLACEMENT)
                 .trim()
                 .ifBlank { AdMobRemoteConfig.DEFAULT_UNITY_REWARDED_PLACEMENT },
             unityPlacementsManaged = unityPlacementsManaged,
             unityPlacements = sortedUnityPlacements,
             doctorClickRewardEnabled = obj.optBoolean("doctorClickRewardEnabled", true),
+            bannerNetworkPriority = RewardedNetworkPriorities.normalize(
+                obj.optString("bannerNetworkPriority", RewardedNetworkPriorities.ADMOB_FIRST)
+            ),
+            nativeNetworkPriority = RewardedNetworkPriorities.normalize(
+                obj.optString("nativeNetworkPriority", RewardedNetworkPriorities.ADMOB_FIRST)
+            ),
             rewardedNetworkPriority = RewardedNetworkPriorities.normalize(
                 obj.optString("rewardedNetworkPriority", RewardedNetworkPriorities.ADMOB_FIRST)
             ),
+            allNativePriorityMode = AllNativePriorityModes.normalize(
+                obj.optString("allNativePriorityMode", AllNativePriorityModes.SPECIFIC_FIRST)
+            ),
+            fallbackOnErrorEnabled = obj.optBoolean("fallbackOnErrorEnabled", true),
             rewardedCooldownSec = obj.optInt("rewardedCooldownSec", 0).coerceIn(0, 86400),
             updatedAt = obj.optLong("updatedAt", 0L)
         )

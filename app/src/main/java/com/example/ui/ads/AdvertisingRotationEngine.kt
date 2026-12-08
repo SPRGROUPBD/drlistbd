@@ -186,15 +186,104 @@ object AdvertisingRotationEngine {
                 )
             }
 
-        admobConfig.activeBannerUnitIds().forEachIndexed { idx, unitId ->
-            result.add(
-                BottomBannerDisplayItem(
-                    id = "admob_banner_${idx}_$unitId",
-                    title = "AdMob Banner",
-                    isAdMobBanner = true,
-                    admobUnitId = unitId
-                )
-            )
+        val admobBanners = admobConfig.activeBannerUnitIds()
+        val unityBanners = admobConfig.activeUnityBannerPlacementIds()
+        val bannerPriority = RewardedNetworkPriorities.normalize(admobConfig.bannerNetworkPriority)
+        val allowFallback = admobConfig.fallbackOnErrorEnabled
+
+        when (bannerPriority) {
+            RewardedNetworkPriorities.UNITY_ONLY -> {
+                unityBanners.forEachIndexed { idx, placementId ->
+                    result.add(
+                        BottomBannerDisplayItem(
+                            id = "unity_banner_${idx}_$placementId",
+                            title = "Unity Banner",
+                            isUnityBanner = true,
+                            unityGameId = admobConfig.unityGameId,
+                            unityPlacementId = placementId,
+                            unityTestMode = admobConfig.unityTestMode,
+                            fallbackOnErrorEnabled = false
+                        )
+                    )
+                }
+            }
+            RewardedNetworkPriorities.ADMOB_ONLY -> {
+                admobBanners.forEachIndexed { idx, unitId ->
+                    result.add(
+                        BottomBannerDisplayItem(
+                            id = "admob_banner_${idx}_$unitId",
+                            title = "AdMob Banner",
+                            isAdMobBanner = true,
+                            admobUnitId = unitId,
+                            fallbackOnErrorEnabled = false
+                        )
+                    )
+                }
+            }
+            RewardedNetworkPriorities.UNITY_FIRST -> {
+                if (unityBanners.isNotEmpty()) {
+                    val fallbackAdMob = if (allowFallback) admobBanners.firstOrNull().orEmpty() else ""
+                    unityBanners.forEachIndexed { idx, placementId ->
+                        result.add(
+                            BottomBannerDisplayItem(
+                                id = "unity_banner_${idx}_$placementId",
+                                title = "Unity Banner",
+                                isUnityBanner = true,
+                                unityGameId = admobConfig.unityGameId,
+                                unityPlacementId = placementId,
+                                unityTestMode = admobConfig.unityTestMode,
+                                fallbackAdmobUnitId = fallbackAdMob,
+                                fallbackOnErrorEnabled = allowFallback
+                            )
+                        )
+                    }
+                } else {
+                    admobBanners.forEachIndexed { idx, unitId ->
+                        result.add(
+                            BottomBannerDisplayItem(
+                                id = "admob_banner_${idx}_$unitId",
+                                title = "AdMob Banner",
+                                isAdMobBanner = true,
+                                admobUnitId = unitId,
+                                fallbackOnErrorEnabled = false
+                            )
+                        )
+                    }
+                }
+            }
+            else -> { // ADMOB_FIRST
+                if (admobBanners.isNotEmpty()) {
+                    val fallbackUnity = if (allowFallback) unityBanners.firstOrNull().orEmpty() else ""
+                    admobBanners.forEachIndexed { idx, unitId ->
+                        result.add(
+                            BottomBannerDisplayItem(
+                                id = "admob_banner_${idx}_$unitId",
+                                title = "AdMob Banner",
+                                isAdMobBanner = true,
+                                admobUnitId = unitId,
+                                fallbackUnityGameId = if (fallbackUnity.isNotBlank()) admobConfig.unityGameId else "",
+                                fallbackUnityPlacementId = fallbackUnity,
+                                fallbackUnityTestMode = admobConfig.unityTestMode,
+                                fallbackOnErrorEnabled = allowFallback
+                            )
+                        )
+                    }
+                } else {
+                    unityBanners.forEachIndexed { idx, placementId ->
+                        result.add(
+                            BottomBannerDisplayItem(
+                                id = "unity_banner_${idx}_$placementId",
+                                title = "Unity Banner",
+                                isUnityBanner = true,
+                                unityGameId = admobConfig.unityGameId,
+                                unityPlacementId = placementId,
+                                unityTestMode = admobConfig.unityTestMode,
+                                fallbackOnErrorEnabled = false
+                            )
+                        )
+                    }
+                }
+            }
         }
 
         return result

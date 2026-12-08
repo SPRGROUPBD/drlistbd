@@ -6,6 +6,8 @@ import com.example.data.local.HospitalEntity
 import com.example.data.local.SpecialtyEntity
 import com.example.data.model.DoctorFullProfile
 import com.example.ui.ads.AdCampaignItem
+import com.example.ui.ads.AdMobPlacementItem
+import com.example.ui.ads.AdMobRemoteConfig
 import com.example.ui.ads.AdPackageItem
 import com.example.ui.ads.AdPackageTypes
 import com.example.ui.ads.AdPlacements
@@ -14,9 +16,12 @@ import com.example.ui.ads.AdminCustomSliderItem
 import com.example.ui.ads.AdvertiserHomeSliderItem
 import com.example.ui.ads.AdvertisingRotationEngine
 import com.example.ui.ads.AdvertisingValidators
+import com.example.ui.ads.AllNativePriorityModes
 import com.example.ui.ads.HomeSliderSettings
 import com.example.ui.ads.PlacementGlobalSettings
+import com.example.ui.ads.RewardedNetworkPriorities
 import com.example.ui.ads.SliderRecordTypes
+import com.example.ui.ads.UnityAdPlacementItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -241,8 +246,16 @@ class CompleteAdSystemTest {
             baseOffset = 0L,
             nowMs = nowMs
         )
-        // Expected: cs_1, cs_2, adv_slide_s_adv1, adv_slide_s_adv2 (invalid & paused excluded)
-        assertEquals(listOf("custom_slide_cs_1", "custom_slide_cs_2", "adv_slide_s_adv1", "adv_slide_s_adv2"), slidesBefore.map { it.slideId })
+        // Expected: cs_1, cs_2, adv_slide_s_adv1_doctor_doc_1_0, adv_slide_s_adv2_hospital_hosp_1_0 (invalid & paused excluded)
+        assertEquals(
+            listOf(
+                "custom_slide_cs_1",
+                "custom_slide_cs_2",
+                "adv_slide_s_adv1_doctor_doc_1_0",
+                "adv_slide_s_adv2_hospital_hosp_1_0"
+            ),
+            slidesBefore.map { it.slideId }
+        )
 
         val slidesAfterRotated = AdvertisingRotationEngine.buildHomeSliderSlides(
             campaigns = listOf(advDoc, advHosp, advInvalid),
@@ -257,7 +270,15 @@ class CompleteAdSystemTest {
             nowMs = nowMs
         )
         // Advertiser slides rotated by 1, then custom slides AFTER
-        assertEquals(listOf("adv_slide_s_adv2", "adv_slide_s_adv1", "custom_slide_cs_1", "custom_slide_cs_2"), slidesAfterRotated.map { it.slideId })
+        assertEquals(
+            listOf(
+                "adv_slide_s_adv2_hospital_hosp_1_0",
+                "adv_slide_s_adv1_doctor_doc_1_0",
+                "custom_slide_cs_1",
+                "custom_slide_cs_2"
+            ),
+            slidesAfterRotated.map { it.slideId }
+        )
     }
 
     @Test
@@ -331,5 +352,55 @@ class CompleteAdSystemTest {
         assertEquals("pop_2", AdvertisingRotationEngine.selectNextAppOpenPopup(list, nowMs)?.first?.id)
         assertEquals("pop_3", AdvertisingRotationEngine.selectNextAppOpenPopup(list, nowMs)?.first?.id)
         assertEquals("pop_1", AdvertisingRotationEngine.selectNextAppOpenPopup(list, nowMs)?.first?.id)
+    }
+
+    @Test
+    fun `unity 6228509 placements, all native priority, and banner waterfall fallback resolve accurately`() {
+        val cfg = AdMobRemoteConfig(
+            enabled = true,
+            testMode = false,
+            unityEnabled = true,
+            unityGameId = "6228509",
+            bannerNetworkPriority = RewardedNetworkPriorities.UNITY_FIRST,
+            nativeNetworkPriority = RewardedNetworkPriorities.ADMOB_FIRST,
+            allNativePriorityMode = AllNativePriorityModes.SPECIFIC_FIRST,
+            fallbackOnErrorEnabled = true,
+            placements = listOf(
+                AdMobPlacementItem("b1", "Bottom", "BANNER", AdPlacements.BOTTOM_ALL_SCREENS, "ca-app-pub-1111111111/2222222222", AdStatuses.ACTIVE),
+                AdMobPlacementItem("n_all", "All Lists", "NATIVE", AdPlacements.ALL_NATIVE_LISTS, "ca-app-pub-1111111111/3333333333", AdStatuses.ACTIVE),
+                AdMobPlacementItem("n_doc", "Doctor Specific", "NATIVE", AdPlacements.DOCTOR_LIST, "ca-app-pub-1111111111/4444444444", AdStatuses.ACTIVE)
+            ),
+            unityPlacements = listOf(
+                UnityAdPlacementItem("ub", "Unity Banner", "BANNER", AdPlacements.BOTTOM_ALL_SCREENS, "Banner_Android", AdStatuses.ACTIVE),
+                UnityAdPlacementItem("ui", "Unity Interstitial", "INTERSTITIAL", AdPlacements.DOCTOR_CLICK_REWARDED, "Interstitial_Android", AdStatuses.ACTIVE),
+                UnityAdPlacementItem("ur", "Unity Rewarded", "REWARDED", AdPlacements.DOCTOR_CLICK_REWARDED, "Rewarded_Android", AdStatuses.ACTIVE)
+            )
+        )
+
+        assertEquals("6228509", cfg.unityGameId)
+        assertEquals(listOf("Banner_Android"), cfg.activeUnityBannerPlacementIds())
+        assertEquals(listOf("Interstitial_Android"), cfg.activeUnityInterstitialPlacementIds())
+        assertEquals(listOf("Rewarded_Android"), cfg.activeUnityRewardedPlacementIds())
+
+        // SPECIFIC_FIRST prioritizes exact DOCTOR_LIST over ALL_NATIVE_LISTS, whereas HOSPITAL_LIST falls back to ALL_NATIVE_LISTS
+        assertEquals(listOf("ca-app-pub-1111111111/4444444444"), cfg.activeNativeUnitIdsFor(AdPlacements.DOCTOR_LIST))
+        assertEquals(listOf("ca-app-pub-1111111111/3333333333"), cfg.activeNativeUnitIdsFor(AdPlacements.HOSPITAL_LIST))
+
+        // ALL_NATIVE_FIRST prioritizes ALL_NATIVE_LISTS even when DOCTOR_LIST is configured
+        val masterPriorityCfg = cfg.copy(allNativePriorityMode = AllNativePriorityModes.ALL_NATIVE_FIRST)
+        assertEquals(listOf("ca-app-pub-1111111111/3333333333"), masterPriorityCfg.activeNativeUnitIdsFor(AdPlacements.DOCTOR_LIST))
+
+        // Bottom banner selects Unity Banner first with AdMob fallback attached
+        val banners = AdvertisingRotationEngine.selectActiveBottomBanners(
+            adminBanners = emptyList(),
+            campaigns = emptyList(),
+            admobConfig = cfg,
+            nowMs = nowMs
+        )
+        assertEquals(1, banners.size)
+        assertTrue(banners.first().isUnityBanner)
+        assertEquals("6228509", banners.first().unityGameId)
+        assertEquals("Banner_Android", banners.first().unityPlacementId)
+        assertEquals("ca-app-pub-1111111111/2222222222", banners.first().fallbackAdmobUnitId)
     }
 }

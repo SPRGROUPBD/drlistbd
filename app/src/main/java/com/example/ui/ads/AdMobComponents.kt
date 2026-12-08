@@ -1,6 +1,8 @@
 package com.example.ui.ads
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -57,6 +59,11 @@ import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.unity3d.ads.IUnityAdsInitializationListener
+import com.unity3d.ads.UnityAds
+import com.unity3d.services.banners.BannerErrorInfo
+import com.unity3d.services.banners.BannerView
+import com.unity3d.services.banners.UnityBannerSize
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -161,6 +168,106 @@ object AdMobInitializer {
     }
 }
 
+object UnityAdsInitializer {
+    private const val TAG = "UnityAdsInitializer"
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val lock = Any()
+
+    @Volatile
+    private var initializedGameId: String = ""
+    @Volatile
+    private var initializedTestMode: Boolean = true
+    @Volatile
+    private var initInProgress: Boolean = false
+    private val waiters = mutableListOf<(Boolean) -> Unit>()
+
+    private fun postToMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runCatching { block() }
+        } else {
+            mainHandler.post { runCatching { block() } }
+        }
+    }
+
+    fun ensureInitialized(
+        context: Context,
+        gameId: String,
+        testMode: Boolean,
+        onResult: (Boolean) -> Unit
+    ) {
+        val cleanGameId = gameId.trim()
+        if (cleanGameId.isBlank()) {
+            postToMain { onResult(false) }
+            return
+        }
+
+        var shouldStartInit = false
+        synchronized(lock) {
+            if (UnityAds.isInitialized && initializedGameId == cleanGameId && initializedTestMode == testMode) {
+                postToMain { onResult(true) }
+                return
+            }
+            waiters.add(onResult)
+            if (!initInProgress) {
+                initInProgress = true
+                shouldStartInit = true
+            }
+        }
+
+        if (!shouldStartInit) return
+
+        postToMain {
+            runCatching {
+                UnityAds.initialize(
+                    context.applicationContext,
+                    cleanGameId,
+                    testMode,
+                    object : IUnityAdsInitializationListener {
+                        override fun onInitializationComplete() {
+                            Log.d(TAG, "Unity Ads initialized (gameId=$cleanGameId, testMode=$testMode)")
+                            val cbs = synchronized(lock) {
+                                initializedGameId = cleanGameId
+                                initializedTestMode = testMode
+                                initInProgress = false
+                                waiters.toList().also { waiters.clear() }
+                            }
+                            postToMain { cbs.forEach { cb -> runCatching { cb(true) } } }
+                        }
+
+                        override fun onInitializationFailed(
+                            error: UnityAds.UnityAdsInitializationError?,
+                            message: String?
+                        ) {
+                            Log.w(TAG, "Unity Ads init failed: $error - $message")
+                            val cbs = synchronized(lock) {
+                                initInProgress = false
+                                waiters.toList().also { waiters.clear() }
+                            }
+                            postToMain { cbs.forEach { cb -> runCatching { cb(false) } } }
+                        }
+                    }
+                )
+            }.onFailure { err ->
+                Log.w(TAG, "Unity Ads initialize exception: ${err.message}")
+                val cbs = synchronized(lock) {
+                    initInProgress = false
+                    waiters.toList().also { waiters.clear() }
+                }
+                postToMain { cbs.forEach { cb -> runCatching { cb(false) } } }
+            }
+        }
+    }
+}
+
+private fun findHostActivity(context: Context): Activity? {
+    var cur: Context? = context
+    while (cur is ContextWrapper) {
+        if (cur is Activity) return cur
+        cur = cur.baseContext
+    }
+    return null
+}
+
 /**
  * Lightweight LRU cache for loaded AdMob NativeAds so scrolling inside a LazyColumn
  * preserves already-loaded native ads without blank flicker or repeated network fetches.
@@ -203,10 +310,14 @@ private object AdMobNativeAdCache {
 @Composable
 fun AdMobBannerAdView(
     adUnitId: String,
+    onLoadFailed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val requestedId = adUnitId.trim()
-    if (requestedId.isBlank()) return
+    if (requestedId.isBlank()) {
+        LaunchedEffect(Unit) { onLoadFailed() }
+        return
+    }
 
     var activeUnitId by remember(requestedId) { mutableStateOf(requestedId) }
 
@@ -237,6 +348,7 @@ fun AdMobBannerAdView(
                             activeUnitId = AdMobRemoteConfig.DEFAULT_TEST_BANNER_ID
                         } else {
                             loadFailed = true
+                            onLoadFailed()
                         }
                     }
                 }
@@ -249,6 +361,7 @@ fun AdMobBannerAdView(
                     .onFailure { err ->
                         Log.w("AdMobBanner", "Banner loadAd exception ($activeUnitId): ${err.message}")
                         loadFailed = true
+                        onLoadFailed()
                     }
             }
         }
@@ -279,6 +392,257 @@ fun AdMobBannerAdView(
                         .fillMaxWidth()
                         .height(52.dp)
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Lifecycle-safe Unity Ads Banner View (e.g. Banner_Android, Game ID 6228509).
+ * Collapses cleanly to 0dp and invokes [onLoadFailed] if Unity Banner cannot load.
+ */
+@Composable
+fun UnityBannerAdView(
+    gameId: String,
+    placementId: String,
+    testMode: Boolean,
+    widthDp: Int = 320,
+    heightDp: Int = 50,
+    onLoadFailed: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val cleanGameId = gameId.trim()
+    val cleanPlacementId = placementId.trim()
+    val context = LocalContext.current
+    val activity = remember(context) { findHostActivity(context) }
+
+    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null) {
+        LaunchedEffect(cleanGameId, cleanPlacementId) { onLoadFailed() }
+        return
+    }
+
+    key(cleanGameId, cleanPlacementId, testMode, widthDp, heightDp) {
+        val isDark = LocalIsDarkTheme.current
+        var loadFailed by remember(cleanGameId, cleanPlacementId, testMode) { mutableStateOf(false) }
+
+        val bannerView = remember(activity, cleanPlacementId, widthDp, heightDp) {
+            runCatching {
+                BannerView(activity, cleanPlacementId, UnityBannerSize(widthDp, heightDp)).apply {
+                    layoutParams = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.CENTER
+                    )
+                    listener = object : BannerView.IListener {
+                        override fun onBannerLoaded(bannerAdView: BannerView?) {
+                            loadFailed = false
+                        }
+
+                        override fun onBannerShown(bannerAdView: BannerView?) = Unit
+
+                        override fun onBannerClick(bannerAdView: BannerView?) = Unit
+
+                        override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: BannerErrorInfo?) {
+                            Log.w("UnityBanner", "Unity Banner failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            loadFailed = true
+                            onLoadFailed()
+                        }
+
+                        override fun onBannerLeftApplication(bannerAdView: BannerView?) = Unit
+                    }
+                }
+            }.getOrNull()
+        }
+
+        if (bannerView == null) {
+            LaunchedEffect(Unit) {
+                loadFailed = true
+                onLoadFailed()
+            }
+        } else {
+            LaunchedEffect(cleanGameId, cleanPlacementId, testMode, bannerView) {
+                UnityAdsInitializer.ensureInitialized(context, cleanGameId, testMode) { ready ->
+                    if (!ready) {
+                        loadFailed = true
+                        onLoadFailed()
+                    } else {
+                        runCatching { bannerView.load() }.onFailure { err ->
+                            Log.w("UnityBanner", "Unity Banner load exception ($cleanPlacementId): ${err.message}")
+                            loadFailed = true
+                            onLoadFailed()
+                        }
+                    }
+                }
+            }
+
+            DisposableEffect(bannerView) {
+                onDispose {
+                    runCatching { bannerView.destroy() }
+                }
+            }
+
+            if (!loadFailed) {
+                Box(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .background(if (isDark) Color(0xFF0A121C) else LightSurfaceWhite)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                        .testTag("unity_banner_ad"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AndroidView(
+                        factory = { ctx ->
+                            FrameLayout(ctx).apply {
+                                (bannerView.parent as? ViewGroup)?.removeView(bannerView)
+                                addView(bannerView)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height((heightDp + 2).dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 300x100 In-List Unity Banner Slot Card styled to match the app's Material 3 Native Ad card,
+ * supporting Admin-configured Unity NATIVE placements or fallback from AdMob Native.
+ */
+@Composable
+fun UnityNativeSlotBannerCard(
+    gameId: String,
+    placementId: String,
+    testMode: Boolean,
+    lang: AppLang,
+    slotKey: String = "unity_native",
+    onLoadFailed: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val cleanGameId = gameId.trim()
+    val cleanPlacementId = placementId.trim()
+    val context = LocalContext.current
+    val activity = remember(context) { findHostActivity(context) }
+
+    if (cleanGameId.isBlank() || cleanPlacementId.isBlank() || activity == null) {
+        LaunchedEffect(cleanGameId, cleanPlacementId) { onLoadFailed() }
+        return
+    }
+
+    key(cleanGameId, cleanPlacementId, testMode, slotKey) {
+        var loadFailed by remember(cleanGameId, cleanPlacementId, testMode, slotKey) { mutableStateOf(false) }
+        var isLoaded by remember(cleanGameId, cleanPlacementId, testMode, slotKey) { mutableStateOf(false) }
+
+        val bannerView = remember(activity, cleanPlacementId, slotKey) {
+            runCatching {
+                BannerView(activity, cleanPlacementId, UnityBannerSize(300, 100)).apply {
+                    layoutParams = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.CENTER
+                    )
+                    listener = object : BannerView.IListener {
+                        override fun onBannerLoaded(bannerAdView: BannerView?) {
+                            loadFailed = false
+                            isLoaded = true
+                        }
+
+                        override fun onBannerShown(bannerAdView: BannerView?) = Unit
+
+                        override fun onBannerClick(bannerAdView: BannerView?) = Unit
+
+                        override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: BannerErrorInfo?) {
+                            Log.w("UnityNativeSlot", "Unity Native Slot failed ($cleanPlacementId): ${errorInfo?.errorCode} ${errorInfo?.errorMessage}")
+                            loadFailed = true
+                            onLoadFailed()
+                        }
+
+                        override fun onBannerLeftApplication(bannerAdView: BannerView?) = Unit
+                    }
+                }
+            }.getOrNull()
+        }
+
+        if (bannerView == null) {
+            LaunchedEffect(Unit) {
+                loadFailed = true
+                onLoadFailed()
+            }
+        } else {
+            LaunchedEffect(cleanGameId, cleanPlacementId, testMode, bannerView) {
+                UnityAdsInitializer.ensureInitialized(context, cleanGameId, testMode) { ready ->
+                    if (!ready) {
+                        loadFailed = true
+                        onLoadFailed()
+                    } else {
+                        runCatching { bannerView.load() }.onFailure { err ->
+                            Log.w("UnityNativeSlot", "Unity Native Slot load exception ($cleanPlacementId): ${err.message}")
+                            loadFailed = true
+                            onLoadFailed()
+                        }
+                    }
+                }
+            }
+
+            DisposableEffect(bannerView) {
+                onDispose {
+                    runCatching { bannerView.destroy() }
+                }
+            }
+
+            if (!loadFailed) {
+                Box(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .testTag("unity_native_slot_$slotKey"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = SurfaceWhite,
+                        border = BorderStroke(1.dp, OutlineSoft),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 360.dp)
+                            .height(104.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            AndroidView(
+                                factory = { ctx ->
+                                    FrameLayout(ctx).apply {
+                                        (bannerView.parent as? ViewGroup)?.removeView(bannerView)
+                                        addView(bannerView)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            if (!isLoaded) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MedicalTeal
+                                    )
+                                    Text(
+                                        text = tr(lang, "বিজ্ঞাপন লোড হচ্ছে...", "Loading Sponsored Ad..."),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = TextSecondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
