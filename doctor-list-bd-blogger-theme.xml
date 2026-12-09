@@ -8,7 +8,11 @@
   <meta content='বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের তথ্য ডিরেক্টরি — Doctor List BD.' name='description'/>
   <meta content='Doctor List BD, বাংলাদেশের ডাক্তার তালিকা, বিশেষজ্ঞ ডাক্তার, ডাক্তার চেম্বার, হাসপাতাল তালিকা, ডায়াগনস্টিক সেন্টার, Bangladesh doctor directory, specialist doctor BD, hospital list Bangladesh' name='keywords'/>
   <meta content='Doctor List BD' name='author'/>
-  <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' name='robots'/>
+  <b:if cond='data:view.isError or data:view.isSearch or data:view.isArchive'>
+    <meta content='noindex, nofollow' id='robotsMeta' name='robots'/>
+  <b:else/>
+    <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' id='robotsMeta' name='robots'/>
+  </b:if>
   <meta content='#0b5ed7' name='theme-color'/>
   <meta content='BD' name='geo.region'/>
   <meta content='Bangladesh' name='geo.placename'/>
@@ -39,12 +43,10 @@
   <link href='https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap' rel='stylesheet'/>
 
   <!-- GOOGLE ADSENSE AUTO ADS (Publisher ID: pub-8449625332933560) -->
-  <b:if cond='!data:view.isError'>
+  <!-- Zero ads on Error (404), Search, or Archive views per AdSense Publisher Content Policy -->
+  <b:if cond='!data:view.isError and !data:view.isSearch and !data:view.isArchive'>
     <meta content='ca-pub-8449625332933560' name='google-adsense-account'/>
     <script async='async' crossorigin='anonymous' src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8449625332933560'></script>
-  </b:if>
-  <b:if cond='data:view.isError'>
-    <meta content='noindex, nofollow' name='robots'/>
   </b:if>
 
   <!-- Initial + Dynamic Schema.org Structured Data (SEO) -->
@@ -760,7 +762,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
   <!-- DESKTOP 3-COLUMN SHELL: LEFT ASIDE AD | MAIN CONTENT | RIGHT ASIDE AD -->
   <div class="page-shell" id="pageShell">
-    <b:if cond='!data:view.isError'>
+    <b:if cond='!data:view.isError and !data:view.isSearch and !data:view.isArchive'>
       <aside id="leftAsideCol" class="page-aside page-aside-left" aria-label="Left Advertisement Sidebar">
         <div class="aside-sticky">
           <div id="leftAsideAds" class="aside-ad-stack"></div>
@@ -770,7 +772,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     </b:if>
 
     <div class="page-center-col">
-      <b:if cond='!data:view.isError'>
+      <b:if cond='!data:view.isError and !data:view.isSearch and !data:view.isArchive'>
         <!-- TOP THIRD-PARTY & BLOGGER AD SLOT -->
         <div id="topThirdPartyAds" class="web-ad-banner-wrap hidden" aria-label="Top Advertisement"></div>
         <div aria-label='Advertisement' class='ad-slot-wrap'>
@@ -790,7 +792,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
                     <h1 style='font-size:1.5rem;color:#0f172a;margin-bottom:8px;'>পেজটি পাওয়া যায়নি (Page Not Found)</h1>
                     <p style='color:#64748b;margin-bottom:24px;'>আপনি যে পৃষ্ঠাটি খুঁজছেন তা মুছে ফেলা হয়েছে বা এর ঠিকানা পরিবর্তিত হয়েছে। এই স্ক্রিনে কোনো বিজ্ঞাপন প্রদর্শিত হচ্ছে না।</p>
                     <div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;'>
-                      <a class='btn btn-primary' href='#/'>হোম পেজে যান</a>
+                      <a class='btn btn-primary' href='/'>হোম পেজে যান</a>
                       <a class='btn btn-outline' href='#/doctors'>ডাক্তার তালিকা</a>
                       <a class='btn btn-outline' href='#/hospitals'>হাসপাতালসমূহ</a>
                     </div>
@@ -800,12 +802,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
               <b:if cond='data:view.isPost or data:view.isPage'>
                 <b:loop values='data:posts' var='post'>
-                  <article class='container section doctor-post-article' expr:id='"post-" + data:post.id'>
+                  <article class='container section doctor-post-article' expr:id='"post-" + data:post.id' itemscope='itemscope' itemtype='https://schema.org/MedicalWebPage'>
                     <div class='card' style='padding:28px;border-radius:18px;'>
                       <nav aria-label='Breadcrumb' class='breadcrumb' style='margin-bottom:16px;'>
-                        <a href='#/'>হোম</a> &gt; <a href='#/doctors'>ডাক্তার তালিকা</a> &gt; <span><data:post.title/></span>
+                        <a href='/'>হোম</a> &gt; <a href='#/doctors'>ডাক্তার তালিকা</a> &gt; <span><data:post.title/></span>
                       </nav>
-                      <h1 class='profile-name' style='font-size:1.85rem;color:#06214f;margin-bottom:12px;'><data:post.title/></h1>
+                      <h1 class='profile-name' itemprop='headline' style='font-size:1.85rem;color:#06214f;margin-bottom:12px;'><data:post.title/></h1>
                       <b:if cond='data:post.labels'>
                         <div class='profile-badges' style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;'>
                           <b:loop values='data:post.labels' var='label'>
@@ -813,7 +815,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
                           </b:loop>
                         </div>
                       </b:if>
-                      <div class='post-body entry-content' itemprop='description' style='font-size:1.05rem;line-height:1.7;color:#334155;'>
+                      <div class='post-body entry-content' itemprop='mainContentOfPage' style='font-size:1.05rem;line-height:1.7;color:#334155;'>
                         <data:post.body/>
                       </div>
                     </div>
@@ -821,7 +823,32 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
                 </b:loop>
               </b:if>
 
-              <b:if cond='data:view.isMultipleItems and !data:view.isError'>
+              <b:if cond='(data:view.isSearch or data:view.isArchive) and !data:view.isError'>
+                <div class='container section'>
+                  <div class='card' style='padding:28px;border-radius:18px;'>
+                    <h1 style='font-size:1.5rem;color:#06214f;margin-bottom:12px;'>ডিরেক্টরি অনুসন্ধান (Directory Search)</h1>
+                    <b:if cond='data:posts.notEmpty'>
+                      <div class='card-grid' style='display:grid;gap:14px;margin-top:16px;'>
+                        <b:loop values='data:posts' var='post'>
+                          <article class='card' style='padding:16px;border-radius:14px;'>
+                            <h2 style='font-size:1.1rem;margin:0 0 6px;'><a expr:href='data:post.url' style='color:#0b5ed7;text-decoration:none;'><data:post.title/></a></h2>
+                            <p style='font-size:0.92rem;color:#475569;margin:0;'><data:post.snippet/></p>
+                          </article>
+                        </b:loop>
+                      </div>
+                    <b:else/>
+                      <p style='color:#64748b;margin-bottom:16px;'>এই অনুসন্ধানে কোনো সরাসরি পোস্ট পাওয়া যায়নি। মূল ডিরেক্টরিতে ফিরে গিয়ে বিভাগ বা বিশেষজ্ঞতা দিয়ে খুঁজুন।</p>
+                      <div style='display:flex;gap:10px;flex-wrap:wrap;'>
+                        <a class='btn btn-primary' href='/'>হোম পেজ</a>
+                        <a class='btn btn-outline' href='#/doctors'>ডাক্তার তালিকা</a>
+                        <a class='btn btn-outline' href='#/hospitals'>হাসপাতালসমূহ</a>
+                      </div>
+                    </b:if>
+                  </div>
+                </div>
+              </b:if>
+
+              <b:if cond='data:view.isMultipleItems and !data:view.isError and !data:view.isSearch and !data:view.isArchive'>
                 <!-- Rich Server Pre-rendered Publisher Content for Googlebot / Search Console -->
                 <div class='server-prerender-content' id='serverPrerenderContent'>
                   <section class='page-banner' style='background:linear-gradient(135deg, #06214f 0%, #0b5ed7 100%);color:#fff;padding:36px 0;text-align:center;'>
@@ -830,6 +857,23 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
                       <p style='max-width:760px;margin:0 auto;color:#e7f1ff;font-size:1.05rem;'>বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, সিরিয়াল নম্বর, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের তথ্য ডিরেক্টরি।</p>
                     </div>
                   </section>
+
+                  <b:if cond='data:posts.notEmpty'>
+                    <section class='section' style='padding:28px 0;'>
+                      <div class='container'>
+                        <h2 style='font-size:1.35rem;color:#0f172a;margin-bottom:16px;'>বিশেষজ্ঞ ডাক্তার ও স্বাস্থ্যসেবা প্রোফাইল (Doctor &amp; Hospital Profiles)</h2>
+                        <div style='display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:14px;'>
+                          <b:loop values='data:posts' var='post'>
+                            <article class='card' style='padding:16px;border-radius:14px;'>
+                              <h3 style='font-size:1.05rem;margin:0 0 6px;'><a expr:href='data:post.url' style='color:#0b5ed7;text-decoration:none;font-weight:700;'><data:post.title/></a></h3>
+                              <p style='font-size:0.9rem;color:#475569;margin:0 0 8px;line-height:1.5;'><data:post.snippet/></p>
+                              <a expr:href='data:post.url' style='font-size:0.86rem;font-weight:600;color:#047857;text-decoration:none;'>প্রোফাইল দেখুন &#8594;</a>
+                            </article>
+                          </b:loop>
+                        </div>
+                      </div>
+                    </section>
+                  </b:if>
 
                   <!-- 8 Divisions Quick Directory Links -->
                   <section class='section' style='padding:28px 0;'>
@@ -903,7 +947,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         </noscript>
       </main>
 
-      <b:if cond='!data:view.isError'>
+      <b:if cond='!data:view.isError and !data:view.isSearch and !data:view.isArchive'>
         <!-- MOBILE-ONLY RESPONSIVE ASIDE ADS FALLBACK -->
         <div id="mobileAsideAdsWrap" class="mobile-aside-ads-wrap hidden" aria-label="Sponsored"></div>
 
@@ -915,7 +959,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       </b:if>
     </div>
 
-    <b:if cond='!data:view.isError'>
+    <b:if cond='!data:view.isError and !data:view.isSearch and !data:view.isArchive'>
       <aside id="rightAsideCol" class="page-aside page-aside-right" aria-label="Right Advertisement Sidebar">
         <div class="aside-sticky">
           <div id="rightAsideAds" class="aside-ad-stack"></div>
@@ -2305,17 +2349,66 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         const exact = this.state.doctors.find((d) => d.slug.toLowerCase() === key || d.id.toLowerCase() === key);
         if (exact) return exact;
         const normalizedKey = key.replace(/^(dr|doctor)[-_\s]+/i, "").replace(/[-_]+/g, " ").trim();
-        return this.state.doctors.find((d) => {
+        const matched = this.state.doctors.find((d) => {
           const nEn = (d.nameEn || "").toLowerCase().replace(/^(dr\.?|doctor)\s+/i, "").trim();
           const nBn = (d.nameBn || "").toLowerCase();
-          return (nEn && nEn === normalizedKey) || (nBn && nBn === normalizedKey) || (d.slug && d.slug.toLowerCase().includes(key));
-        }) || null;
+          const sNameDist = slugify(`${d.nameEn} ${d.primaryDistrict}`);
+          const sName = slugify(d.nameEn);
+          return (nEn && nEn === normalizedKey) || (nBn && nBn === normalizedKey) || sName === key || sNameDist === key || (d.slug && d.slug.toLowerCase().includes(key));
+        });
+        if (matched) return matched;
+        const tokens = key.split(/[-_\s]+/).filter((tok) => tok.length >= 2 && tok !== "dr" && tok !== "doctor");
+        if (tokens.length >= 2) {
+          return this.state.doctors.find((d) => {
+            const hay = `${d.slug} ${d.nameEn} ${d.nameBn} ${d.primaryDistrict} ${d.specialtyEn}`.toLowerCase();
+            return tokens.every((tok) => hay.includes(tok));
+          }) || null;
+        }
+        return null;
       }
       findHospitalBySlugOrId(slugOrId) {
         const raw = decodeURIComponent(String(slugOrId || "")).trim();
-        const key = raw.replace(/\.html$/i, "").toLowerCase();
+        const key = raw.replace(/\.html$/i, "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
         if (!key) return null;
-        return this.state.hospitals.find((h) => h.slug.toLowerCase() === key || h.id.toLowerCase() === key || (h.slug && h.slug.toLowerCase().includes(key))) || null;
+        const normSpelling = (s) => String(s || "").toLowerCase().replace(/centre/g, "center").replace(/diagnostics/g, "diagnostic");
+        const normKey = normSpelling(key);
+
+        const exact = this.state.hospitals.find((h) => h.slug.toLowerCase() === key || normSpelling(h.slug) === normKey || h.id.toLowerCase() === key);
+        if (exact) return exact;
+
+        const byDerivedSlug = this.state.hospitals.find((h) => {
+          const sName = normSpelling(slugify(h.nameEn));
+          const sNameDist = normSpelling(slugify(`${h.nameEn} ${h.district}`));
+          const sNameUpz = normSpelling(slugify(`${h.nameEn} ${h.upazila}`));
+          const hSlug = normSpelling(h.slug);
+          return sName === normKey || sNameDist === normKey || sNameUpz === normKey || (hSlug && (hSlug.includes(normKey) || normKey.includes(hSlug)));
+        });
+        if (byDerivedSlug) return byDerivedSlug;
+
+        const tokens = normKey.split(/[-_\s]+/).filter((tok) => tok.length >= 2);
+        if (tokens.length >= 2) {
+          const allMatch = this.state.hospitals.find((h) => {
+            const hay = normSpelling(`${h.slug} ${h.nameEn} ${h.nameBn} ${h.district} ${h.upazila} ${h.address}`);
+            return tokens.every((tok) => hay.includes(tok));
+          });
+          if (allMatch) return allMatch;
+
+          let bestMatch = null;
+          let bestScore = 0;
+          for (const h of this.state.hospitals) {
+            const hay = normSpelling(`${h.slug} ${h.nameEn} ${h.nameBn} ${h.district} ${h.upazila} ${h.address}`);
+            let score = 0;
+            for (const tok of tokens) {
+              if (hay.includes(tok)) score += 1;
+            }
+            if (score >= 2 && score > bestScore && score >= Math.ceil(tokens.length * 0.6)) {
+              bestScore = score;
+              bestMatch = h;
+            }
+          }
+          if (bestMatch) return bestMatch;
+        }
+        return null;
       }
       searchUnified(query, mode = "all") {
         const q = String(query || "").trim().toLowerCase();
@@ -2361,32 +2454,61 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     const directoryStore = new DirectoryStore();
 
     // =========================================================================
-    // 4. DYNAMIC SEO & SCHEMA.ORG JSON-LD
+    // 4. DYNAMIC SEO, ?m=1 CLEANER & SCHEMA.ORG JSON-LD
     // =========================================================================
     function getOriginSafe() {
       try { if (window.location.origin && window.location.origin !== "null") return window.location.origin; } catch {}
-      return "https://doctorlistbd.com";
+      return "https://doclistbd.blogspot.com";
     }
 
-    function applySeo({ title, description, path = "/", ogType = "website", image = "", schema = null }) {
+    function stripMobileQueryParam(urlStr) {
+      try {
+        const u = new URL(urlStr, getOriginSafe());
+        u.searchParams.delete("m");
+        return u.toString();
+      } catch {
+        return String(urlStr || "").replace(/([?&])m=[01](&|$)/g, (_, p1, p2) => (p1 === "?" && p2 ? "?" : p2 === "&" ? p1 : "")).replace(/\?$/, "");
+      }
+    }
+
+    const ROOT_CANONICAL_URL = stripMobileQueryParam(`${getOriginSafe()}/`);
+    const INITIAL_SERVER_CANONICAL = stripMobileQueryParam(
+      document.getElementById("canonicalLink")?.getAttribute("href") || ROOT_CANONICAL_URL
+    );
+
+    function applySeo({ title, description, path = "/", ogType = "website", image = "", schema = null, noIndex = false }) {
       const cleanTitle = String(title || "Doctor List BD").trim();
       const cleanDesc = String(description || "").trim().slice(0, 165);
       const normalizedPath = path.startsWith("/") ? path : "/" + path;
-      const fullUrl = normalizedPath === "/" ? `${getOriginSafe()}/` : `${getOriginSafe()}/#${normalizedPath}`;
+      const origin = getOriginSafe();
+      const currentPathname = window.location.pathname || "/";
+      const hasHashRoute = /^#\//.test(window.location.hash || "");
+      const isDirectPostOrPage = !hasHashRoute && /(?:\/\d{4}\/\d{2}\/|\/p\/|\/doctor\/|\/hospital\/)[^\/]+/i.test(currentPathname);
+      const shareUrl = normalizedPath === "/"
+        ? `${origin}/`
+        : (isDirectPostOrPage ? stripMobileQueryParam(`${origin}${currentPathname}`) : `${origin}/#${normalizedPath}`);
+
+      // Google Search Console rule: NEVER place #/... fragment URLs or ?m=1 in <link rel="canonical">.
+      // Keep real crawlable non-hash canonical URLs on Blogger Posts/Pages or the root canonical.
+      const canonicalUrl = isDirectPostOrPage
+        ? stripMobileQueryParam(`${origin}${currentPathname}`)
+        : (hasHashRoute ? ROOT_CANONICAL_URL : INITIAL_SERVER_CANONICAL);
+
       document.title = cleanTitle;
       const setMeta = (sel, val) => { const n = document.querySelector(sel); if (n && val !== undefined) n.setAttribute("content", String(val)); };
       setMeta('meta[name="description"]', cleanDesc);
       setMeta('#ogTitle', cleanTitle);
       setMeta('#ogDescription', cleanDesc);
       setMeta('#ogType', ogType);
-      setMeta('#ogUrl', fullUrl);
+      setMeta('#ogUrl', shareUrl);
       setMeta('#twTitle', cleanTitle);
       setMeta('#twDesc', cleanDesc);
+      setMeta('#robotsMeta', noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
       if (image) {
         setMeta('#ogImage', image);
         setMeta('#twImage', image);
       }
-      document.getElementById("canonicalLink")?.setAttribute("href", fullUrl);
+      document.getElementById("canonicalLink")?.setAttribute("href", canonicalUrl);
       const ldEl = document.getElementById("schemaJsonLd");
       if (ldEl) ldEl.textContent = JSON.stringify(schema || buildWebsiteSchema());
     }
@@ -2418,12 +2540,19 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       };
     }
 
-    function buildPhysicianSchema(doctor, path) {
+    function getSchemaEntityUrl(path) {
       const origin = getOriginSafe();
+      const hasHashRoute = /^#\//.test(window.location.hash || "");
+      const currentPathname = window.location.pathname || "/";
+      const isDirectPostOrPage = !hasHashRoute && /(?:\/\d{4}\/\d{2}\/|\/p\/|\/doctor\/|\/hospital\/)[^\/]+/i.test(currentPathname);
+      return isDirectPostOrPage ? stripMobileQueryParam(`${origin}${currentPathname}`) : `${origin}/#${path}`;
+    }
+
+    function buildPhysicianSchema(doctor, path) {
       const ch = doctor.chambers[0];
       const schema = {
         "@context": "https://schema.org", "@type": "Physician",
-        "name": doctor.nameEn || doctor.nameBn, "url": `${origin}${path}`,
+        "name": doctor.nameEn || doctor.nameBn, "url": getSchemaEntityUrl(path),
         "medicalSpecialty": doctor.specialtyEn || doctor.specialtyBn || undefined,
         "description": doctor.bioEn || doctor.bioBn || doctor.degrees || undefined,
         "image": doctor.photoUrl || undefined, "telephone": doctor.phone || undefined
@@ -2436,11 +2565,10 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     }
 
     function buildHospitalSchema(hospital, path) {
-      const origin = getOriginSafe();
       const isClinic = String(hospital.type || "").toLowerCase().includes("clinic");
       return {
         "@context": "https://schema.org", "@type": isClinic ? "MedicalClinic" : "Hospital",
-        "name": hospital.nameEn || hospital.nameBn, "url": `${origin}${path}`,
+        "name": hospital.nameEn || hospital.nameBn, "url": getSchemaEntityUrl(path),
         "description": hospital.descriptionEn || hospital.descriptionBn || undefined,
         "image": hospital.imageUrl || undefined, "telephone": hospital.phone || undefined,
         "sameAs": hospital.website || undefined,
@@ -3532,6 +3660,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           filtered.length ? el("div", { className: "spec-grid" }, filtered.map((s) => createSpecialtyCard(s, ctx))) : createStateCard(t(lang, "empty_specialties_title"), t(lang, "empty_specialties_desc"))
         ])
       ]));
+      if (filtered.length === 0) {
+        document.body.classList.add("view-empty-search");
+        document.body.classList.add("view-no-ads");
+      } else {
+        document.body.classList.remove("view-empty-search");
+        document.body.classList.remove("view-no-ads");
+      }
       return frag;
     }
 
@@ -3689,7 +3824,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     }
 
     async function shareProfile(title, text) {
-      const url = window.location.href;
+      const url = stripMobileQueryParam(window.location.href);
       try {
         if (navigator.share) return await navigator.share({ title, text, url });
         if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); return showToast(t(currentLang, "toast_link_copied")); }
@@ -3776,6 +3911,22 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       return false;
     }
 
+    const INITIAL_MAIN_REF = document.getElementById("appMain");
+    const INITIAL_BLOGGER_POST_NODE = INITIAL_MAIN_REF?.querySelector(".doctor-post-article")?.cloneNode(true) || null;
+    const INITIAL_PRERENDER_NODE = INITIAL_MAIN_REF?.querySelector("#serverPrerenderContent")?.cloneNode(true) || null;
+    const IS_BLOGGER_POST_OR_PAGE_URL = /(?:\/\d{4}\/\d{2}\/|\/p\/)[^\/]+\.html$/i.test(window.location.pathname || "");
+
+    function cleanBloggerMobileQueryInBrowser() {
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has("m")) {
+          u.searchParams.delete("m");
+          const cleanRelative = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash;
+          window.history.replaceState(null, "", cleanRelative);
+        }
+      } catch {}
+    }
+
     function renderCurrentRoute(force = true) {
       const mainEl = document.getElementById("appMain");
       if (!mainEl) return;
@@ -3792,7 +3943,6 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
       applyChromeTranslations();
       refreshNotificationsUI();
-      renderAllThirdPartyAdSlots(state);
 
       const routeKey = `${currentLang}|${pathname}?${params.toString()}`;
       const dataSig = computeMainDataSig(state);
@@ -3801,21 +3951,57 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       // Never wipe <main> (which erases typed filter search text and kills slider auto-scroll)
       // when background RTDB nodes emit without changing this view's content or while typing.
       if (!force && isSameRoute) {
-        if (dataSig === lastRenderedDataSig) return;
-        if (lastRenderedDataSig !== "loading" && hasActiveUserSearchDraft(mainEl, params)) return;
+        if (dataSig === lastRenderedDataSig) {
+          renderAllThirdPartyAdSlots(state);
+          return;
+        }
+        if (lastRenderedDataSig !== "loading" && hasActiveUserSearchDraft(mainEl, params)) {
+          renderAllThirdPartyAdSlots(state);
+          return;
+        }
       }
 
       lastRenderedRouteKey = routeKey;
       lastRenderedDataSig = dataSig;
       clearActiveSliderTimer();
 
+      const syncAdsAndReturn = () => {
+        renderAllThirdPartyAdSlots(state);
+      };
+
       if (state.loading) {
+        // Never wipe pre-rendered publisher content or Blogger post HTML while loading live Firebase data!
+        // Googlebot WRS renders JS; wiping SSR HTML with a blank spinner triggers "Screens without publisher-content".
+        if (IS_BLOGGER_POST_OR_PAGE_URL && INITIAL_BLOGGER_POST_NODE) {
+          if (!mainEl.querySelector(".doctor-post-article")) {
+            mainEl.replaceChildren(INITIAL_BLOGGER_POST_NODE.cloneNode(true));
+          }
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          return syncAdsAndReturn();
+        }
+        if (pathname === "/" && INITIAL_PRERENDER_NODE) {
+          if (!mainEl.querySelector("#serverPrerenderContent")) {
+            mainEl.replaceChildren(INITIAL_PRERENDER_NODE.cloneNode(true));
+          }
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          return syncAdsAndReturn();
+        }
         document.body.classList.add("view-no-ads");
-        return mainEl.replaceChildren(el("div", { className: "container loading-screen" }, [el("div", { className: "spinner-lg" }), el("p", { text: t(currentLang, "loading_directory") })]));
+        mainEl.replaceChildren(el("div", { className: "container loading-screen" }, [el("div", { className: "spinner-lg" }), el("p", { text: t(currentLang, "loading_directory") })]));
+        return syncAdsAndReturn();
       }
       if (state.error) {
+        if (IS_BLOGGER_POST_OR_PAGE_URL && INITIAL_BLOGGER_POST_NODE) {
+          mainEl.replaceChildren(INITIAL_BLOGGER_POST_NODE.cloneNode(true));
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          return syncAdsAndReturn();
+        }
         document.body.classList.add("view-no-ads");
-        return mainEl.replaceChildren(el("div", { className: "container section" }, [createStateCard(t(currentLang, "error_title"), t(currentLang, "error_desc"), t(currentLang, "btn_retry"), () => directoryStore.retry())]));
+        mainEl.replaceChildren(el("div", { className: "container section" }, [createStateCard(t(currentLang, "error_title"), t(currentLang, "error_desc"), t(currentLang, "btn_retry"), () => directoryStore.retry())]));
+        return syncAdsAndReturn();
       }
 
       const ctx = { lang: currentLang, navigate, shareProfile };
@@ -3829,17 +4015,16 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           const name = pickLang(currentLang, doc.nameBn, doc.nameEn);
           const spec = pickLang(currentLang, doc.specialtyBn, doc.specialtyEn);
           applySeo({ title: `${name}${spec ? " — " + spec : ""} | Doctor List BD`, description: [name, doc.degrees, spec, doc.currentHospital, doc.primaryDistrict].filter(Boolean).join(", "), path: `/doctor/${encodeURIComponent(doc.slug)}`, ogType: "profile", image: doc.photoUrl, schema: buildPhysicianSchema(doc, `/doctor/${encodeURIComponent(doc.slug)}`) });
+        } else if (IS_BLOGGER_POST_OR_PAGE_URL && INITIAL_BLOGGER_POST_NODE) {
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          mainEl.replaceChildren(INITIAL_BLOGGER_POST_NODE.cloneNode(true));
         } else {
-          const existingPost = mainEl.querySelector(".doctor-post-article");
-          if (!existingPost) {
-            document.body.classList.add("view-no-ads");
-            mainEl.replaceChildren(renderDoctorProfileView(null, ctx));
-          } else {
-            document.body.classList.remove("view-no-ads");
-            document.body.classList.remove("view-empty-search");
-          }
+          document.body.classList.add("view-no-ads");
+          mainEl.replaceChildren(renderDoctorProfileView(null, ctx));
+          applySeo({ title: `${t(currentLang, "not_found_title")} | Doctor List BD`, description: t(currentLang, "not_found_doctor"), path: pathname, noIndex: true });
         }
-        return;
+        return syncAdsAndReturn();
       }
       if (pathname.startsWith("/hospital/")) {
         const hosp = directoryStore.findHospitalBySlugOrId(pathname.slice("/hospital/".length));
@@ -3849,25 +4034,31 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           mainEl.replaceChildren(renderHospitalDetailsView(hosp, ctx));
           const name = pickLang(currentLang, hosp.nameBn, hosp.nameEn);
           applySeo({ title: `${name} | Doctor List BD`, description: [name, hosp.type, hosp.address, hosp.district].filter(Boolean).join(", "), path: `/hospital/${encodeURIComponent(hosp.slug)}`, image: hosp.imageUrl, schema: buildHospitalSchema(hosp, `/hospital/${encodeURIComponent(hosp.slug)}`) });
+        } else if (IS_BLOGGER_POST_OR_PAGE_URL && INITIAL_BLOGGER_POST_NODE) {
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          mainEl.replaceChildren(INITIAL_BLOGGER_POST_NODE.cloneNode(true));
         } else {
           document.body.classList.add("view-no-ads");
           mainEl.replaceChildren(renderHospitalDetailsView(null, ctx));
+          applySeo({ title: `${t(currentLang, "not_found_title")} | Doctor List BD`, description: t(currentLang, "not_found_hospital"), path: pathname, noIndex: true });
         }
-        return;
+        return syncAdsAndReturn();
       }
       if (pathname === "/doctors") {
         mainEl.replaceChildren(renderDoctorsView(state, ctx, params));
-        return applySeo({ title: `${t(currentLang, "doctors_page_title")} | Doctor List BD`, description: t(currentLang, "doctors_page_sub"), path: "/doctors" });
+        applySeo({ title: `${t(currentLang, "doctors_page_title")} | Doctor List BD`, description: t(currentLang, "doctors_page_sub"), path: "/doctors", noIndex: document.body.classList.contains("view-empty-search") });
+        return syncAdsAndReturn();
       }
       if (pathname === "/hospitals") {
         mainEl.replaceChildren(renderHospitalsView(state, ctx, params));
-        return applySeo({ title: `${t(currentLang, "hospitals_page_title")} | Doctor List BD`, description: t(currentLang, "hospitals_page_sub"), path: "/hospitals" });
+        applySeo({ title: `${t(currentLang, "hospitals_page_title")} | Doctor List BD`, description: t(currentLang, "hospitals_page_sub"), path: "/hospitals", noIndex: document.body.classList.contains("view-empty-search") });
+        return syncAdsAndReturn();
       }
       if (pathname === "/specialties") {
-        document.body.classList.remove("view-no-ads");
-        document.body.classList.remove("view-empty-search");
         mainEl.replaceChildren(renderSpecialtiesView(state, ctx, params));
-        return applySeo({ title: `${t(currentLang, "specialties_page_title")} | Doctor List BD`, description: t(currentLang, "specialties_page_sub"), path: "/specialties" });
+        applySeo({ title: `${t(currentLang, "specialties_page_title")} | Doctor List BD`, description: t(currentLang, "specialties_page_sub"), path: "/specialties", noIndex: document.body.classList.contains("view-empty-search") });
+        return syncAdsAndReturn();
       }
       if (pathname === "/about") {
         document.body.classList.remove("view-no-ads");
@@ -3883,7 +4074,8 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           ])
         ];
         mainEl.replaceChildren(renderStaticPage("about_title", "about_sub", "nav_about", body, ctx));
-        return applySeo({ title: `${t(currentLang, "about_title")} | Doctor List BD`, description: t(currentLang, "about_sub"), path: "/about" });
+        applySeo({ title: `${t(currentLang, "about_title")} | Doctor List BD`, description: t(currentLang, "about_sub"), path: "/about" });
+        return syncAdsAndReturn();
       }
       if (pathname === "/contact") {
         document.body.classList.remove("view-no-ads");
@@ -3899,7 +4091,8 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           el("ul", {}, items),
           el("p", { style: "color:#047857;font-weight:600;", text: t(currentLang, "footer_disclaimer") })
         ], ctx));
-        return applySeo({ title: `${t(currentLang, "contact_title")} | Doctor List BD`, description: t(currentLang, "contact_sub"), path: "/contact" });
+        applySeo({ title: `${t(currentLang, "contact_title")} | Doctor List BD`, description: t(currentLang, "contact_sub"), path: "/contact" });
+        return syncAdsAndReturn();
       }
       if (pathname === "/privacy-policy") {
         document.body.classList.remove("view-no-ads");
@@ -3918,7 +4111,8 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
               "Advertising & Cookies (Google AdSense): Third-party vendors, including Google, use cookies to serve relevant ads based on prior visits to this website or other websites. Users may opt out of personalized advertising anytime via Google Ads Settings (adssettings.google.com)."
             ];
         mainEl.replaceChildren(renderStaticPage("privacy_title", "privacy_sub", "nav_privacy", [el("h2", { text: t(currentLang, "privacy_title") }), el("ul", {}, lines.map((l) => el("li", { text: l })))], ctx));
-        return applySeo({ title: `${t(currentLang, "privacy_title")} | Doctor List BD`, description: t(currentLang, "privacy_sub"), path: "/privacy-policy" });
+        applySeo({ title: `${t(currentLang, "privacy_title")} | Doctor List BD`, description: t(currentLang, "privacy_sub"), path: "/privacy-policy" });
+        return syncAdsAndReturn();
       }
       if (pathname === "/terms") {
         document.body.classList.remove("view-no-ads");
@@ -3927,17 +4121,30 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           ? ["Doctor List BD একটি তথ্যমূলক স্বাস্থ্যসেবা ডিরেক্টরি; সরাসরি চিকিৎসা সেবা প্রদান করে না।", "ভিজিটের আগে ফোনে চেম্বারের সময়সূচী ও ফি নিশ্চিত হয়ে নিন।", "জরুরি অবস্থায় নিকটস্থ হাসপাতালের জরুরি বিভাগে যোগাযোগ করুন।"]
           : ["Doctor List BD is an informational healthcare directory and does not provide direct medical treatment.", "Please confirm chamber timings and consultation fees by phone before visiting.", "In an emergency, contact your nearest hospital emergency department immediately."];
         mainEl.replaceChildren(renderStaticPage("terms_title", "terms_sub", "nav_terms", [el("h2", { text: t(currentLang, "terms_title") }), el("ul", {}, lines.map((l) => el("li", { text: l })))], ctx));
-        return applySeo({ title: `${t(currentLang, "terms_title")} | Doctor List BD`, description: t(currentLang, "terms_sub"), path: "/terms" });
+        applySeo({ title: `${t(currentLang, "terms_title")} | Doctor List BD`, description: t(currentLang, "terms_sub"), path: "/terms" });
+        return syncAdsAndReturn();
       }
 
-      document.body.classList.remove("view-no-ads");
-      document.body.classList.remove("view-empty-search");
-      mainEl.replaceChildren(renderHomeView(state, ctx));
+      if (state.doctors.length === 0 && state.hospitals.length === 0) {
+        if (INITIAL_PRERENDER_NODE) {
+          document.body.classList.remove("view-no-ads");
+          document.body.classList.remove("view-empty-search");
+          mainEl.replaceChildren(INITIAL_PRERENDER_NODE.cloneNode(true));
+        } else {
+          document.body.classList.add("view-no-ads");
+          mainEl.replaceChildren(renderHomeView(state, ctx));
+        }
+      } else {
+        document.body.classList.remove("view-no-ads");
+        document.body.classList.remove("view-empty-search");
+        mainEl.replaceChildren(renderHomeView(state, ctx));
+      }
       applySeo({
         title: "Doctor List BD – Bangladesh Healthcare Directory",
         description: currentLang === "bn" ? "বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টার ডিরেক্টরি।" : "Bangladesh nationwide specialist doctor, chamber schedule, hospital, and diagnostic center directory.",
         path: "/"
       });
+      return syncAdsAndReturn();
     }
 
     function closeAllDrawers() {
@@ -4094,6 +4301,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       } catch {}
     }
 
+    cleanBloggerMobileQueryInBrowser();
     wireEvents();
     applyChromeTranslations();
     directoryStore.subscribe(() => renderCurrentRoute(false));

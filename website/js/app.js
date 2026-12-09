@@ -50,13 +50,19 @@ function isFileProtocol() {
   return window.location.protocol === "file:";
 }
 
-// Support restoration from 404.html (?p=/doctor/slug) on static hosts like GitHub Pages
+// Support restoration from 404.html (?p=/doctor/slug) and strip Blogger ?m=1 query params
 function restoreStaticRedirectIfPresent() {
   try {
     const url = new URL(window.location.href);
     const redirected = url.searchParams.get("p");
     if (redirected && redirected.startsWith("/") && !isFileProtocol()) {
       window.history.replaceState(null, "", redirected);
+      return;
+    }
+    if (url.searchParams.has("m") && !isFileProtocol()) {
+      url.searchParams.delete("m");
+      const cleanRel = url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : "") + url.hash;
+      window.history.replaceState(null, "", cleanRel);
     }
   } catch {
     // ignore
@@ -64,7 +70,7 @@ function restoreStaticRedirectIfPresent() {
 }
 
 function getCurrentRoute() {
-  if (isFileProtocol()) {
+  if (isFileProtocol() || window.location.hash.startsWith("#/")) {
     const rawHash = (window.location.hash || "#/").slice(1) || "/";
     const [pathPart, queryPart = ""] = rawHash.split("?");
     return { pathname: normalizePath(pathPart), params: new URLSearchParams(queryPart) };
@@ -223,12 +229,21 @@ function renderCurrentRoute() {
   refreshNotificationsUI();
 
   if (state.loading) {
+    if (pathname === "/" && mainEl.querySelector("#serverPrerenderContent")) {
+      return;
+    }
     mainEl.replaceChildren(renderLoadingView(currentLang));
     return;
   }
 
   if (state.error) {
     mainEl.replaceChildren(renderErrorView(currentLang, () => directoryStore.retry()));
+    applySeo({
+      title: `${t(currentLang, "error_title")} | Doctor List BD`,
+      description: t(currentLang, "error_desc"),
+      path: pathname,
+      noIndex: true
+    });
     return;
   }
 
@@ -254,7 +269,8 @@ function renderCurrentRoute() {
       applySeo({
         title: `${t(currentLang, "not_found_title")} | Doctor List BD`,
         description: t(currentLang, "not_found_doctor"),
-        path: pathname
+        path: pathname,
+        noIndex: true
       });
     }
     return;
@@ -279,7 +295,8 @@ function renderCurrentRoute() {
       applySeo({
         title: `${t(currentLang, "not_found_title")} | Doctor List BD`,
         description: t(currentLang, "not_found_hospital"),
-        path: pathname
+        path: pathname,
+        noIndex: true
       });
     }
     return;

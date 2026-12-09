@@ -557,17 +557,22 @@ fun DoctorListBdApp(
             },
             bottomBar = {
                 // Google AdMob & Play policy: Never show ads on screens without publisher content
-                // (e.g. empty search results, empty favorites list, or advertiser portal)
+                // (e.g. empty search results, empty favorites, missing profile, auth/submit forms, or active overlays)
+                val doctorProfileId = navBackStackEntry?.arguments?.getString("doctorId").orEmpty()
                 val isCurrentRouteContentEmpty = when (currentRoute) {
+                    Routes.HOME -> publicDoctors.isEmpty() && hospitals.isEmpty()
                     Routes.FIND_DOCTORS -> filteredDoctors.isEmpty()
                     Routes.FACILITIES -> hospitals.isEmpty() && diagnosticCenters.isEmpty()
                     Routes.PORTAL -> favoriteIds.isEmpty() && favoriteHospitalIds.isEmpty() && favoriteDiagnosticIds.isEmpty() && favoriteChamberIds.isEmpty()
+                    Routes.DOCTOR_PROFILE -> publicDoctors.none { it.doctor.id == doctorProfileId }
                     Routes.ADVERTISER_PORTAL -> true
                     else -> false
                 }
+                val hasActiveNonContentOverlay = globalSearchExpanded || showNotificationCenter || showSyncSheet || pendingRewardDoctorId != null
                 val showBottomAd = currentRoute != Routes.ADVERTISER_PORTAL &&
                     !currentRoute.startsWith("visitor_contribute") &&
-                    !isCurrentRouteContentEmpty
+                    !isCurrentRouteContentEmpty &&
+                    !hasActiveNonContentOverlay
                 val activeBottomBanners = remember(
                     adSnapshot.adminBottomBanners,
                     adSnapshot.campaigns,

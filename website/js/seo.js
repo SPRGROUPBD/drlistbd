@@ -18,17 +18,29 @@ function getOriginSafe() {
   return "https://doctorlistbd.com";
 }
 
+function stripMobileQuery(urlStr) {
+  try {
+    const u = new URL(urlStr, getOriginSafe());
+    u.searchParams.delete("m");
+    u.hash = "";
+    return u.toString();
+  } catch {
+    return String(urlStr || "").split("#")[0].replace(/([?&])m=[01](&|$)/g, (_, p1, p2) => (p1 === "?" && p2 ? "?" : p2 === "&" ? p1 : "")).replace(/\?$/, "");
+  }
+}
+
 export function applySeo({
   title,
   description,
   path = "/",
   ogType = "website",
   image = "",
-  schema = null
+  schema = null,
+  noIndex = false
 }) {
   const cleanTitle = String(title || "Doctor List BD").trim();
   const cleanDesc = String(description || "").trim().slice(0, 165);
-  const fullUrl = `${getOriginSafe()}${path.startsWith("/") ? path : "/" + path}`;
+  const fullUrl = stripMobileQuery(`${getOriginSafe()}${path.startsWith("/") ? path : "/" + path}`);
 
   document.title = cleanTitle;
   setMetaContent('meta[name="description"]', cleanDesc);
@@ -36,6 +48,7 @@ export function applySeo({
   setMetaContent('#ogDescription', cleanDesc);
   setMetaContent('#ogType', ogType);
   setMetaContent('#ogUrl', fullUrl);
+  setMetaContent('#robotsMeta', noIndex ? "noindex, nofollow" : "index, follow");
   if (image) {
     setMetaContent('#ogImage', image);
   }

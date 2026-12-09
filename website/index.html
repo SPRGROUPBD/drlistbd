@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Doctor List BD – বাংলাদেশের সকল ডাক্তার ও হাসপাতাল এক ঠিকানায়</title>
   <meta name="description" content="সহজেই খুঁজে নিন বাংলাদেশের সকল বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের সঠিক তথ্য — Doctor List BD." />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" id="canonicalLink" href="/" />
+  <meta name="robots" id="robotsMeta" content="index, follow" />
+  <link rel="canonical" id="canonicalLink" href="https://doctorlistbd.com/" />
 
   <!-- Open Graph / Social SEO -->
   <meta property="og:site_name" content="Doctor List BD" />
@@ -146,9 +146,22 @@
 
   <!-- ================= MAIN PAGE CONTENT ================= -->
   <main id="appMain" class="app-main" tabindex="-1">
-    <div class="container loading-screen">
-      <div class="spinner-lg"></div>
-      <p data-i18n="loading_directory">ডাক্তার ও হাসপাতালের তথ্য লোড হচ্ছে...</p>
+    <div id="serverPrerenderContent" class="container section">
+      <section class="page-banner" style="border-radius:16px;margin-bottom:20px;">
+        <div class="container">
+          <h1>Doctor List BD – বাংলাদেশ স্বাস্থ্যসেবা ও ডাক্তার ডিরেক্টরি</h1>
+          <p>বাংলাদেশের ৬৪ জেলার বিশেষজ্ঞ ডাক্তার, চেম্বারের সময়সূচী, হাসপাতাল ও ডায়াগনস্টিক সেন্টারের সঠিক তথ্য এক ঠিকানায়।</p>
+        </div>
+      </section>
+      <div class="info-card">
+        <h2>বিভাগ ও বিশেষজ্ঞতা ভিত্তিক ডিরেক্টরি</h2>
+        <p style="margin-top:8px;color:#475569;">ঢাকা, চট্টগ্রাম, রাজশাহী, খুলনা, বরিশাল, সিলেট, রংপুর ও ময়মনসিংহ বিভাগের নিবন্ধিত ডাক্তার ও হাসপাতাল খুঁজুন।</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <a href="/doctors" class="btn btn-primary" data-nav="/doctors">ডাক্তার খুঁজুন</a>
+          <a href="/hospitals" class="btn btn-outline" data-nav="/hospitals">হাসপাতাল তালিকা</a>
+          <a href="/specialties" class="btn btn-outline" data-nav="/specialties">বিশেষজ্ঞতা</a>
+        </div>
+      </div>
     </div>
   </main>
 
