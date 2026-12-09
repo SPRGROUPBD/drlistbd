@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Core Directory Pages -->
   <url>
     <loc>https://doctorlistbd.com/</loc>
     <changefreq>daily</changefreq>
@@ -18,26 +19,184 @@
   <url>
     <loc>https://doctorlistbd.com/specialties</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://doctorlistbd.com/about</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://doctorlistbd.com/contact</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://doctorlistbd.com/privacy-policy</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://doctorlistbd.com/terms</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.4</priority>
+  </url>
+
+  <!-- 8 Division Directory Pages (SEO Crawlable) -->
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Dhaka</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Chittagong</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Rajshahi</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Khulna</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Barishal</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Sylhet</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Rangpur</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?division=Mymensingh</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Top Medical Specialty Directories -->
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=cardiology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=medicine</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=gynecology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=pediatrics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=orthopedics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=neurology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=dermatology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=ent</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=eye</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctors?specialty=dental</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- Key Doctor Profiles (SEO-Friendly Crawlable URLs) -->
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-mohammad-ali.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-sarah-khan.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-tanvir-ahmed.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-nusrat-jahan.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-rafiqul-islam.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/doctor/dr-farhana-akter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Key Hospital & Healthcare Facility URLs -->
+  <url>
+    <loc>https://doctorlistbd.com/hospital/dhaka-medical-college-hospital.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/hospital/square-hospital.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/hospital/evercare-hospital-dhaka.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/hospital/bangabandhu-sheikh-mujib-medical-university.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/hospital/united-hospital-dhaka.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://doctorlistbd.com/hospital/labaid-specialized-hospital.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
