@@ -248,6 +248,7 @@
           </button>
           <div class="nav-group-items mt-1 flex flex-col gap-0.5">
             <button type="button" data-tab="dashboard" class="nav-item active w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white transition">Admin Dashboard</button>
+            <button type="button" data-tab="blogger_visits" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white transition">Blogger Page Visits</button>
             <button type="button" data-tab="audit_logs" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white transition">Audit Logs</button>
           </div>
         </div>
@@ -1253,6 +1254,7 @@ async function patchCollectionNodes(collection, entriesMap, successMsg) {
 function renderTab() {
   const titles = {
     dashboard: "1. Admin Dashboard",
+    blogger_visits: "Blogger Page Visits & Analytics",
     visitors_users: "Visitors & Google User Accounts",
     audit_logs: "14. Admin Audit Logs",
     doctors: "Doctor Management",
@@ -1281,6 +1283,7 @@ function renderTab() {
   const adHtml = typeof renderAdvertisingTab === "function" ? renderAdvertisingTab(activeTab) : null;
   if (adHtml !== null) el.innerHTML = adHtml;
   else if (activeTab === "dashboard") el.innerHTML = renderDashboard();
+  else if (activeTab === "blogger_visits") el.innerHTML = renderBloggerVisitsPage();
   else if (activeTab === "sub_admins") el.innerHTML = renderSubAdmins();
   else if (activeTab === "visitors_users") el.innerHTML = renderVisitorsUsers();
   else if (activeTab === "audit_logs") el.innerHTML = renderAuditLogs();
