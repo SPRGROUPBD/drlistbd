@@ -242,6 +242,77 @@ function collectWebVisitorAnalytics() {
     districts = Array.from(dMap.values()).sort((a, b) => b.views - a.views);
   }
 
+  let devicesList = Object.entries(web.devices_list || {})
+    .map(([key, dv]) => ({
+      key,
+      deviceType: String((dv && dv.deviceType) || "Desktop"),
+      deviceModel: String((dv && dv.deviceModel) || (dv && dv.deviceType) || "Unknown"),
+      deviceName: String((dv && dv.deviceName) || (dv && dv.deviceModel) || "Unknown Device"),
+      osInfo: String((dv && dv.osInfo) || ""),
+      browser: String((dv && dv.browser) || ""),
+      screenSize: String((dv && dv.screenSize) || ""),
+      visitorGmail: String((dv && dv.visitorGmail) || "").trim(),
+      visitorName: String((dv && dv.visitorName) || "").trim(),
+      country: String((dv && dv.country) || "Unknown"),
+      countryCode: String((dv && dv.countryCode) || "").toUpperCase(),
+      district: String((dv && dv.district) || "Unknown"),
+      lastPath: String((dv && dv.lastPath) || "/"),
+      lastUrl: String((dv && dv.lastUrl) || ""),
+      lastTitle: String((dv && dv.lastTitle) || ""),
+      views: Number((dv && dv.views) || 0),
+      firstSeenAt: Number((dv && dv.firstSeenAt) || 0),
+      lastVisitedAt: Number((dv && dv.lastVisitedAt) || 0)
+    }))
+    .filter(dv => dv.views > 0 || dv.deviceModel || dv.deviceName)
+    .sort((a, b) => Number(b.lastVisitedAt || 0) - Number(a.lastVisitedAt || 0) || Number(b.views || 0) - Number(a.views || 0));
+
+  if (!devicesList.length && recentVisits.length) {
+    const devMap = new Map();
+    for (const rv of recentVisits) {
+      const dType = String(rv.device || "Desktop");
+      const dModel = String(rv.deviceModel || dType);
+      const dName = String(rv.deviceName || dModel);
+      const gmail = String(rv.visitorGmail || "").trim();
+      const mapKey = [dType, dModel, gmail || "guest"].join("|").toLowerCase();
+      const existing = devMap.get(mapKey);
+      const ts = Number(rv.timestamp || 0);
+      if (!existing) {
+        devMap.set(mapKey, {
+          key: mapKey,
+          deviceType: dType,
+          deviceModel: dModel,
+          deviceName: dName,
+          osInfo: String(rv.osInfo || ""),
+          browser: String(rv.browser || ""),
+          screenSize: "",
+          visitorGmail: gmail,
+          visitorName: String(rv.visitorName || ""),
+          country: String(rv.country || "Unknown"),
+          countryCode: String(rv.countryCode || "").toUpperCase(),
+          district: String(rv.district || rv.pageDistrict || "Unknown"),
+          lastPath: String(rv.path || "/"),
+          lastUrl: String(rv.url || ""),
+          lastTitle: String(rv.title || ""),
+          views: 1,
+          firstSeenAt: ts,
+          lastVisitedAt: ts
+        });
+      } else {
+        existing.views += 1;
+        if (ts > existing.lastVisitedAt) {
+          existing.lastVisitedAt = ts;
+          existing.lastPath = String(rv.path || existing.lastPath);
+          existing.lastUrl = String(rv.url || existing.lastUrl);
+          existing.lastTitle = String(rv.title || existing.lastTitle);
+          existing.district = String(rv.district || rv.pageDistrict || existing.district);
+          existing.country = String(rv.country || existing.country);
+        }
+        if (ts > 0 && (!existing.firstSeenAt || ts < existing.firstSeenAt)) existing.firstSeenAt = ts;
+      }
+    }
+    devicesList = Array.from(devMap.values()).sort((a, b) => b.lastVisitedAt - a.lastVisitedAt);
+  }
+
   return {
     onlineCount,
     todayCount,
@@ -253,8 +324,108 @@ function collectWebVisitorAnalytics() {
     countries,
     districts,
     pages,
-    recentVisits
+    recentVisits,
+    devicesList
   };
+}
+
+let bloggerDeviceSearch = "";
+let bloggerDeviceTypeFilter = "ALL";
+let bloggerDeviceGmailFilter = "ALL";
+
+function onBloggerDeviceSearchInput(val, inputId) {
+  bloggerDeviceSearch = val || "";
+  renderTab();
+  const inp = document.getElementById(inputId);
+  if (inp) {
+    inp.focus();
+    const len = inp.value.length;
+    try { inp.setSelectionRange(len, len); } catch (_) {}
+  }
+}
+
+function resetBloggerDeviceFilters() {
+  bloggerDeviceSearch = "";
+  bloggerDeviceTypeFilter = "ALL";
+  bloggerDeviceGmailFilter = "ALL";
+  renderTab();
+}
+
+function formatDeviceGmailCell(gmail, name) {
+  if (gmail) {
+    return '<div class="font-semibold text-emerald-700 break-all">' + esc(gmail) + '</div>' +
+      (name ? '<div class="text-[10px] text-slate-500">' + esc(name) + '</div>' : '');
+  }
+  return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500" title="Browsers block silent Gmail reading unless the visitor signs in with Google">Not signed in</span>';
+}
+
+function renderVisitedDevicesSection(analytics, options = {}) {
+  const compact = Boolean(options.compact);
+  const inputId = compact ? "bloggerDeviceSearchInput_dash" : "bloggerDeviceSearchInput_full";
+  const q = bloggerDeviceSearch.trim().toLowerCase();
+  const hasFilters = Boolean(q || bloggerDeviceTypeFilter !== "ALL" || bloggerDeviceGmailFilter !== "ALL");
+  const allDevices = analytics.devicesList || [];
+  const signedInCount = allDevices.filter(d => Boolean(d.visitorGmail)).length;
+
+  const filtered = allDevices.filter(d => {
+    if (bloggerDeviceTypeFilter !== "ALL" && d.deviceType !== bloggerDeviceTypeFilter) return false;
+    if (bloggerDeviceGmailFilter === "SIGNED_IN" && !d.visitorGmail) return false;
+    if (bloggerDeviceGmailFilter === "GUEST" && d.visitorGmail) return false;
+    if (q) {
+      const hay = [d.deviceName, d.deviceModel, d.visitorGmail, d.visitorName, d.osInfo, d.browser, d.district, d.country, d.lastPath, d.lastTitle].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const shown = compact ? filtered.slice(0, 12) : filtered.slice(0, 250);
+
+  const tableHtml = shown.length
+    ? '<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="bg-slate-50 text-slate-600">' +
+      '<th class="p-3">Phone / Device Name</th><th class="p-3">Phone Model</th><th class="p-3">Phone Gmail</th>' +
+      '<th class="p-3">OS / Browser</th><th class="p-3">District / Country</th><th class="p-3">Last Page Visited</th>' +
+      '<th class="p-3 text-right">Views</th><th class="p-3">Last Seen</th></tr></thead><tbody>' +
+      shown.map(d => {
+        const isMob = d.deviceType === "Mobile";
+        const href = safeAnalyticsHttpUrl(d.lastUrl);
+        return '<tr class="border-t border-slate-100 hover:bg-slate-50/70">' +
+          '<td class="p-3 whitespace-nowrap"><div class="font-bold text-slate-900">' + esc(d.deviceName || "Unknown Device") + '</div>' +
+          '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isMob ? 'bg-sky-100 text-sky-800' : 'bg-teal-100 text-teal-800') + '">' + esc(d.deviceType || "Desktop") + '</span></td>' +
+          '<td class="p-3 whitespace-nowrap font-mono font-semibold text-slate-800">' + esc(d.deviceModel || "—") + (d.screenSize ? '<div class="text-[10px] text-slate-400 font-sans">' + esc(d.screenSize) + '</div>' : '') + '</td>' +
+          '<td class="p-3 min-w-[160px]">' + formatDeviceGmailCell(d.visitorGmail, d.visitorName) + '</td>' +
+          '<td class="p-3 whitespace-nowrap"><div class="font-semibold text-slate-800">' + esc(d.osInfo || "—") + '</div><div class="text-[10px] text-slate-500">' + esc(d.browser || "—") + '</div></td>' +
+          '<td class="p-3 whitespace-nowrap"><div class="font-semibold text-slate-800">' + esc(d.district || "Unknown") + '</div><div class="text-[10px] text-slate-400">' + (d.countryCode ? esc(d.countryCode) + ' • ' : '') + esc(d.country || "Unknown") + '</div></td>' +
+          '<td class="p-3 max-w-xs"><div class="font-semibold text-slate-800 truncate">' + esc(d.lastTitle || d.lastPath || "/") + '</div>' +
+          (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-700 hover:underline break-all">' + esc(d.lastPath || href) + '</a>' : '<div class="text-[11px] text-slate-500 font-mono truncate">' + esc(d.lastPath || "/") + '</div>') +
+          '</td>' +
+          '<td class="p-3 text-right font-extrabold text-slate-900 whitespace-nowrap">' + Number(d.views || 0).toLocaleString() + '</td>' +
+          '<td class="p-3 whitespace-nowrap text-slate-500">' + esc(formatDateTimeShort(d.lastVisitedAt)) + '</td></tr>';
+      }).join("") +
+      '</tbody></table></div>'
+    : '<div class="py-8 text-center text-xs text-slate-400">No visitor devices recorded yet. Re-upload the updated Blogger XML theme and visit a page to capture device model &amp; name.</div>';
+
+  return '<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">' +
+    '<div class="flex flex-wrap items-center justify-between gap-3 mb-3">' +
+    '<div><h4 class="font-bold text-base text-slate-900">Visited Devices List (' + allDevices.length + ' devices)</h4>' +
+    '<p class="text-xs text-slate-500">Phone / Device Name, Phone Model &amp; Signed-in Gmail (note: browsers restrict silent Gmail access unless a visitor signs in with Google).</p></div>' +
+    '<div class="flex flex-wrap items-center gap-2">' +
+    '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">Signed-in Gmail: ' + signedInCount + '</span>' +
+    (compact ? '<button type="button" onclick="switchTab(\'blogger_visits\')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">All Devices &rarr;</button>' : '') +
+    '</div></div>' +
+    '<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-4">' +
+    '<input id="' + inputId + '" type="search" class="input text-xs" placeholder="Search phone model, name, Gmail, district..." value="' + esc(bloggerDeviceSearch) + '" oninput="onBloggerDeviceSearchInput(this.value, \'' + inputId + '\')" />' +
+    '<select class="input text-xs" onchange="bloggerDeviceTypeFilter=this.value;renderTab()">' +
+    '<option value="ALL"' + (bloggerDeviceTypeFilter === "ALL" ? ' selected' : '') + '>All Device Types (Mobile &amp; Desktop)</option>' +
+    '<option value="Mobile"' + (bloggerDeviceTypeFilter === "Mobile" ? ' selected' : '') + '>Mobile Only</option>' +
+    '<option value="Desktop"' + (bloggerDeviceTypeFilter === "Desktop" ? ' selected' : '') + '>Desktop Only</option></select>' +
+    '<div class="flex gap-2"><select class="input text-xs flex-1" onchange="bloggerDeviceGmailFilter=this.value;renderTab()">' +
+    '<option value="ALL"' + (bloggerDeviceGmailFilter === "ALL" ? ' selected' : '') + '>All Visitors (Gmail &amp; Guest)</option>' +
+    '<option value="SIGNED_IN"' + (bloggerDeviceGmailFilter === "SIGNED_IN" ? ' selected' : '') + '>Signed-in Gmail Only</option>' +
+    '<option value="GUEST"' + (bloggerDeviceGmailFilter === "GUEST" ? ' selected' : '') + '>Guest (Not Signed In)</option></select>' +
+    (hasFilters ? '<button type="button" onclick="resetBloggerDeviceFilters()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">Reset</button>' : '') +
+    '</div></div>' +
+    tableHtml +
+    '</div>';
 }
 
 function filterBloggerDistrict(districtName) {
@@ -303,15 +474,15 @@ async function refreshBloggerVisitAnalytics() {
 
 async function clearBloggerVisitAnalytics() {
   if (!isSuperAdmin()) return alert("Only Super Admin can clear Blogger visit logs.");
-  if (!confirm("Clear tracked Blogger page visits, district, country, and device breakdown?")) return;
+  if (!confirm("Clear tracked Blogger page visits, device list, district, country, and device breakdown?")) return;
   const base = RTDB_BASE + "/ad_analytics/web_visitors";
-  const nodes = ["pages", "recent_visits", "districts", "countries", "devices"];
+  const nodes = ["pages", "recent_visits", "districts", "countries", "devices", "devices_list"];
   await Promise.all(nodes.map(n => fetch(base + "/" + n + ".json", { method: "DELETE" }).catch(() => {})));
   if (dbState.ad_analytics && dbState.ad_analytics.web_visitors) {
     nodes.forEach(n => { delete dbState.ad_analytics.web_visitors[n]; });
   }
   await writeAuditLog("CLEAR_BLOGGER_VISITS", "ANALYTICS", "web_visitors", "Cleared Blogger page visit & geo/device analytics");
-  toast("Blogger page visit logs cleared!");
+  toast("Blogger page visit & device logs cleared!");
   renderTab();
 }
 
@@ -393,7 +564,7 @@ function renderVisitedBloggerPagesSection(analytics, options = {}) {
     if (bloggerVisitDistrictFilter !== "ALL" && p.lastDistrict !== bloggerVisitDistrictFilter && p.pageDistrict !== bloggerVisitDistrictFilter) return false;
     if (bloggerVisitCountryFilter !== "ALL" && p.lastCountry !== bloggerVisitCountryFilter) return false;
     if (q) {
-      const hay = [p.title, p.path, p.url, p.pageType, p.pageDistrict, p.lastDistrict, p.lastCountry].join(" ").toLowerCase();
+      const hay = [p.title, p.path, p.url, p.pageType, p.pageDistrict, p.lastDistrict, p.lastCountry, p.lastDeviceName, p.lastDeviceModel].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -404,7 +575,7 @@ function renderVisitedBloggerPagesSection(analytics, options = {}) {
     if (bloggerVisitDistrictFilter !== "ALL" && v.district !== bloggerVisitDistrictFilter && v.pageDistrict !== bloggerVisitDistrictFilter) return false;
     if (bloggerVisitCountryFilter !== "ALL" && v.country !== bloggerVisitCountryFilter) return false;
     if (q) {
-      const hay = [v.title, v.path, v.url, v.pageType, v.pageDistrict, v.district, v.country, v.device].join(" ").toLowerCase();
+      const hay = [v.title, v.path, v.url, v.pageType, v.pageDistrict, v.district, v.country, v.device, v.deviceModel, v.deviceName, v.visitorGmail, v.visitorName].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -445,7 +616,7 @@ function renderVisitedBloggerPagesSection(analytics, options = {}) {
 
   const recentTable = shownRecent.length
     ? '<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="bg-slate-50 text-slate-600">' +
-      '<th class="p-3">Page Visited</th><th class="p-3">Device</th><th class="p-3">District</th><th class="p-3">Country</th><th class="p-3">Visited At</th></tr></thead><tbody>' +
+      '<th class="p-3">Page Visited</th><th class="p-3">Phone Name &amp; Model</th><th class="p-3">Phone Gmail</th><th class="p-3">District</th><th class="p-3">Country</th><th class="p-3">Visited At</th></tr></thead><tbody>' +
       shownRecent.map(v => {
         const href = safeAnalyticsHttpUrl(v.url);
         const isMob = v.device === "Mobile";
@@ -455,7 +626,10 @@ function renderVisitedBloggerPagesSection(analytics, options = {}) {
             ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-700 hover:underline break-all">' + esc(href) + '</a>'
             : '<div class="text-[11px] text-slate-500 font-mono break-all">' + esc(v.path || "/") + '</div>') +
           '</td>' +
-          '<td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isMob ? 'bg-sky-100 text-sky-800' : 'bg-teal-100 text-teal-800') + '">' + esc(v.device || "Desktop") + '</span></td>' +
+          '<td class="p-3 whitespace-nowrap"><div class="font-bold text-slate-900">' + esc(v.deviceName || v.device || "Desktop") + '</div>' +
+          '<div class="flex items-center gap-1.5 mt-0.5"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ' + (isMob ? 'bg-sky-100 text-sky-800' : 'bg-teal-100 text-teal-800') + '">' + esc(v.device || "Desktop") + '</span>' +
+          (v.deviceModel ? '<span class="font-mono text-[10px] text-slate-500">' + esc(v.deviceModel) + '</span>' : '') + '</div></td>' +
+          '<td class="p-3 whitespace-nowrap">' + formatDeviceGmailCell(v.visitorGmail, v.visitorName) + '</td>' +
           '<td class="p-3 whitespace-nowrap font-semibold text-slate-800">' + esc(v.district || v.pageDistrict || "Unknown") + '</td>' +
           '<td class="p-3 whitespace-nowrap text-slate-700">' + (v.countryCode ? '<span class="font-mono text-[10px] text-slate-400 mr-1">' + esc(v.countryCode) + '</span>' : '') + esc(v.country || "Unknown") + '</td>' +
           '<td class="p-3 whitespace-nowrap text-slate-500">' + esc(formatDateTimeShort(v.timestamp)) + '</td></tr>';
@@ -473,7 +647,7 @@ function renderVisitedBloggerPagesSection(analytics, options = {}) {
     (compact ? '<button type="button" onclick="switchTab(\'blogger_visits\')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Full Report &rarr;</button>' : '') +
     '</div></div>' +
     '<div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 mb-4">' +
-    '<input id="' + inputId + '" type="search" class="input text-xs" placeholder="Search URL, page title, district, country..." value="' + esc(bloggerVisitSearch) + '" oninput="onBloggerVisitSearchInput(this.value, \'' + inputId + '\')" />' +
+    '<input id="' + inputId + '" type="search" class="input text-xs" placeholder="Search URL, page title, model, Gmail, district..." value="' + esc(bloggerVisitSearch) + '" oninput="onBloggerVisitSearchInput(this.value, \'' + inputId + '\')" />' +
     '<select class="input text-xs" onchange="bloggerVisitDeviceFilter=this.value;renderTab()">' +
     '<option value="ALL"' + (bloggerVisitDeviceFilter === "ALL" ? ' selected' : '') + '>All Devices (Mobile &amp; Desktop)</option>' +
     '<option value="Mobile"' + (bloggerVisitDeviceFilter === "Mobile" ? ' selected' : '') + '>Mobile Only</option>' +
@@ -498,8 +672,8 @@ function renderBloggerVisitsPage() {
   ];
   return '<div class="space-y-5">' +
     '<div class="rounded-2xl bg-gradient-to-r from-slate-900 to-sky-800 text-white p-5 flex flex-wrap items-center justify-between gap-3">' +
-    '<div><h3 class="text-lg font-bold">Blogger Page Visits &amp; Audience Analytics</h3>' +
-    '<p class="text-xs text-sky-100 mt-1">Visited Blogger page list, District-wise views, Mobile vs Desktop split &amp; Country-wise traffic.</p></div>' +
+    '<div><h3 class="text-lg font-bold">Blogger Page Visits &amp; Device Analytics</h3>' +
+    '<p class="text-xs text-sky-100 mt-1">Visited devices (Phone Model, Phone Name, Gmail), visited pages, District-wise &amp; Country-wise traffic.</p></div>' +
     '<div class="flex flex-wrap gap-2">' +
     '<button type="button" onclick="refreshBloggerVisitAnalytics()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-sky-50">Refresh Live Data</button>' +
     (isSuperAdmin() ? '<button type="button" onclick="clearBloggerVisitAnalytics()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Clear Visit Logs</button>' : '') +
@@ -511,6 +685,7 @@ function renderBloggerVisitsPage() {
       '<div class="text-[10px] text-slate-400 mt-0.5">' + k[2] + '</div></div>'
     ).join("") + '</div>' +
     renderWebVisitorBreakdownCards(analytics, false) +
+    renderVisitedDevicesSection(analytics, { compact: false }) +
     renderVisitedBloggerPagesSection(analytics, { compact: false }) +
     '</div>';
 }
@@ -528,7 +703,7 @@ function renderDashboard() {
   ];
   const analytics = collectWebVisitorAnalytics();
   return '<div class="space-y-5"><div class="rounded-2xl bg-gradient-to-r from-slate-900 to-sky-800 text-white p-6 flex flex-wrap items-center justify-between gap-3">' +
-    '<div><h3 class="text-xl font-bold">Doctor List BD — Admin Dashboard</h3><p class="text-sm text-sky-100 mt-1">Directory, Blogger traffic analytics, advertisement &amp; user management overview.</p></div>' +
+    '<div><h3 class="text-xl font-bold">Doctor List BD — Admin Dashboard</h3><p class="text-sm text-sky-100 mt-1">Directory, Blogger traffic analytics, visited devices &amp; user management overview.</p></div>' +
     '<div class="flex flex-wrap gap-2">' +
     '<button type="button" onclick="refreshBloggerVisitAnalytics()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Refresh Analytics</button>' +
     '<button type="button" onclick="switchTab(\'blogger_visits\')" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold">Blogger Page Visits</button></div></div>' +
@@ -543,6 +718,7 @@ function renderDashboard() {
     '<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><div class="text-xs text-slate-500">Blogger All-Time Visits</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + analytics.allTimeCount.toLocaleString() + '</div></div>' +
     '</div>' +
     renderWebVisitorBreakdownCards(analytics, true) +
+    renderVisitedDevicesSection(analytics, { compact: true }) +
     renderVisitedBloggerPagesSection(analytics, { compact: true }) +
     '<div class="flex flex-wrap gap-2">' +
     '<button type="button" onclick="switchTab(\'ad_dashboard\')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Advertisement Dashboard</button>' +

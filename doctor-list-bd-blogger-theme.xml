@@ -2,6 +2,12 @@
 <!DOCTYPE html>
 <html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
+  <script async='async' src='https://www.googletagmanager.com/gtm.js?id=GTM-5QFPRZGP'/>
+  <script type='text/javascript'>//<![CDATA[
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  //]]></script>
   <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>
   <meta content='width=device-width, initial-scale=1.0, viewport-fit=cover' name='viewport'/>
   <title>Doctor List BD &#8211; Bangladesh Healthcare Directory</title>
@@ -188,6 +194,26 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px;
       border-radius: 999px; background: #e11d48; color: var(--white); font-size: 10.5px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
+    }
+    .google-auth-btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 11px;
+      border-radius: 999px; border: 1px solid var(--slate-200); background: var(--white);
+      color: var(--blue-900); font-size: 12px; font-weight: 700; cursor: pointer;
+      max-width: 170px; transition: background 0.16s, border-color 0.16s;
+    }
+    .google-auth-btn:hover { background: var(--blue-50); border-color: #bfdbfe; }
+    .google-auth-btn.signed-in { background: var(--blue-50); border-color: #93c5fd; color: var(--blue-900); }
+    .google-auth-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .drawer-account-wrap { padding: 10px 14px 4px; border-top: 1px solid var(--slate-100); }
+    .drawer-account-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--slate-200);
+      background: var(--slate-50); color: var(--blue-900); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-account-btn.signed-in { background: var(--blue-50); border-color: #93c5fd; }
+    @media (max-width: 520px) {
+      .google-auth-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+      .google-auth-btn-label { display: none; }
     }
 
     .filter-suggest-wrap { position: relative; width: 100%; min-width: 0; }
@@ -753,6 +779,15 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           <button type="button" class="lang-opt active" data-lang="bn">বাংলা</button>
           <button type="button" class="lang-opt" data-lang="en">EN</button>
         </div>
+        <button type="button" class="google-auth-btn" id="googleSignInBtn" aria-label="Google Sign In" title="Google Sign In">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span class="google-auth-btn-label" id="googleSignInLabel" data-i18n="btn_sign_in">সাইন ইন</span>
+        </button>
         <button type="button" class="icon-btn notif-btn" id="notifToggleBtn" aria-label="Notifications" aria-expanded="false">
           <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0m6 0H9" />
@@ -779,6 +814,11 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       <a href="/?page=about" class="drawer-link" data-nav="/about" data-i18n="nav_about">About Us</a>
       <a href="/?page=contact" class="drawer-link" data-nav="/contact" data-i18n="nav_contact">Contact Us</a>
     </nav>
+    <div class="drawer-account-wrap">
+      <button type="button" class="drawer-account-btn" id="drawerGoogleSignInBtn">
+        <span id="drawerGoogleSignInLabel" data-i18n="btn_google_sign_in">Google দিয়ে সাইন ইন</span>
+      </button>
+    </div>
     <div class="drawer-foot">
       <a href="/?page=privacy-policy" class="drawer-sublink" data-nav="/privacy-policy" data-i18n="nav_privacy">Privacy Policy</a>
       <a href="/?page=terms" class="drawer-sublink" data-nav="/terms" data-i18n="nav_terms">Terms of Service</a>
@@ -1194,6 +1234,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     // =========================================================================
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getDatabase, ref, onValue, set, remove, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCfOJu1lzqyJmqmtiJiCGehSQ7Jr89FYPE",
@@ -1214,12 +1255,24 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
     }
 
     let cachedDb = null;
+    let cachedAuth = null;
+    function getFirebaseAppInstance() {
+      const config = getFirebaseConfig();
+      return getApps().length ? getApps()[0] : initializeApp(config);
+    }
     function getPublicDatabase() {
       if (cachedDb) return cachedDb;
-      const config = getFirebaseConfig();
-      const app = getApps().length ? getApps()[0] : initializeApp(config);
-      cachedDb = getDatabase(app);
+      cachedDb = getDatabase(getFirebaseAppInstance());
       return cachedDb;
+    }
+    function getVisitorAuthSafe() {
+      if (cachedAuth) return cachedAuth;
+      try {
+        cachedAuth = getAuth(getFirebaseAppInstance());
+        return cachedAuth;
+      } catch {
+        return null;
+      }
     }
 
     // =========================================================================
@@ -1384,7 +1437,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         btn_read_guide: "নির্দেশিকা পড়ুন",
         btn_suggest_edit: "তথ্য সংশোধনের অনুরোধ",
         lbl_last_curated: "সর্বশেষ হালনাগাদ ও নিরীক্ষা",
-        lbl_editorial_verified: "সম্পাদকীয় যাচাইকৃত ডিরেক্টরি প্রোফাইল"
+        lbl_editorial_verified: "সম্পাদকীয় যাচাইকৃত ডিরেক্টরি প্রোফাইল",
+        btn_sign_in: "সাইন ইন",
+        btn_google_sign_in: "Google দিয়ে সাইন ইন",
+        btn_sign_out_confirm: "আপনি কি Google অ্যাকাউন্ট থেকে সাইন আউট করতে চান?",
+        toast_signed_in: "Google অ্যাকাউন্ট দিয়ে সাইন ইন সম্পন্ন হয়েছে।",
+        toast_signed_out: "সাইন আউট সম্পন্ন হয়েছে।",
+        toast_signin_domain: "Firebase Console-এ এই ডোমেইনটি Authorized Domains-এ যুক্ত করুন।"
       },
       en: {
         site_name: "Doctor List BD",
@@ -1547,7 +1606,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         btn_read_guide: "Read Guide",
         btn_suggest_edit: "Suggest Data Correction",
         lbl_last_curated: "Last Reviewed & Updated",
-        lbl_editorial_verified: "Editorially Curated Directory Profile"
+        lbl_editorial_verified: "Editorially Curated Directory Profile",
+        btn_sign_in: "Sign in",
+        btn_google_sign_in: "Sign in with Google",
+        btn_sign_out_confirm: "Sign out from your Google account?",
+        toast_signed_in: "Signed in with Google.",
+        toast_signed_out: "Signed out.",
+        toast_signin_domain: "Please add this domain to Firebase Auth Authorized Domains."
       }
     };
 
@@ -4662,6 +4727,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         appBtn.setAttribute("href", customUrl || "https://play.google.com/store/apps/details?id=com.doctorlist.bd");
       }
       renderVisitorCounterNumbers();
+      if (typeof updateVisitorAccountUI === "function") updateVisitorAccountUI();
     }
 
     function refreshNotificationsUI() {
@@ -5147,6 +5213,9 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         refreshNotificationsUI();
       });
 
+      document.getElementById("googleSignInBtn")?.addEventListener("click", handleGoogleSignInClick);
+      document.getElementById("drawerGoogleSignInBtn")?.addEventListener("click", handleGoogleSignInClick);
+
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllDrawers(); });
 
       let resizeAdTimer = null;
@@ -5164,9 +5233,15 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
     const visitorCounterState = { online: 1, today: 0, month: 0, allTime: 0 };
     const VISITOR_GEO_CACHE_KEY = "dlbd_visitor_geo_v1";
+    const VISITOR_DEVICE_CACHE_KEY = "dlbd_visitor_device_v1";
+    const VISITOR_DEVICE_ID_KEY = "dlbd_device_uid_v1";
     let cachedVisitorGeoPromise = null;
+    let cachedVisitorDevicePromise = null;
     let lastTrackedVisitSig = "";
+    let lastTrackedDeviceKey = "";
+    let lastTrackedVisitId = "";
     let pendingVisitTrackTimer = null;
+    let visitorAuthState = { uid: "", name: "", email: "", photoUrl: "", signedIn: false };
 
     const BD_DISTRICT_CANONICAL = BD_DIVISIONS.flatMap((d) => d.districts);
     const BD_DISTRICT_ALIASES = {
@@ -5211,6 +5286,18 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       return (cleaned || "unknown").slice(0, 120);
     }
 
+    function getPersistentVisitorDeviceId() {
+      try {
+        const existing = localStorage.getItem(VISITOR_DEVICE_ID_KEY);
+        if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) return existing;
+        const fresh = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem(VISITOR_DEVICE_ID_KEY, fresh);
+        return fresh;
+      } catch {
+        return `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+    }
+
     function getVisitorDeviceType() {
       try {
         if (typeof navigator !== "undefined") {
@@ -5230,6 +5317,292 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
         }
       } catch {}
       return "Desktop";
+    }
+
+    function parseBrowserName(ua, hints) {
+      try {
+        if (hints && Array.isArray(hints.fullVersionList) && hints.fullVersionList.length) {
+          const filtered = hints.fullVersionList.find((b) =>
+            b && b.brand && !/Not.?A.?Brand|Chromium/i.test(b.brand)
+          ) || hints.fullVersionList.find((b) => b && b.brand && !/Not.?A.?Brand/i.test(b.brand));
+          if (filtered && filtered.brand) {
+            const ver = String(filtered.version || "").split(".")[0];
+            return ver ? `${filtered.brand.replace(/Google /i, "")} ${ver}` : filtered.brand;
+          }
+        }
+      } catch {}
+      const s = String(ua || "");
+      if (!s) return "Unknown Browser";
+      let m = s.match(/SamsungBrowser\/(\d+)/i);
+      if (m) return `Samsung Internet ${m[1]}`;
+      m = s.match(/OPR\/(\d+)/i);
+      if (m || /Opera/i.test(s)) return m && m[1] ? `Opera ${m[1]}` : "Opera";
+      m = s.match(/EdgA\/(\d+)|EdgiOS\/(\d+)|Edg\/(\d+)/i);
+      if (m) return `Edge ${m[1] || m[2] || m[3] || ""}`.trim();
+      m = s.match(/UCBrowser\/(\d+)/i);
+      if (m) return `UC Browser ${m[1]}`;
+      m = s.match(/Firefox\/(\d+)|FxiOS\/(\d+)/i);
+      if (m) return `Firefox ${m[1] || m[2] || ""}`.trim();
+      if (/; wv\)/i.test(s)) return "Android WebView";
+      m = s.match(/CriOS\/(\d+)|Chrome\/(\d+)/i);
+      if (m) return `Chrome ${m[1] || m[2] || ""}`.trim();
+      if (/Version\/(\d+).*Safari/i.test(s) || /Safari/i.test(s)) return "Safari";
+      return "Browser";
+    }
+
+    function parseOsInfo(ua, hints) {
+      try {
+        const plat = String(hints?.platform || "").trim();
+        const pVer = String(hints?.platformVersion || "").trim();
+        if (plat) {
+          if (/^Android$/i.test(plat)) {
+            const major = pVer ? pVer.split(".")[0] : "";
+            return major && Number(major) > 0 ? `Android ${major}` : "Android";
+          }
+          if (/^Windows$/i.test(plat)) {
+            const major = Number((pVer || "0").split(".")[0]);
+            return major >= 13 ? "Windows 11" : "Windows 10/11";
+          }
+          if (/^macOS$/i.test(plat)) {
+            const parts = pVer.split(".").slice(0, 2).join(".");
+            return parts ? `macOS ${parts}` : "macOS";
+          }
+          return pVer ? `${plat} ${pVer.split(".")[0]}` : plat;
+        }
+      } catch {}
+      const s = String(ua || "");
+      let m = s.match(/Android\s+([\d.]+)/i);
+      if (m) return `Android ${m[1]}`;
+      if (/Android/i.test(s)) return "Android";
+      m = s.match(/(?:iPhone|iPad|iPod).*OS\s+([\d_]+)/i);
+      if (m && m[1]) return `iOS ${m[1].replace(/_/g, ".")}`;
+      if (/iPhone|iPad|iPod/i.test(s)) return "iOS";
+      if (/Windows NT 10\.0/i.test(s)) return "Windows 10/11";
+      if (/Windows NT/i.test(s)) return "Windows";
+      m = s.match(/Mac OS X ([\d_]+)/i);
+      if (m && m[1]) return `macOS ${m[1].replace(/_/g, ".")}`;
+      if (/CrOS/i.test(s)) return "ChromeOS";
+      if (/Linux/i.test(s)) return "Linux";
+      return "Unknown OS";
+    }
+
+    function resolveFriendlyDeviceInfo(rawModel, ua, osInfo, deviceType, browser) {
+      const m = String(rawModel || "").trim();
+      const s = String(ua || "");
+      const cleanModel = (m && !/^k$/i.test(m) && !/^unknown$/i.test(m)) ? m : "";
+
+      if (/iPhone/i.test(s) || /^iPhone/i.test(cleanModel)) {
+        return { deviceModel: cleanModel || "iPhone", deviceName: `Apple iPhone (${osInfo || "iOS"})` };
+      }
+      if (/iPad/i.test(s) || /^iPad/i.test(cleanModel)) {
+        return { deviceModel: cleanModel || "iPad", deviceName: `Apple iPad (${osInfo || "iPadOS"})` };
+      }
+      if (cleanModel) {
+        const up = cleanModel.toUpperCase();
+        let brand = "";
+        if (/^(SM-|GT-|SCH-|SGH-|SC-|SAMSUNG)/.test(up)) brand = "Samsung Galaxy";
+        else if (/^CPH/.test(up)) brand = "OPPO";
+        else if (/^RMX/.test(up)) brand = "Realme";
+        else if (/^(V2\d|V1\d|VIVO)/.test(up)) brand = "Vivo";
+        else if (/^(REDMI|POCO|MI\b|M2\d|2[1-6]\d{2,}|XIAOMI)/.test(up)) brand = "Xiaomi / Redmi";
+        else if (/^(TECNO|INFINIX|ITEL)/.test(up)) brand = up.startsWith("TECNO") ? "Tecno" : (up.startsWith("INFINIX") ? "Infinix" : "itel");
+        else if (/^X6\d{3}/.test(up)) brand = "Infinix";
+        else if (/^(AC2\d|BE2\d|DN2\d|IN2\d|KB2\d|LE2\d|MT2\d|NE2\d|PG\w+|ONEPLUS)/.test(up)) brand = "OnePlus";
+        else if (/^PIXEL/.test(up)) brand = "Google Pixel";
+        else if (/^(SYMPHONY|Z\d{2}\b|I\d{2}\b)/.test(up) && /Symphony/i.test(up)) brand = "Symphony";
+        else if (/^(WALTON|PRIMO)/.test(up)) brand = "Walton";
+        else if (/^(NOKIA|TA-\d+)/.test(up)) brand = "Nokia";
+        else if (/^(MOTO|XT\d{4})/.test(up)) brand = "Motorola";
+        else if (/^(HUAWEI|HONOR|ANY-|REA-|CLK-|ABR-)/.test(up)) brand = "Huawei / Honor";
+
+        if (brand) {
+          const alreadyHasBrand = cleanModel.toLowerCase().includes(brand.split(" ")[0].toLowerCase());
+          return {
+            deviceModel: cleanModel,
+            deviceName: alreadyHasBrand ? cleanModel : `${brand} (${cleanModel})`
+          };
+        }
+        return {
+          deviceModel: cleanModel,
+          deviceName: `${cleanModel} (${osInfo || deviceType})`
+        };
+      }
+
+      if (deviceType === "Mobile") {
+        const fallbackModel = /Android/i.test(osInfo) ? "Android Phone" : (/iOS/i.test(osInfo) ? "iPhone" : "Mobile Device");
+        return {
+          deviceModel: fallbackModel,
+          deviceName: `${fallbackModel} (${osInfo} • ${browser})`
+        };
+      }
+      if (/Windows/i.test(osInfo)) return { deviceModel: "Windows PC", deviceName: `Windows PC (${browser})` };
+      if (/macOS/i.test(osInfo)) return { deviceModel: "Apple Mac", deviceName: `Apple Mac (${browser})` };
+      if (/ChromeOS/i.test(osInfo)) return { deviceModel: "Chromebook", deviceName: `Chromebook (${browser})` };
+      if (/Linux/i.test(osInfo)) return { deviceModel: "Linux PC", deviceName: `Linux PC (${browser})` };
+      return { deviceModel: "Desktop PC", deviceName: `Desktop (${osInfo} • ${browser})` };
+    }
+
+    function getVisitorDeviceDetails() {
+      if (cachedVisitorDevicePromise) return cachedVisitorDevicePromise;
+      cachedVisitorDevicePromise = (async () => {
+        try {
+          const cached = sessionStorage.getItem(VISITOR_DEVICE_CACHE_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && parsed.deviceModel && parsed.deviceName) return parsed;
+          }
+        } catch {}
+
+        const ua = typeof navigator !== "undefined" ? String(navigator.userAgent || "") : "";
+        const deviceType = getVisitorDeviceType();
+        let hints = null;
+        try {
+          if (typeof navigator !== "undefined" && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+            hints = await Promise.race([
+              navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion", "mobile", "fullVersionList"]),
+              new Promise((resolve) => setTimeout(() => resolve(null), 1200))
+            ]);
+          }
+        } catch {}
+
+        let rawModel = String(hints?.model || "").trim();
+        const uaMatch = !rawModel ? ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/i) : null;
+        if (uaMatch && uaMatch[1]) {
+          const candidate = uaMatch[1].trim();
+          if (candidate && !/^K$/i.test(candidate) && !/^wv$/i.test(candidate) && !/^Linux/i.test(candidate)) {
+            rawModel = candidate;
+          }
+        }
+
+        const osInfo = parseOsInfo(ua, hints);
+        const browser = parseBrowserName(ua, hints);
+        const { deviceModel, deviceName } = resolveFriendlyDeviceInfo(rawModel, ua, osInfo, deviceType, browser);
+        const screenSize = (typeof window !== "undefined" && window.screen && window.screen.width)
+          ? `${window.screen.width}x${window.screen.height}`
+          : "";
+
+        const details = { deviceType, deviceModel, deviceName, osInfo, browser, screenSize };
+        try { sessionStorage.setItem(VISITOR_DEVICE_CACHE_KEY, JSON.stringify(details)); } catch {}
+        return details;
+      })();
+      return cachedVisitorDevicePromise;
+    }
+
+    function updateVisitorAccountUI() {
+      const btn = document.getElementById("googleSignInBtn");
+      const lbl = document.getElementById("googleSignInLabel");
+      const dBtn = document.getElementById("drawerGoogleSignInBtn");
+      const dLbl = document.getElementById("drawerGoogleSignInLabel");
+      if (visitorAuthState.signedIn) {
+        const display = visitorAuthState.email || visitorAuthState.name || "Google";
+        if (btn) { btn.classList.add("signed-in"); btn.title = display; btn.setAttribute("aria-label", display); }
+        if (lbl) lbl.textContent = display;
+        if (dBtn) dBtn.classList.add("signed-in");
+        if (dLbl) dLbl.textContent = `${display} (${currentLang === "bn" ? "সাইন আউট" : "Sign out"})`;
+      } else {
+        if (btn) { btn.classList.remove("signed-in"); btn.title = t(currentLang, "btn_google_sign_in"); btn.setAttribute("aria-label", t(currentLang, "btn_google_sign_in")); }
+        if (lbl) lbl.textContent = t(currentLang, "btn_sign_in");
+        if (dBtn) dBtn.classList.remove("signed-in");
+        if (dLbl) dLbl.textContent = t(currentLang, "btn_google_sign_in");
+      }
+    }
+
+    async function syncSignedInVisitorDeviceToAnalytics() {
+      if (!visitorAuthState.signedIn || !visitorAuthState.email) return;
+      try {
+        const db = getPublicDatabase();
+        const basePath = "directory/ad_analytics/web_visitors";
+        const dev = await getVisitorDeviceDetails();
+        if (visitorAuthState.uid) {
+          const vRef = ref(db, `visitors/${visitorAuthState.uid}`);
+          runTransaction(vRef, (cur) => ({
+            ...(cur && typeof cur === "object" ? cur : {}),
+            uid: visitorAuthState.uid,
+            name: visitorAuthState.name || visitorAuthState.email.split("@")[0] || "Visitor",
+            email: visitorAuthState.email,
+            photoUrl: visitorAuthState.photoUrl || (cur && cur.photoUrl) || "",
+            deviceModel: dev.deviceModel,
+            deviceName: dev.deviceName,
+            role: (cur && cur.role) || "visitor",
+            status: (cur && cur.status) || "ACTIVE",
+            createdAt: (cur && cur.createdAt) || Date.now(),
+            lastLoginAt: Date.now(),
+            updatedAt: Date.now()
+          })).catch(() => {});
+        }
+        const devKey = lastTrackedDeviceKey || sanitizeAnalyticsKey(getPersistentVisitorDeviceId());
+        runTransaction(ref(db, `${basePath}/devices_list/${devKey}`), (cur) => ({
+          ...(cur && typeof cur === "object" ? cur : {}),
+          key: devKey,
+          deviceType: dev.deviceType,
+          deviceModel: dev.deviceModel,
+          deviceName: dev.deviceName,
+          osInfo: dev.osInfo,
+          browser: dev.browser,
+          screenSize: dev.screenSize,
+          visitorGmail: visitorAuthState.email,
+          visitorName: visitorAuthState.name || "",
+          visitorUid: visitorAuthState.uid || "",
+          views: Number(cur && cur.views) || 1,
+          firstSeenAt: Number(cur && cur.firstSeenAt) || Date.now(),
+          lastVisitedAt: Date.now()
+        })).catch(() => {});
+        if (lastTrackedVisitId) {
+          runTransaction(ref(db, `${basePath}/recent_visits/${lastTrackedVisitId}`), (cur) => cur && typeof cur === "object" ? ({
+            ...cur,
+            visitorGmail: visitorAuthState.email,
+            visitorName: visitorAuthState.name || ""
+          }) : cur).catch(() => {});
+        }
+      } catch {}
+    }
+
+    async function handleGoogleSignInClick() {
+      const auth = getVisitorAuthSafe();
+      if (!auth) return;
+      try {
+        if (visitorAuthState.signedIn) {
+          if (!window.confirm(t(currentLang, "btn_sign_out_confirm"))) return;
+          await signOut(auth);
+          showToast(t(currentLang, "toast_signed_out"));
+          return;
+        }
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(auth, provider);
+        showToast(t(currentLang, "toast_signed_in"));
+      } catch (err) {
+        const code = String(err?.code || "");
+        if (code === "auth/popup-blocked") {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(auth, provider);
+          } catch {}
+        } else if (code === "auth/unauthorized-domain") {
+          showToast(t(currentLang, "toast_signin_domain"));
+        }
+      }
+    }
+
+    function initVisitorAuth() {
+      const auth = getVisitorAuthSafe();
+      if (!auth) return;
+      try { getRedirectResult(auth).catch(() => {}); } catch {}
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          visitorAuthState = {
+            uid: String(user.uid || ""),
+            name: String(user.displayName || "").trim(),
+            email: String(user.email || "").trim(),
+            photoUrl: String(user.photoURL || "").trim(),
+            signedIn: true
+          };
+          syncSignedInVisitorDeviceToAnalytics();
+        } else {
+          visitorAuthState = { uid: "", name: "", email: "", photoUrl: "", signedIn: false };
+        }
+        updateVisitorAccountUI();
+      });
     }
 
     function normalizeGeoDistrict(city, region, country) {
@@ -5363,8 +5736,20 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
       try {
         const db = getPublicDatabase();
         const basePath = "directory/ad_analytics/web_visitors";
-        const device = getVisitorDeviceType();
-        const geo = await getVisitorGeoInfo();
+        const [devDetails, geo] = await Promise.all([
+          getVisitorDeviceDetails(),
+          getVisitorGeoInfo()
+        ]);
+        const device = devDetails.deviceType || getVisitorDeviceType();
+        const deviceModel = devDetails.deviceModel || device;
+        const deviceName = devDetails.deviceName || deviceModel;
+        const osInfo = devDetails.osInfo || "";
+        const browser = devDetails.browser || "";
+        const screenSize = devDetails.screenSize || "";
+        const visitorGmail = String(visitorAuthState.email || "").trim();
+        const visitorName = String(visitorAuthState.name || "").trim();
+        const visitorUid = String(visitorAuthState.uid || "").trim();
+
         const country = String(geo?.country || "Unknown").trim() || "Unknown";
         const countryCode = String(geo?.countryCode || "").trim().toUpperCase();
         const visitorDistrict = String(geo?.district || "Unknown").trim() || "Unknown";
@@ -5376,6 +5761,30 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
         const deviceKey = isMobile ? "mobile" : "desktop";
         runTransaction(ref(db, `${basePath}/devices/${deviceKey}`), (cur) => (Number(cur) || 0) + 1).catch(() => {});
+
+        const deviceListKey = sanitizeAnalyticsKey(getPersistentVisitorDeviceId());
+        lastTrackedDeviceKey = deviceListKey;
+        runTransaction(ref(db, `${basePath}/devices_list/${deviceListKey}`), (cur) => ({
+          key: deviceListKey,
+          deviceType: device,
+          deviceModel,
+          deviceName,
+          osInfo,
+          browser,
+          screenSize,
+          visitorGmail: visitorGmail || (cur && cur.visitorGmail) || "",
+          visitorName: visitorName || (cur && cur.visitorName) || "",
+          visitorUid: visitorUid || (cur && cur.visitorUid) || "",
+          country,
+          countryCode: countryCode || (cur && cur.countryCode) || "",
+          district: effectiveDistrict,
+          lastPath: ctxInfo.cleanPath,
+          lastUrl: ctxInfo.fullUrl,
+          lastTitle: ctxInfo.title,
+          views: (Number(cur && cur.views) || 0) + 1,
+          firstSeenAt: (cur && Number(cur.firstSeenAt)) || now,
+          lastVisitedAt: now
+        })).catch(() => {});
 
         const countryKey = sanitizeAnalyticsKey(country);
         runTransaction(ref(db, `${basePath}/countries/${countryKey}`), (cur) => ({
@@ -5406,10 +5815,13 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           desktopViews: (Number(cur && cur.desktopViews) || 0) + (isMobile ? 0 : 1),
           lastCountry: country,
           lastDistrict: effectiveDistrict,
+          lastDeviceName: deviceName,
+          lastDeviceModel: deviceModel,
           lastVisitedAt: now
         })).catch(() => {});
 
         const visitId = `v_${now}_${Math.random().toString(36).slice(2, 7)}`;
+        lastTrackedVisitId = visitId;
         set(ref(db, `${basePath}/recent_visits/${visitId}`), {
           id: visitId,
           path: ctxInfo.cleanPath,
@@ -5418,6 +5830,12 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
           pageType: ctxInfo.pageType,
           pageDistrict: ctxInfo.pageDistrict || "",
           device,
+          deviceModel,
+          deviceName,
+          osInfo,
+          browser,
+          visitorGmail,
+          visitorName,
           country,
           countryCode,
           district: effectiveDistrict,
@@ -5536,6 +5954,7 @@ body#layout .ad-slot-wrap { display: block !important; padding: 8px; border: 1px
 
     cleanBloggerMobileQueryInBrowser();
     wireEvents();
+    initVisitorAuth();
     applyChromeTranslations();
     directoryStore.subscribe(() => renderCurrentRoute(false));
     directoryStore.start();
