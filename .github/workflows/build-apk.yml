@@ -147,7 +147,7 @@ jobs:
 
           rm -f dist/app-release-aligned.apk dist/Doctor-List-BD-release.apk.idsig
 
-          VERIFY_OUTPUT=$("$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs dist/Doctor-List-BD-release.apk)
+          VERIFY_OUTPUT=$("$BUILD_TOOLS_DIR/apksigner" verify --min-sdk-version 21 --verbose --print-certs dist/Doctor-List-BD-release.apk)
           echo "$VERIFY_OUTPUT"
           echo "$VERIFY_OUTPUT" | grep -q "Verified using v1 scheme (JAR signing): true"
           echo "$VERIFY_OUTPUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
