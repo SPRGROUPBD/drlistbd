@@ -69,6 +69,7 @@ jobs:
             echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=${SECRET_STORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "USING_PERSISTENT_KEYSTORE=true" >> "$GITHUB_ENV"
             echo "Using production upload keystore from GitHub Secrets."
           else
             FALLBACK_PASS="DoctorListBD2026"
@@ -84,7 +85,8 @@ jobs:
             echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=${FALLBACK_PASS}" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${FALLBACK_PASS}" >> "$GITHUB_ENV"
-            echo "Generated signing keystore for release APK build."
+            echo "USING_PERSISTENT_KEYSTORE=false" >> "$GITHUB_ENV"
+            echo "::warning::KEYSTORE_BASE64 secret not set. Using ephemeral keystore — OPPO App Market / Play Store updates require the SAME persistent .jks keystore via GitHub Secrets."
           fi
 
           # 3. Ensure app/google-services.json exists and is synced across all search locations
@@ -114,12 +116,46 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Prepare Release APK, AAB & Debug Outputs
+      - name: Prepare, Sign (V1+V2+V3) & Verify Release APK, AAB & Debug Outputs
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/Doctor-List-BD-release.apk
           cp app/build/outputs/bundle/release/app-release.aab dist/Doctor-List-BD-release.aab
           cp app/build/outputs/apk/debug/app-debug.apk dist/Doctor-List-BD-debug.apk
+
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -x "$BUILD_TOOLS_DIR/apksigner" ] || [ ! -x "$BUILD_TOOLS_DIR/zipalign" ]; then
+            echo "::error::Android SDK build-tools (zipalign/apksigner) not found."
+            exit 1
+          fi
+
+          # Zipalign and explicitly sign Release APK with V1 + V2 + V3 enabled (required by OPPO App Market & Android 7+)
+          "$BUILD_TOOLS_DIR/zipalign" -p -f 4 \
+            app/build/outputs/apk/release/app-release.apk \
+            dist/app-release-aligned.apk
+
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-pass "env:STORE_PASSWORD" \
+            --key-pass "env:KEY_PASSWORD" \
+            --ks-key-alias "upload" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --v4-signing-enabled false \
+            --out dist/Doctor-List-BD-release.apk \
+            dist/app-release-aligned.apk
+
+          rm -f dist/app-release-aligned.apk dist/Doctor-List-BD-release.apk.idsig
+
+          VERIFY_OUTPUT=$("$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs dist/Doctor-List-BD-release.apk)
+          echo "$VERIFY_OUTPUT"
+          echo "$VERIFY_OUTPUT" | grep -q "Verified using v1 scheme (JAR signing): true"
+          echo "$VERIFY_OUTPUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
+          {
+            echo "SIGN_VERIFY_SUMMARY<<EOF"
+            echo "$VERIFY_OUTPUT"
+            echo "EOF"
+          } >> "$GITHUB_ENV"
           ls -lh dist/
 
       - name: Upload Release APK Artifact
@@ -158,4 +194,8 @@ jobs:
           echo "### Doctor List BD — Production Release Build Complete" >> "$GITHUB_STEP_SUMMARY"
           echo "- **App Name:** Doctor List BD" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Package Name:** \`com.doctorlist.bd\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Artifacts:** \`Doctor-List-BD-release.apk\`, \`Doctor-List-BD-release.aab\`, \`Doctor-List-BD-debug.apk\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Persistent Production Keystore (GitHub Secrets):** \`${USING_PERSISTENT_KEYSTORE}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Artifacts:** \`Doctor-List-BD-release.apk\` (V1+V2+V3 signed), \`Doctor-List-BD-release.aab\`, \`Doctor-List-BD-debug.apk\`" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "$SIGN_VERIFY_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
